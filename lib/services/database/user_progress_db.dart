@@ -14,7 +14,7 @@ class PoiProgressEntries extends Table {
   TextColumn get note => text().withDefault(const Constant(''))();
 
   @override
-  Set<Column<Object>> get primaryKey => <Column<Object>>{poiId};
+  Set<Column> get primaryKey => {poiId};
 }
 
 /// 1-Tap-Stern-Favoriten im Safe-, Tür- & Bunker-Code-Tresor.
@@ -23,7 +23,7 @@ class FavoriteCodeEntries extends Table {
   IntColumn get pinnedAt => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => <Column<Object>>{codeId};
+  Set<Column> get primaryKey => {codeId};
 }
 
 /// Lokale Spiegelung der 15 manuellen Konsolen-Speicherplätze (10+5-System).
@@ -38,7 +38,7 @@ class SaveSlotEntries extends Table {
   IntColumn get updatedAt => integer().nullable()();
 
   @override
-  Set<Column<Object>> get primaryKey => <Column<Object>>{slotNumber};
+  Set<Column> get primaryKey => {slotNumber};
 }
 
 /// Abgehakte Hauptmissionen & Story-Tasks.
@@ -47,7 +47,7 @@ class CompletedMissionEntries extends Table {
   IntColumn get completedAt => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => <Column<Object>>{missionId};
+  Set<Column> get primaryKey => {missionId};
 }
 
 /// Zählerstände für die offizielle 100-%-Checkliste.
@@ -57,7 +57,7 @@ class ChecklistProgressEntries extends Table {
   IntColumn get updatedAt => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => <Column<Object>>{itemId};
+  Set<Column> get primaryKey => {itemId};
 }
 
 /// Freigeschaltete Trophäen / Achievements.
@@ -66,11 +66,11 @@ class UnlockedTrophyEntries extends Table {
   IntColumn get unlockedAt => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => <Column<Object>>{trophyId};
+  Set<Column> get primaryKey => {trophyId};
 }
 
 @DriftDatabase(
-  tables: <Type>[
+  tables: [
     PoiProgressEntries,
     FavoriteCodeEntries,
     SaveSlotEntries,
@@ -115,14 +115,14 @@ class UserProgressDb extends _$UserProgressDb {
         defaults
             .map(
               (SaveSlotModel slot) => SaveSlotEntriesCompanion.insert(
-                slotNumber: Value<int>(slot.slotNumber),
+                slotNumber: Value(slot.slotNumber),
                 roleKey: slot.role.jsonKey,
-                chapter: Value<int>(slot.chapter),
-                isOccupied: Value<bool>(slot.isOccupied),
-                isLocked: Value<bool>(slot.isLocked),
-                customTitle: Value<String>(slot.customTitle),
-                note: Value<String>(slot.note),
-                updatedAt: const Value<int?>(null),
+                chapter: Value(slot.chapter),
+                isOccupied: Value(slot.isOccupied),
+                isLocked: Value(slot.isLocked),
+                customTitle: Value(slot.customTitle),
+                note: Value(slot.note),
+                updatedAt: const Value(null),
               ),
             )
             .toList(growable: false),
@@ -136,15 +136,13 @@ class UserProgressDb extends _$UserProgressDb {
 
   Future<Set<String>> getCompletedPoiIds() async {
     final rows = await select(poiProgressEntries).get();
-    return rows.map((PoiProgressEntry r) => r.poiId).toSet();
+    return rows.map((r) => r.poiId).toSet();
   }
 
   Stream<Set<String>> watchCompletedPoiIds() {
     return select(poiProgressEntries)
         .watch()
-        .map((List<PoiProgressEntry> rows) {
-      return rows.map((PoiProgressEntry r) => r.poiId).toSet();
-    });
+        .map((rows) => rows.map((r) => r.poiId).toSet());
   }
 
   Future<void> setPoiCompleted({
@@ -157,12 +155,11 @@ class UserProgressDb extends _$UserProgressDb {
         PoiProgressEntriesCompanion.insert(
           poiId: poiId,
           completedAt: DateTime.now().toUtc().millisecondsSinceEpoch,
-          note: Value<String>(note),
+          note: Value(note),
         ),
       );
     } else {
-      await (delete(poiProgressEntries)
-            ..where(($PoiProgressEntriesTable t) => t.poiId.equals(poiId)))
+      await (delete(poiProgressEntries)..where((t) => t.poiId.equals(poiId)))
           .go();
     }
   }
@@ -174,9 +171,7 @@ class UserProgressDb extends _$UserProgressDb {
   Stream<Set<String>> watchFavoriteCodeIds() {
     return select(favoriteCodeEntries)
         .watch()
-        .map((List<FavoriteCodeEntry> rows) {
-      return rows.map((FavoriteCodeEntry r) => r.codeId).toSet();
-    });
+        .map((rows) => rows.map((r) => r.codeId).toSet());
   }
 
   Future<void> toggleFavoriteCode({
@@ -191,8 +186,7 @@ class UserProgressDb extends _$UserProgressDb {
         ),
       );
     } else {
-      await (delete(favoriteCodeEntries)
-            ..where(($FavoriteCodeEntriesTable t) => t.codeId.equals(codeId)))
+      await (delete(favoriteCodeEntries)..where((t) => t.codeId.equals(codeId)))
           .go();
     }
   }
@@ -203,11 +197,9 @@ class UserProgressDb extends _$UserProgressDb {
 
   Stream<List<SaveSlotModel>> watchSaveSlots() {
     final query = select(saveSlotEntries)
-      ..orderBy(<OrderingTerm Function($SaveSlotEntriesTable)>[
-        ($SaveSlotEntriesTable t) => OrderingTerm.asc(t.slotNumber),
-      ]);
+      ..orderBy([(t) => OrderingTerm.asc(t.slotNumber)]);
 
-    return query.watch().map((List<SaveSlotEntry> rows) {
+    return query.watch().map((rows) {
       final byNumber = <int, SaveSlotEntry>{
         for (final row in rows) row.slotNumber: row,
       };
@@ -237,14 +229,14 @@ class UserProgressDb extends _$UserProgressDb {
   Future<void> upsertSaveSlot(SaveSlotModel slot) async {
     await into(saveSlotEntries).insertOnConflictUpdate(
       SaveSlotEntriesCompanion.insert(
-        slotNumber: Value<int>(slot.slotNumber),
+        slotNumber: Value(slot.slotNumber),
         roleKey: slot.role.jsonKey,
-        chapter: Value<int>(slot.chapter.clamp(1, 5)),
-        isOccupied: Value<bool>(slot.isOccupied),
-        isLocked: Value<bool>(slot.isLocked),
-        customTitle: Value<String>(slot.customTitle),
-        note: Value<String>(slot.note),
-        updatedAt: Value<int?>(slot.updatedAt?.toUtc().millisecondsSinceEpoch),
+        chapter: Value(slot.chapter.clamp(1, 5)),
+        isOccupied: Value(slot.isOccupied),
+        isLocked: Value(slot.isLocked),
+        customTitle: Value(slot.customTitle),
+        note: Value(slot.note),
+        updatedAt: Value(slot.updatedAt?.toUtc().millisecondsSinceEpoch),
       ),
     );
   }
@@ -256,9 +248,7 @@ class UserProgressDb extends _$UserProgressDb {
   Stream<Set<String>> watchCompletedMissionIds() {
     return select(completedMissionEntries)
         .watch()
-        .map((List<CompletedMissionEntry> rows) {
-      return rows.map((CompletedMissionEntry r) => r.missionId).toSet();
-    });
+        .map((rows) => rows.map((r) => r.missionId).toSet());
   }
 
   Future<void> setMissionCompleted({
@@ -274,10 +264,7 @@ class UserProgressDb extends _$UserProgressDb {
       );
     } else {
       await (delete(completedMissionEntries)
-            ..where(
-              ($CompletedMissionEntriesTable t) =>
-                  t.missionId.equals(missionId),
-            ))
+            ..where((t) => t.missionId.equals(missionId)))
           .go();
     }
   }
@@ -287,9 +274,7 @@ class UserProgressDb extends _$UserProgressDb {
   // ---------------------------------------------------------------------------
 
   Stream> watchChecklistCounts() {
-    return select(checklistProgressEntries)
-        .watch()
-        .map((List<ChecklistProgressEntry> rows) {
+    return select(checklistProgressEntries).watch().map((rows) {
       return <String, int>{
         for (final row in rows) row.itemId: row.currentCount,
       };
@@ -304,7 +289,7 @@ class UserProgressDb extends _$UserProgressDb {
     await into(checklistProgressEntries).insertOnConflictUpdate(
       ChecklistProgressEntriesCompanion.insert(
         itemId: itemId,
-        currentCount: Value<int>(safeCount),
+        currentCount: Value(safeCount),
         updatedAt: DateTime.now().toUtc().millisecondsSinceEpoch,
       ),
     );
@@ -317,9 +302,7 @@ class UserProgressDb extends _$UserProgressDb {
   Stream<Set<String>> watchUnlockedTrophyIds() {
     return select(unlockedTrophyEntries)
         .watch()
-        .map((List<UnlockedTrophyEntry> rows) {
-      return rows.map((UnlockedTrophyEntry r) => r.trophyId).toSet();
-    });
+        .map((rows) => rows.map((r) => r.trophyId).toSet());
   }
 
   Future<void> setTrophyUnlocked({
@@ -335,9 +318,7 @@ class UserProgressDb extends _$UserProgressDb {
       );
     } else {
       await (delete(unlockedTrophyEntries)
-            ..where(
-              ($UnlockedTrophyEntriesTable t) => t.trophyId.equals(trophyId),
-            ))
+            ..where((t) => t.trophyId.equals(trophyId)))
           .go();
     }
   }
