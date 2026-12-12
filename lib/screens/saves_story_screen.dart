@@ -245,7 +245,7 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
                       : 'All (${completedIds.length}/${missions.length})',
                 ),
                 selected: _selectedChapterFilter == null,
-                onSelected: (_) {
+                onSelected: (bool _) {
                   HapticFeedback.selectionClick();
                   setState(() => _selectedChapterFilter = null);
                 },
@@ -282,7 +282,8 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
                   itemCount: filtered.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  separatorBuilder: (BuildContext _, int __) =>
+                      const SizedBox(height: 8),
                   itemBuilder: (BuildContext context, int index) {
                     final MissionModel mission = filtered[index];
                     final bool isLocked = !shield.isVisible(
@@ -843,7 +844,7 @@ class _MissionCard extends StatelessWidget {
                 Checkbox(
                   value: isCompleted,
                   activeColor: PalmGridTheme.oceanAccent,
-                  onChanged: (_) => onToggleCompleted(),
+                  onChanged: (bool? _) => onToggleCompleted(),
                 ),
                 Expanded(
                   child: Padding(

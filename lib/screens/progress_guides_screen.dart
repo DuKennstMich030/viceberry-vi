@@ -46,8 +46,8 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final lang = ref.watch(appLocaleProvider).languageCode;
-    final isGerman = lang == 'de';
+    final String lang = ref.watch(appLocaleProvider).languageCode;
+    final bool isGerman = lang == 'de';
 
     return Column(
       children: <Widget>[
@@ -89,10 +89,14 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
         ),
         Expanded(
           child: switch (_segment) {
-            _GuideSegment.checklist => _buildChecklistView(lang, isGerman),
-            _GuideSegment.trophies => _buildTrophiesView(lang, isGerman),
-            _GuideSegment.cheats => _buildCheatsView(lang, isGerman),
-            _GuideSegment.bugs => _buildBugsView(lang, isGerman),
+            _GuideSegment.checklist =>
+              _buildChecklistView(widgetRef: ref, lang: lang, isGerman: isGerman),
+            _GuideSegment.trophies =>
+              _buildTrophiesView(widgetRef: ref, lang: lang, isGerman: isGerman),
+            _GuideSegment.cheats =>
+              _buildCheatsView(widgetRef: ref, lang: lang, isGerman: isGerman),
+            _GuideSegment.bugs =>
+              _buildBugsView(widgetRef: ref, lang: lang, isGerman: isGerman),
           },
         ),
       ],
@@ -103,19 +107,25 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   // 1. Offizielle 100-%-Checkliste & 15/18-Sammelkarten-Optimierer
   // ---------------------------------------------------------------------------
 
-  Widget _buildChecklistView(String lang, bool isGerman) {
-    final catalog = ref.watch(checklistCatalogProvider);
-    final counts =
-        ref.watch(checklistCountsProvider).valueOrNull ?? const <String, int>{};
+  Widget _buildChecklistView({
+    required WidgetRef widgetRef,
+    required String lang,
+    required bool isGerman,
+  }) {
+    final catalog = widgetRef.watch(checklistCatalogProvider);
+    final Map<String, int> counts =
+        widgetRef.watch(checklistCountsProvider).valueOrNull ??
+            const <String, int>{};
 
-    final totalTasks = catalog.items.length;
-    var fulfilledTasks = 0;
-    for (final item in catalog.items) {
+    final int totalTasks = catalog.items.length;
+    int fulfilledTasks = 0;
+    for (final ChecklistItemModel item in catalog.items) {
       if (item.isFulfilled(counts[item.id] ?? 0)) {
         fulfilledTasks++;
       }
     }
-    final overallRatio = totalTasks > 0 ? fulfilledTasks / totalTasks : 0.0;
+    final double overallRatio =
+        totalTasks > 0 ? fulfilledTasks / totalTasks : 0.0;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
@@ -161,8 +171,9 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        for (final group in ChecklistGroup.values) ...<Widget>[
+        for (final ChecklistGroup group in ChecklistGroup.values) ...<Widget>[
           ..._buildChecklistGroupSection(
+            widgetRef: widgetRef,
             group: group,
             items: catalog.items
                 .where((ChecklistItemModel i) => i.group == group)
@@ -219,6 +230,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   }
 
   List<Widget> _buildChecklistGroupSection({
+    required WidgetRef widgetRef,
     required ChecklistGroup group,
     required List<ChecklistItemModel> items,
     required Map<String, int> counts,
@@ -237,9 +249,10 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
         ),
       ),
       ...items.map((ChecklistItemModel item) {
-        final current = counts[item.id] ?? 0;
-        final fulfilled = item.isFulfilled(current);
-        final step = item.unit == ChecklistMetricUnit.currencyUsd ? 10000 : 1;
+        final int current = counts[item.id] ?? 0;
+        final bool fulfilled = item.isFulfilled(current);
+        final int step =
+            item.unit == ChecklistMetricUnit.currencyUsd ? 10000 : 1;
 
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -323,7 +336,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
                             ? null
                             : () async {
                                 HapticFeedback.selectionClick();
-                                await ref
+                                await widgetRef
                                     .read(userProgressDbProvider)
                                     .setChecklistCount(
                                       itemId: item.id,
@@ -341,7 +354,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
                             ? null
                             : () async {
                                 HapticFeedback.selectionClick();
-                                await ref
+                                await widgetRef
                                     .read(userProgressDbProvider)
                                     .setChecklistCount(
                                       itemId: item.id,
@@ -367,12 +380,19 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   // 2. Platin-Trophäen (55 Trophäen, 0 verpassbar)
   // ---------------------------------------------------------------------------
 
-  Widget _buildTrophiesView(String lang, bool isGerman) {
-    final trophies = ref.watch(checklistCatalogProvider).trophies;
-    final unlockedIds =
-        ref.watch(unlockedTrophyIdsProvider).valueOrNull ?? const <String>{};
-    final shield = ref.watch(storyShieldProvider);
-    final sessionUnlocks = ref.watch(sessionSpoilerUnlocksProvider);
+  Widget _buildTrophiesView({
+    required WidgetRef widgetRef,
+    required String lang,
+    required bool isGerman,
+  }) {
+    final List<TrophyModel> trophies =
+        widgetRef.watch(checklistCatalogProvider).trophies;
+    final Set<String> unlockedIds =
+        widgetRef.watch(unlockedTrophyIdsProvider).valueOrNull ??
+            const <String>{};
+    final shield = widgetRef.watch(storyShieldProvider);
+    final Set<String> sessionUnlocks =
+        widgetRef.watch(sessionSpoilerUnlocksProvider);
 
     if (trophies.isEmpty) {
       return Center(
@@ -386,10 +406,10 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
       itemCount: trophies.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (BuildContext _, int __) => const SizedBox(height: 8),
       itemBuilder: (BuildContext context, int index) {
-        final trophy = trophies[index];
-        final isLocked = trophy.isSecret &&
+        final TrophyModel trophy = trophies[index];
+        final bool isLocked = trophy.isSecret &&
             !trophy.isVisibleForChapter(shield.maxStoryChapter) &&
             !sessionUnlocks.contains(trophy.id);
 
@@ -397,7 +417,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
           return GestureDetector(
             onLongPress: () {
               HapticFeedback.mediumImpact();
-              ref
+              widgetRef
                   .read(sessionSpoilerUnlocksProvider.notifier)
                   .unlockItem(trophy.id);
             },
@@ -423,8 +443,8 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
           );
         }
 
-        final isUnlocked = unlockedIds.contains(trophy.id);
-        final tierColor = _trophyTierColor(trophy.tier);
+        final bool isUnlocked = unlockedIds.contains(trophy.id);
+        final Color tierColor = _trophyTierColor(trophy.tier);
 
         return Card(
           child: CheckboxListTile(
@@ -443,9 +463,9 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
               label: trophy.tier.label.resolve(lang),
               color: tierColor,
             ),
-            onChanged: (_) async {
+            onChanged: (bool? _) async {
               HapticFeedback.selectionClick();
-              await ref.read(userProgressDbProvider).setTrophyUnlocked(
+              await widgetRef.read(userProgressDbProvider).setTrophyUnlocked(
                     trophyId: trophy.id,
                     isUnlocked: !isUnlocked,
                   );
@@ -473,9 +493,13 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   // 3. Singleplayer-Cheats (61 Cheats, *-Badge für Unbestätigt)
   // ---------------------------------------------------------------------------
 
-  Widget _buildCheatsView(String lang, bool isGerman) {
-    final cheats = ref.watch(cheatsCatalogProvider);
-    final filtered = cheats.where((CheatModel c) {
+  Widget _buildCheatsView({
+    required WidgetRef widgetRef,
+    required String lang,
+    required bool isGerman,
+  }) {
+    final List<CheatModel> cheats = widgetRef.watch(cheatsCatalogProvider);
+    final List<CheatModel> filtered = cheats.where((CheatModel c) {
       if (_selectedCheatCategory != null &&
           c.category != _selectedCheatCategory) {
         return false;
@@ -532,7 +556,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
               FilterChip(
                 label: Text(isGerman ? 'Alle' : 'All'),
                 selected: _selectedCheatCategory == null,
-                onSelected: (_) {
+                onSelected: (bool _) {
                   HapticFeedback.selectionClick();
                   setState(() => _selectedCheatCategory = null);
                 },
@@ -561,9 +585,10 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
             itemCount: filtered.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (BuildContext _, int __) =>
+                const SizedBox(height: 8),
             itemBuilder: (BuildContext context, int index) {
-              final cheat = filtered[index];
+              final CheatModel cheat = filtered[index];
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -639,10 +664,14 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   // 4. Patch-1.003.001-Bug-Workarounds
   // ---------------------------------------------------------------------------
 
-  Widget _buildBugsView(String lang, bool isGerman) {
+  Widget _buildBugsView({
+    required WidgetRef widgetRef,
+    required String lang,
+    required bool isGerman,
+  }) {
     final List<BugWorkaroundModel> allBugs =
-        ref.watch(bugWorkaroundsCatalogProvider);
-    final shield = ref.watch(storyShieldProvider);
+        widgetRef.watch(bugWorkaroundsCatalogProvider);
+    final shield = widgetRef.watch(storyShieldProvider);
 
     final List<BugWorkaroundModel> filtered =
         allBugs.where((BugWorkaroundModel bug) {
@@ -691,7 +720,8 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
             itemCount: filtered.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (BuildContext _, int __) =>
+                const SizedBox(height: 10),
             itemBuilder: (BuildContext context, int index) {
               final BugWorkaroundModel bug = filtered[index];
               final Color severityColor = switch (bug.severity) {
@@ -772,7 +802,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        for (var i = 0; i < option.steps.length; i++)
+                        for (int i = 0; i < option.steps.length; i++)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 3),
                             child: Text(
