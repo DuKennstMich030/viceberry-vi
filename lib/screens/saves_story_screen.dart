@@ -59,8 +59,8 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final lang = ref.watch(appLocaleProvider).languageCode;
-    final isGerman = lang == 'de';
+    final String lang = ref.watch(appLocaleProvider).languageCode;
+    final bool isGerman = lang == 'de';
     final shield = ref.watch(storyShieldProvider);
 
     return Column(
@@ -99,12 +99,14 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
           child: _segment == _SavesStorySegment.saves
               ? _buildSaveSlotsView(
                   context: context,
+                  widgetRef: ref,
                   lang: lang,
                   isGerman: isGerman,
                   currentChapter: shield.maxStoryChapter,
                 )
               : _buildMissionsView(
                   context: context,
+                  widgetRef: ref,
                   lang: lang,
                   isGerman: isGerman,
                 ),
@@ -115,14 +117,18 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
 
   Widget _buildSaveSlotsView({
     required BuildContext context,
+    required WidgetRef widgetRef,
     required String lang,
     required bool isGerman,
     required int currentChapter,
   }) {
-    final slotsAsync = ref.watch(saveSlotsProvider);
-    final slots = slotsAsync.valueOrNull ?? SaveSlotModel.defaultSlots();
-    final occupiedCount = slots.where((SaveSlotModel s) => s.isOccupied).length;
-    final lockedCount = slots.where((SaveSlotModel s) => s.isLocked).length;
+    final AsyncValue<List<SaveSlotModel>> slotsAsync =
+        widgetRef.watch(saveSlotsProvider);
+    final List<SaveSlotModel> slots =
+        slotsAsync.valueOrNull ?? SaveSlotModel.defaultSlots();
+    final int occupiedCount =
+        slots.where((SaveSlotModel s) => s.isOccupied).length;
+    final int lockedCount = slots.where((SaveSlotModel s) => s.isLocked).length;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
@@ -162,7 +168,7 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
               onTap: () => _openSlotEditor(slot),
               onToggleLock: () async {
                 HapticFeedback.selectionClick();
-                await ref.read(userProgressDbProvider).upsertSaveSlot(
+                await widgetRef.read(userProgressDbProvider).upsertSaveSlot(
                       slot.copyWith(isLocked: !slot.isLocked),
                     );
               },
@@ -175,16 +181,20 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
 
   Widget _buildMissionsView({
     required BuildContext context,
+    required WidgetRef widgetRef,
     required String lang,
     required bool isGerman,
   }) {
-    final missions = ref.watch(missionsCatalogProvider);
-    final completedIds =
-        ref.watch(completedMissionIdsProvider).valueOrNull ?? const <String>{};
-    final shield = ref.watch(storyShieldProvider);
-    final sessionUnlocks = ref.watch(sessionSpoilerUnlocksProvider);
+    final List<MissionModel> missions =
+        widgetRef.watch(missionsCatalogProvider);
+    final Set<String> completedIds =
+        widgetRef.watch(completedMissionIdsProvider).valueOrNull ??
+            const <String>{};
+    final shield = widgetRef.watch(storyShieldProvider);
+    final Set<String> sessionUnlocks =
+        widgetRef.watch(sessionSpoilerUnlocksProvider);
 
-    final filtered = missions.where((MissionModel m) {
+    final List<MissionModel> filtered = missions.where((MissionModel m) {
       if (_selectedChapterFilter != null &&
           m.chapter != _selectedChapterFilter) {
         return false;
@@ -241,7 +251,7 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
                 },
               ),
               const SizedBox(width: 8),
-              for (var ch = 1; ch <= 5; ch++)
+              for (int ch = 1; ch <= 5; ch++)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
@@ -274,8 +284,8 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
                   itemCount: filtered.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (BuildContext context, int index) {
-                    final mission = filtered[index];
-                    final isLocked = !shield.isVisible(
+                    final MissionModel mission = filtered[index];
+                    final bool isLocked = !shield.isVisible(
                           storyChapter: mission.chapter,
                           spoilerTier: mission.spoilerTier,
                         ) &&
@@ -287,14 +297,14 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
                         isGerman: isGerman,
                         onUnlock: () {
                           HapticFeedback.mediumImpact();
-                          ref
+                          widgetRef
                               .read(sessionSpoilerUnlocksProvider.notifier)
                               .unlockItem(mission.id);
                         },
                       );
                     }
 
-                    final isCompleted = completedIds.contains(mission.id);
+                    final bool isCompleted = completedIds.contains(mission.id);
                     return _MissionCard(
                       mission: mission,
                       lang: lang,
@@ -302,7 +312,7 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
                       isCompleted: isCompleted,
                       onToggleCompleted: () async {
                         HapticFeedback.selectionClick();
-                        await ref
+                        await widgetRef
                             .read(userProgressDbProvider)
                             .setMissionCompleted(
                               missionId: mission.id,
@@ -313,7 +323,7 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
                               mission.linkedPoiId!.isNotEmpty
                           ? () {
                               HapticFeedback.selectionClick();
-                              ref
+                              widgetRef
                                   .read(mapFocusRequestProvider.notifier)
                                   .focusPoi(mission.linkedPoiId!);
                             }
@@ -466,18 +476,18 @@ class _SaveSlotCard extends StatelessWidget {
   }
 
   String _formatDate(DateTime dt) {
-    final local = dt.toLocal();
-    final day = local.day.toString().padLeft(2, '0');
-    final month = local.month.toString().padLeft(2, '0');
-    final hour = local.hour.toString().padLeft(2, '0');
-    final minute = local.minute.toString().padLeft(2, '0');
+    final DateTime local = dt.toLocal();
+    final String day = local.day.toString().padLeft(2, '0');
+    final String month = local.month.toString().padLeft(2, '0');
+    final String hour = local.hour.toString().padLeft(2, '0');
+    final String minute = local.minute.toString().padLeft(2, '0');
     return '$day.$month. $hour:$minute';
   }
 
   @override
   Widget build(BuildContext context) {
-    final roleColor = _roleColor(slot.role);
-    final theme = Theme.of(context);
+    final Color roleColor = _roleColor(slot.role);
+    final ThemeData theme = Theme.of(context);
 
     return Card(
       child: InkWell(
@@ -616,7 +626,7 @@ class _SaveSlotEditorSheetState extends ConsumerState<_SaveSlotEditorSheet> {
 
   Future<void> _save() async {
     HapticFeedback.mediumImpact();
-    final updated = widget.slot.copyWith(
+    final SaveSlotModel updated = widget.slot.copyWith(
       chapter: _chapter,
       isOccupied: _isOccupied,
       isLocked: _isLocked,
@@ -631,9 +641,9 @@ class _SaveSlotEditorSheetState extends ConsumerState<_SaveSlotEditorSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final lang = ref.watch(appLocaleProvider).languageCode;
-    final isGerman = lang == 'de';
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final String lang = ref.watch(appLocaleProvider).languageCode;
+    final bool isGerman = lang == 'de';
+    final double bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return SafeArea(
       child: Padding(
@@ -819,7 +829,7 @@ class _MissionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ThemeData theme = Theme.of(context);
 
     return Card(
       child: Padding(
