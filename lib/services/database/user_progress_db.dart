@@ -96,7 +96,7 @@ class UserProgressDb extends _$UserProgressDb {
           await customStatement('PRAGMA foreign_keys = ON');
           await customStatement('PRAGMA journal_mode = WAL');
         },
-      );Fix class statusBarIconBrightness
+      );
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
@@ -105,7 +105,7 @@ class UserProgressDb extends _$UserProgressDb {
         shareAcrossIsolates: true,
       ),
     );
-  
+  }
 
   Future<void> _seedDefaultSaveSlots() async {
     final defaults = SaveSlotModel.defaultSlots();
@@ -164,9 +164,27 @@ class UserProgressDb extends _$UserProgressDb {
     }
   }
 
+  Future<bool> togglePoiCompleted(String poiId, {String note = ''}) async {
+    final existing = await (select(poiProgressEntries)
+          ..where((t) => t.poiId.equals(poiId)))
+        .getSingleOrNull();
+    final nextState = existing == null;
+    await setPoiCompleted(
+      poiId: poiId,
+      isCompleted: nextState,
+      note: note,
+    );
+    return nextState;
+  }
+
   // ---------------------------------------------------------------------------
   // 2. 1-Tap Safe-Code-Favoriten
   // ---------------------------------------------------------------------------
+
+  Future<Set<String>> getFavoriteCodeIds() async {
+    final rows = await select(favoriteCodeEntries).get();
+    return rows.map((r) => r.codeId).toSet();
+  }
 
   Stream<Set<String>> watchFavoriteCodeIds() {
     return select(favoriteCodeEntries)
@@ -176,9 +194,15 @@ class UserProgressDb extends _$UserProgressDb {
 
   Future<void> toggleFavoriteCode({
     required String codeId,
-    required bool isFavorite,
+    bool? isFavorite,
   }) async {
-    if (isFavorite) {
+    final targetState = isFavorite ??
+        (await (select(favoriteCodeEntries)
+                  ..where((t) => t.codeId.equals(codeId)))
+                .getSingleOrNull() ==
+            null);
+
+    if (targetState) {
       await into(favoriteCodeEntries).insertOnConflictUpdate(
         FavoriteCodeEntriesCompanion.insert(
           codeId: codeId,
@@ -241,9 +265,16 @@ class UserProgressDb extends _$UserProgressDb {
     );
   }
 
+  Future<void> updateSaveSlot(SaveSlotModel slot) => upsertSaveSlot(slot);
+
   // ---------------------------------------------------------------------------
   // 4. Abgehakte Missionen
   // ---------------------------------------------------------------------------
+
+  Future<Set<String>> getCompletedMissionIds() async {
+    final rows = await select(completedMissionEntries).get();
+    return rows.map((r) => r.missionId).toSet();
+  }
 
   Stream<Set<String>> watchCompletedMissionIds() {
     return select(completedMissionEntries)
@@ -267,6 +298,18 @@ class UserProgressDb extends _$UserProgressDb {
             ..where((t) => t.missionId.equals(missionId)))
           .go();
     }
+  }
+
+  Future<bool> toggleMissionCompleted(String missionId) async {
+    final existing = await (select(completedMissionEntries)
+          ..where((t) => t.missionId.equals(missionId)))
+        .getSingleOrNull();
+    final nextState = existing == null;
+    await setMissionCompleted(
+      missionId: missionId,
+      isCompleted: nextState,
+    );
+    return nextState;
   }
 
   // ---------------------------------------------------------------------------
@@ -293,6 +336,21 @@ class UserProgressDb extends _$UserProgressDb {
         updatedAt: DateTime.now().toUtc().millisecondsSinceEpoch,
       ),
     );
+  }
+
+  Future<int> incrementChecklistProgress(
+    String itemId, {
+    int delta = 1,
+    int? maxCount,
+  }) async {
+    final existing = await (select(checklistProgressEntries)
+          ..where((t) => t.itemId.equals(itemId)))
+        .getSingleOrNull();
+    var nextCount = (existing?.currentCount ?? 0) + delta;
+    if (nextCount < 0) nextCount = 0;
+    if (maxCount != null && nextCount > maxCount) nextCount = maxCount;
+    await setChecklistCount(itemId: itemId, count: nextCount);
+    return nextCount;
   }
 
   // ---------------------------------------------------------------------------
@@ -323,8 +381,20 @@ class UserProgressDb extends _$UserProgressDb {
     }
   }
 
+  Future<bool> toggleTrophyUnlocked(String trophyId) async {
+    final existing = await (select(unlockedTrophyEntries)
+          ..where((t) => t.trophyId.equals(trophyId)))
+        .getSingleOrNull();
+    final nextState = existing == null;
+    await setTrophyUnlocked(
+      trophyId: trophyId,
+      isUnlocked: nextState,
+    );
+    return nextState;
+  }
+
   // ---------------------------------------------------------------------------
-  // 7. Transaktionssicheres Offline-Backup via VACUUM INTO
+  // 7. Backup (VACUUM INTO), Restore & Voll-Reset
   // ---------------------------------------------------------------------------
 
   /// Exportiert `user_progress.sqlite` inklusive WAL-Daten in eine eigenständige
@@ -337,5 +407,79 @@ class UserProgressDb extends _$UserProgressDb {
     final escapedPath = destinationPath.replaceAll("'", "''");
     await customStatement("VACUUM INTO '$escapedPath'");
     return targetFile;
+  }
+
+  Future<File> exportBackupFile(String destinationPath) =>
+      exportBackupToFile(destinationPath);
+
+  /// Spielt ein exportiertes `user_progress.sqlite`-Backup transaktionssicher
+  /// in die laufende Datenbank ein, ohne aktive Riverpod-Streams zu trennen.
+  Future<void> importBackupFile(String sourcePath) async {
+    final sourceFile = File(sourcePath);
+    if (!await sourceFile.exists()) {
+      throw FileSystemException('Backup-Datei nicht gefunden', sourcePath);
+    }
+
+    final escapedPath = sourcePath.replaceAll("'", "''");
+    await customStatement("ATTACH DATABASE '$escapedPath' AS backup_db");
+    try {
+      await transaction(() async {
+        await delete(poiProgressEntries).go();
+        await delete(favoriteCodeEntries).go();
+        await delete(saveSlotEntries).go();
+        await delete(completedMissionEntries).go();
+        await delete(checklistProgressEntries).go();
+        await delete(unlockedTrophyEntries).go();
+
+        await customStatement(
+          'INSERT INTO poi_progress_entries '
+          'SELECT * FROM backup_db.poi_progress_entries',
+        );
+        await customStatement(
+          'INSERT INTO favorite_code_entries '
+          'SELECT * FROM backup_db.favorite_code_entries',
+        );
+        await customStatement(
+          'INSERT INTO save_slot_entries '
+          'SELECT * FROM backup_db.save_slot_entries',
+        );
+        await customStatement(
+          'INSERT INTO completed_mission_entries '
+          'SELECT * FROM backup_db.completed_mission_entries',
+        );
+        await customStatement(
+          'INSERT INTO checklist_progress_entries '
+          'SELECT * FROM backup_db.checklist_progress_entries',
+        );
+        await customStatement(
+          'INSERT INTO unlocked_trophy_entries '
+          'SELECT * FROM backup_db.unlocked_trophy_entries',
+        );
+      });
+    } finally {
+      await customStatement('DETACH DATABASE backup_db');
+    }
+    notifyUpdates({
+      TableUpdate.onTable(poiProgressEntries),
+      TableUpdate.onTable(favoriteCodeEntries),
+      TableUpdate.onTable(saveSlotEntries),
+      TableUpdate.onTable(completedMissionEntries),
+      TableUpdate.onTable(checklistProgressEntries),
+      TableUpdate.onTable(unlockedTrophyEntries),
+    });
+  }
+
+  /// Setzt den gesamten lokalen Nutzerfortschritt zurück und legt die
+  /// 15 Standard-Save-Slots neu an.
+  Future<void> resetAllProgress() async {
+    await transaction(() async {
+      await delete(poiProgressEntries).go();
+      await delete(favoriteCodeEntries).go();
+      await delete(saveSlotEntries).go();
+      await delete(completedMissionEntries).go();
+      await delete(checklistProgressEntries).go();
+      await delete(unlockedTrophyEntries).go();
+      await _seedDefaultSaveSlots();
+    });
   }
 }
