@@ -10,7 +10,8 @@ import '../providers/database_providers.dart';
 import '../providers/story_shield_provider.dart';
 
 /// Reaktiver Stream aller 100-%-Checklisten-Zählerstände.
-final checklistCountsProvider = StreamProvider>((Ref ref) {
+final checklistCountsProvider = StreamProvider<Map<String, int>>((Ref ref) {
+
   return ref.watch(userProgressDbProvider).watchChecklistCounts();
 });
 

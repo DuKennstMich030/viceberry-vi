@@ -247,8 +247,8 @@ class JsonCatalogService {
     return List<BugWorkaroundModel>.unmodifiable(parsed);
   }
 
-  Future?> _loadJsonMap(String assetPath) async {
-    try {
+  Future<Map<String, dynamic>?> _loadJsonMap(String assetPath) async {
+      try {
       final rawString = await _effectiveBundle.loadString(assetPath);
       final decoded = jsonDecode(rawString);
       if (decoded is Map<String, dynamic>) {

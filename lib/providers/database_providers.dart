@@ -37,8 +37,9 @@ final poiIndexProvider = Provider<List<PoiIndexEntry>>((Ref ref) {
 });
 
 /// O(1)-Lookup für vollständige Pin-Details beim Antippen auf der Karte.
-final poiByIdProvider = Provider>((Ref ref) {
-  return ref.watch(catalogBundleProvider).poiById;
+final poiByIdProvider = Provider<PoiDetail?>((Ref ref) {
+
+ return ref.watch(catalogBundleProvider).poiById;
 });
 
 /// Alle Einträge des 1-Tap Safe-, Tür- & Bunker-Code-Tresors.
