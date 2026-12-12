@@ -85,7 +85,7 @@ class JsonCatalogService {
 
   /// Lädt alle 6 Offline-Kataloge parallel beim App-Start (vor `runApp`).
   Future<CatalogBundle> loadAll() async {
-    final List<Object> results = await Future.wait<Object>(<Future<Object>>[
+    final results = await Future.wait([
       loadPois(),
       loadSafeCodes(),
       loadMissions(),

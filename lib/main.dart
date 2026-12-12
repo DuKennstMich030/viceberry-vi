@@ -27,7 +27,7 @@ Future<void> main() async {
                                                     SharedPreferencesWithCache.create(
                                                           cacheOptions: const SharedPreferencesWithCacheOptions(),
                                                               ),
-                                                                  const JsonCatalogService().loadAll(),
+                                                                  JsonCatalogService().loadAll(),
                                                                       userProgressDb.getCompletedPoiIds(),
                                                                         ]);
 
