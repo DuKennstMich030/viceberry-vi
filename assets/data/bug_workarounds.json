@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "bugWorkarounds": [
+    {
+      "id": "bug_ps5_ce_108255_1",
+      "errorCode": "CE-108255-1",
+      "title": {
+        "de": "PS5-Absturzcode CE-108255-1",
+        "en": "PS5 Crash Error CE-108255-1"
+      },
+      "symptom": {
+        "de": "Spiel friert ein oder stürzt auf der PS5 mit Fehlercode CE-108255-1 ab (u. a. gehäuft bei „Rohre verlegen / Pipework“).",
+        "en": "Game freezes or crashes to the PS5 dashboard with error CE-108255-1 (frequently reported during 'Pipework')."
+      },
+      "platform": "ps5",
+      "severity": "critical_crash",
+      "status": "active",
+      "affectedPatch": "1.003.001",
+      "dangerWarning": {
+        "de": "NIEMALS Option 7 im PS5-Sicherheitsmodus wählen (setzt die gesamte Konsole zurück)!",
+        "en": "NEVER select Option 7 in PS5 Safe Mode (resets the entire console)!"
+      },
+      "solutions": [
+        {
+          "title": {
+            "de": "Standard-Behebung (PS5-System & Cache)",
+            "en": "Standard Fix (PS5 System & Cache)"
+          },
+          "isEmergencyBypass": false,
+          "steps": [
+            {
+              "de": "Konsole frei belüften und mehr als 212 GB SSD-Speicherpuffer frei halten.",
+              "en": "Ensure proper console ventilation and keep >212 GB SSD free space."
+            },
+            {
+              "de": "PS5-Sicherheitsmodus starten und Option 6 wählen: Cache leeren & Datenbank neu aufbauen.",
+              "en": "Boot into PS5 Safe Mode and select Option 6: Clear Cache & Rebuild Database."
+            },
+            {
+              "de": "In den PS5-Einstellungen unter Benutzer und Konten die Lizenzen wiederherstellen.",
+              "en": "Restore Licenses under PS5 Settings > Users and Accounts."
+            },
+            {
+              "de": "Bei Abstürzen in „Rohre verlegen / Pipework“ testweise 1080p ohne 120 Hz und ohne HDR aktivieren.",
+              "en": "If crashing during 'Pipework', temporarily switch video output to 1080p with 120 Hz and HDR disabled."
+            }
+          ]
+        }
+      ],
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "linkedMissionIds": [
+        "m_pipework"
+      ]
+    },
+    {
+      "id": "bug_ch5_wardrobe_softlock",
+      "title": {
+        "de": "Kapitel-5-Kleiderschrank-Softlock (Ausgeflogen)",
+        "en": "Chapter 5 Wardrobe Softlock (Bird in the Hand)"
+      },
+      "symptom": {
+        "de": "Zu Beginn von Kapitel 5 („Ausgeflogen / Bird in the Hand“) öffnet sich ein komplett leeres Kleiderschrank-Menü und blockiert den Missionsfortschritt.",
+        "en": "At the start of Chapter 5 ('Bird in the Hand'), the wardrobe menu opens completely empty and blocks mission progression."
+      },
+      "platform": "all",
+      "severity": "softlock",
+      "status": "active",
+      "affectedPatch": "1.003.001",
+      "dangerWarning": {
+        "de": "Vor Kapitel 5 zwingend manuellen Anker in Slot 9 anlegen!",
+        "en": "Always lock a manual anchor save in Slot 9 before starting Chapter 5!"
+      },
+      "solutions": [
+        {
+          "title": {
+            "de": "Lösung 1: Charakterwechsel",
+            "en": "Fix 1: Character Switch"
+          },
+          "isEmergencyBypass": false,
+          "steps": [
+            {
+              "de": "Auf Lucia wechseln und das Outfit über ihren Kleiderschrank wechseln.",
+              "en": "Switch to Lucia and change outfits using her wardrobe."
+            }
+          ]
+        },
+        {
+          "title": {
+            "de": "Lösung 2: Neuer Kauf vor Missionsstart",
+            "en": "Fix 2: Shop Purchase Before Mission"
+          },
+          "isEmergencyBypass": false,
+          "steps": [
+            {
+              "de": "Vor dem Missionsstart in einem Bekleidungsladen einen neuen Hut und eine neue Brille kaufen und anlegen.",
+              "en": "Before triggering the mission, buy and equip a new hat and glasses at a clothing store."
+            }
+          ]
+        },
+        {
+          "title": {
+            "de": "Notfall-Bypass (Checkpoint überspringen)",
+            "en": "Emergency Bypass (Skip Checkpoint)"
+          },
+          "isEmergencyBypass": true,
+          "steps": [
+            {
+              "de": "Charakterwechsel-Taste wiederholt spammen, bis die Raum-Kollision kurzzeitig aussetzt.",
+              "en": "Spam the character-switch input until interior collision drops."
+            },
+            {
+              "de": "3x durch die Glastür laufen, um den Missionsfehlschlag und die Option „Checkpoint überspringen“ auszulösen.",
+              "en": "Walk through the glass door 3 times to trigger failure and unlock 'Skip Checkpoint'."
+            }
+          ]
+        }
+      ],
+      "storyChapter": 5,
+      "spoilerTier": 2,
+      "linkedMissionIds": [
+        "m_bird_in_the_hand"
+      ]
+    },
+    {
+      "id": "bug_trunk_ghost_outfits",
+      "title": {
+        "de": "Kofferraum-Geister-Outfits (5/5 belegt, aber leer)",
+        "en": "Trunk Ghost Outfits (5/5 Full, Appears Empty)"
+      },
+      "symptom": {
+        "de": "Der Fahrzeug-Kofferraum zeigt 5/5 belegte Outfit-Plätze an, listet aber keine auswählbaren Outfits mehr auf.",
+        "en": "Vehicle trunk reports 5/5 outfit slots occupied while displaying an empty list."
+      },
+      "platform": "all",
+      "severity": "gameplay_bug",
+      "status": "active",
+      "affectedPatch": "1.003.001",
+      "solutions": [
+        {
+          "title": {
+            "de": "11/11-Dummy-Reset-Workaround",
+            "en": "11/11 Dummy Reset Workaround"
+          },
+          "isEmergencyBypass": false,
+          "steps": [
+            {
+              "de": "Alle eigenen Custom-Outfits im Kleiderschrank löschen.",
+              "en": "Delete all saved custom outfits in the wardrobe."
+            },
+            {
+              "de": "10 Dummy-Outfits anlegen, bis der Zähler das Limit 11/11 erreicht, und den letzten Speichervorgang abbrechen.",
+              "en": "Create 10 dummy outfits until the counter hits 11/11, then cancel the final prompt."
+            },
+            {
+              "de": "Anschließend zum Kofferraum gehen und die nun sichtbaren Geister-Outfits entfernen.",
+              "en": "Return to the vehicle trunk and remove the newly visible ghost outfits."
+            },
+            {
+              "de": "Abschließend die angelegten Dummy-Outfits wieder löschen.",
+              "en": "Finally, delete the temporary dummy outfits."
+            }
+          ]
+        }
+      ],
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "linkedMissionIds": []
+    },
+    {
+      "id": "bug_night_marker_lock_icon",
+      "title": {
+        "de": "Schloss-Symbol an Nacht-Markern („Kommt später wieder“)",
+        "en": "Locked Night Markers ('Come Back Later')"
+      },
+      "symptom": {
+        "de": "Zeitgebundene Nacht-Missionen bleiben trotz passender Uhrzeit mit einem Schloss-Symbol gesperrt.",
+        "en": "Time-gated night missions remain locked with a padlock icon even during the correct in-game hours."
+      },
+      "platform": "all",
+      "severity": "gameplay_bug",
+      "status": "active",
+      "affectedPatch": "1.003.001",
+      "solutions": [
+        {
+          "title": {
+            "de": "Gebiet neu laden",
+            "en": "Reload Area"
+          },
+          "isEmergencyBypass": false,
+          "steps": [
+            {
+              "de": "Niemals direkt am gesperrten Marker stehen bleiben und warten.",
+              "en": "Never wait directly next to the locked mission marker."
+            },
+            {
+              "de": "Das Gebiet weiträumig verlassen oder die Spielwelt per Fahrzeug-Reparatur bzw. RydeMe-Taxiruf neu laden.",
+              "en": "Leave the area completely or force a cell reload via a vehicle repair shop or RydeMe taxi call."
+            }
+          ]
+        }
+      ],
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "linkedMissionIds": []
+    },
+    {
+      "id": "bug_ch1_ch2_mission_hangs",
+      "title": {
+        "de": "Kapitel-1- & Kapitel-2-Missionshänger (Feng Shui, Girls' Trip, Watch It)",
+        "en": "Chapter 1 & 2 Mission Hangs (Feng Shui, Girls' Trip, Watch It)"
+      },
+      "symptom": {
+        "de": "Einzelne Skript-Trigger in frühen Missionen lösen nicht aus oder blockieren das Weiterkommen.",
+        "en": "Specific scripted triggers in early missions fail to advance or trap the player."
+      },
+      "platform": "all",
+      "severity": "softlock",
+      "status": "active",
+      "affectedPatch": "1.003.001",
+      "solutions": [
+        {
+          "title": {
+            "de": "Gezielte Sofort-Lösungen",
+            "en": "Targeted Quick Fixes"
+          },
+          "isEmergencyBypass": false,
+          "steps": [
+            {
+              "de": "Feng Shui (Konsolen-Minispiel hängt): Im Pausemenü „Spiel verlassen“ wählen.",
+              "en": "Feng Shui (console minigame stuck): Open Pause Menu and select 'Exit Game'."
+            },
+            {
+              "de": "Girls' Trip (Schmerzmittel-Trigger fehlt): Über das Smartphone Dunk anrufen.",
+              "en": "Girls' Trip (painkiller trigger missing): Call Dunk on the in-game phone."
+            },
+            {
+              "de": "Schau es dir an / Watch It (Parkdeck-Flucht): Zu Fuß über die Treppe statt über die Rampe fliehen.",
+              "en": "Watch It (parking deck escape): Escape on foot via the stairs instead of the ramp."
+            }
+          ]
+        }
+      ],
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "linkedMissionIds": [
+        "m_feng_shui",
+        "m_girls_trip",
+        "m_watch_it"
+      ]
+    },
+    {
+      "id": "bug_fixed_patch_1_003_001",
+      "title": {
+        "de": "Behobene Launch-Bugs (Patch 1.003.001 / 1.0.3.1)",
+        "en": "Fixed Launch Bugs (Patch 1.003.001 / 1.0.3.1)"
+      },
+      "symptom": {
+        "de": "Archiv der durch Title Update 930.087.001 (08.12.2026) geschlossenen Fehler: Fully Catered (K4) Absturz/Doppellistung, Power Play (K4) Foto-/Whiteboard-Blockade, The Cartel Heist (K3) verschwindende Sprengstofftaschen, Autosave-Instabilität, Joey's Mod Shop Softlock, Handy-Wand-Clipping, Stash-Bag-Geld-Glitch, Hitzeflimmern und LOD-Pop-ins.",
+        "en": "Archive of issues resolved in Title Update 930.087.001 (Dec 8, 2026): Fully Catered (Ch.4) crash/duplicate listing, Power Play (Ch.4) photo/whiteboard softlock, The Cartel Heist (Ch.3) vanishing explosive bags, autosave instability, Joey's Mod Shop softlock, phone wall-clipping, stash bag money glitch, heat haze and LOD pop-ins."
+      },
+      "platform": "all",
+      "severity": "minor",
+      "status": "fixed",
+      "affectedPatch": "1.000.000",
+      "fixedInPatch": "1.003.001",
+      "solutions": [
+        {
+          "title": {
+            "de": "Status",
+            "en": "Status"
+          },
+          "isEmergencyBypass": false,
+          "steps": [
+            {
+              "de": "Auf Patch 1.003.001 (PS5 ~612 MB) bzw. 1.0.3.1 (Xbox Series X|S ~1,77 GB) aktualisieren.",
+              "en": "Update to Patch 1.003.001 (PS5 ~612 MB) or 1.0.3.1 (Xbox Series X|S ~1.77 GB)."
+            }
+          ]
+        }
+      ],
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "linkedMissionIds": [
+        "m_fully_catered",
+        "m_power_play",
+        "m_cartel_heist"
+      ]
+    }
+  ]
+}

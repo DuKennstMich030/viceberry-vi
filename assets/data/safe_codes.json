@@ -1,0 +1,1698 @@
+{
+  "schemaVersion": 1,
+  "safeCodes": [
+    {
+      "id": "safe_black_eagle_warehouse",
+      "title": {
+        "de": "Black Eagle Warehouse",
+        "en": "Black Eagle Warehouse"
+      },
+      "region": {
+        "de": "Balsero (Vice City)",
+        "en": "Balsero (Vice City)"
+      },
+      "regionId": "vice_city",
+      "targetType": "mixed",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Tür",
+            "en": "Door"
+          },
+          "code": "789987"
+        },
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "031462"
+        }
+      ],
+      "focusHint": {
+        "de": "Zielscheibe bei Ammu-Nation / PC-Notiz vor Ort.",
+        "en": "Ammu-Nation target / on-site PC note."
+      },
+      "reward": {
+        "de": "Kalinga .50 & M306 TMR (beim Stapler)",
+        "en": "Kalinga .50 & M306 TMR (by forklift)"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 1,
+      "linkedPoiId": "poi_safe_black_eagle_warehouse"
+    },
+    {
+      "id": "bunker_iaa_black_site",
+      "title": {
+        "de": "IAA Black Site (Project Rumba)",
+        "en": "IAA Black Site (Project Rumba)"
+      },
+      "region": {
+        "de": "Big Pine (North Mariana)",
+        "en": "Big Pine (North Mariana)"
+      },
+      "regionId": "north_mariana",
+      "targetType": "bunker",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Luke",
+            "en": "Hatch"
+          },
+          "code": "085355"
+        },
+        {
+          "label": {
+            "de": "Innen-Keypad",
+            "en": "Interior Keypad"
+          },
+          "code": "090607"
+        }
+      ],
+      "focusHint": {
+        "de": "Baum-Keypad außen + Telefonanruf im Bereich.",
+        "en": "Tree keypad outside + phone call in area."
+      },
+      "reward": {
+        "de": "Brainwashing Room & permanenter Max-Fokus",
+        "en": "Brainwashing Room & permanent Max Focus"
+      },
+      "canUseStickyBomb": false,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "linkedPoiId": "poi_bunker_iaa_black_site"
+    },
+    {
+      "id": "bunker_presidents_bunker",
+      "title": {
+        "de": "President's Bunker",
+        "en": "President's Bunker"
+      },
+      "region": {
+        "de": "Sharktooth Island",
+        "en": "Sharktooth Island"
+      },
+      "regionId": "leonida",
+      "targetType": "bunker",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Tür",
+            "en": "Door"
+          },
+          "code": "010317"
+        },
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "2975"
+        }
+      ],
+      "focusHint": {
+        "de": "Schreibtisch-Telefon & Akte „Protocol 2“.",
+        "en": "Desk phone & 'Protocol 2' file."
+      },
+      "reward": {
+        "de": "Geheimer Insel-Bunker & Beute",
+        "en": "Secret island bunker & loot"
+      },
+      "canUseStickyBomb": false,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "linkedPoiId": "poi_bunker_presidents_bunker"
+    },
+    {
+      "id": "bunker_southern_ufo_facility",
+      "title": {
+        "de": "Südliche UFO-Anlage",
+        "en": "Southern UFO Facility"
+      },
+      "region": {
+        "de": "Süd-Leonida",
+        "en": "South Leonida"
+      },
+      "regionId": "south_leonida",
+      "targetType": "bunker",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Zugang",
+            "en": "Access"
+          },
+          "code": "2314"
+        }
+      ],
+      "focusHint": {
+        "de": "Nach 02:00-Uhr-Event nördlich des Starlet Motels + Traum-Sequenz.",
+        "en": "After 2:00 AM event north of Starlet Motel + dream sequence."
+      },
+      "reward": {
+        "de": "Permanenter Boost für alle 3 Stats",
+        "en": "Permanent boost for all 3 stats"
+      },
+      "canUseStickyBomb": false,
+      "storyChapter": 2,
+      "spoilerTier": 2,
+      "linkedPoiId": "poi_bunker_southern_ufo"
+    },
+    {
+      "id": "garage_laperle_vanessa",
+      "title": {
+        "de": "LaPerle Garage (Vanessa)",
+        "en": "LaPerle Garage (Vanessa)"
+      },
+      "region": {
+        "de": "La Perle (Vice City)",
+        "en": "La Perle (Vice City)"
+      },
+      "regionId": "vice_city",
+      "targetType": "garage",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Garage",
+            "en": "Garage"
+          },
+          "code": "92665"
+        },
+        {
+          "label": {
+            "de": "Bayside-Laptop",
+            "en": "Bayside Laptop"
+          },
+          "code": "Muffins Queen15"
+        }
+      ],
+      "focusHint": {
+        "de": "Bayside-Laptop-Passwort: Muffins Queen15. Zeitkritisch: Verfällt ab Kapitel 4!",
+        "en": "Bayside laptop password: Muffins Queen15. Missable: Expires in Chapter 4!"
+      },
+      "reward": {
+        "de": "Pink Pfister Growler + Gratis-Garage",
+        "en": "Pink Pfister Growler + free garage"
+      },
+      "canUseStickyBomb": false,
+      "storyChapter": 3,
+      "spoilerTier": 1,
+      "expiresAtChapter": 4,
+      "linkedPoiId": "poi_garage_laperle_vanessa"
+    },
+    {
+      "id": "garage_southside_storage_1010",
+      "title": {
+        "de": "Southside Storage (1010)",
+        "en": "Southside Storage (1010)"
+      },
+      "region": {
+        "de": "Salton (Vice City)",
+        "en": "Salton (Vice City)"
+      },
+      "regionId": "vice_city",
+      "targetType": "garage",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Garage",
+            "en": "Garage"
+          },
+          "code": "1010"
+        }
+      ],
+      "focusHint": {
+        "de": "Snapmatic-Post vor 53–54 % Story + 5 Murals prüfen.",
+        "en": "Check Snapmatic post before 53–54% story + 5 murals."
+      },
+      "reward": {
+        "de": "Pink '95 Grotti Cheetah + Gratis-Garage",
+        "en": "Pink '95 Grotti Cheetah + free garage"
+      },
+      "canUseStickyBomb": false,
+      "storyChapter": 3,
+      "spoilerTier": 1,
+      "linkedPoiId": "poi_garage_southside_storage"
+    },
+    {
+      "id": "bunker_burg_underwater",
+      "title": {
+        "de": "BURG Unterwasser-Station",
+        "en": "BURG Underwater Station"
+      },
+      "region": {
+        "de": "Westl. Mile Zero Air Station",
+        "en": "West of Mile Zero Air Station"
+      },
+      "regionId": "leonida",
+      "targetType": "bunker",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Schleuse",
+            "en": "Airlock"
+          },
+          "code": "80085"
+        }
+      ],
+      "focusHint": {
+        "de": "Unterhalb der gelben Meeresplattform abtauchen.",
+        "en": "Dive beneath the yellow ocean platform."
+      },
+      "reward": {
+        "de": "Enthält Meteoriten",
+        "en": "Contains meteorite"
+      },
+      "canUseStickyBomb": false,
+      "storyChapter": 1,
+      "spoilerTier": 1,
+      "linkedPoiId": "poi_bunker_burg_underwater"
+    },
+    {
+      "id": "safe_belpoint_wreck",
+      "title": {
+        "de": "Belpoint Schiffswrack",
+        "en": "Belpoint Shipwreck"
+      },
+      "region": {
+        "de": "Südwestl. Capri",
+        "en": "Southwest of Capri"
+      },
+      "regionId": "leonida_keys",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "4242"
+        }
+      ],
+      "focusHint": {
+        "de": "Im Schiffswrack südwestlich von Capri.",
+        "en": "Inside the shipwreck southwest of Capri."
+      },
+      "reward": {
+        "de": "Bargeld & Wertgegenstände",
+        "en": "Cash & valuables"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "linkedPoiId": "poi_safe_belpoint_wreck"
+    },
+    {
+      "id": "safe_capsized_yacht",
+      "title": {
+        "de": "Gekenterte Yacht",
+        "en": "Capsized Yacht"
+      },
+      "region": {
+        "de": "Südwestl. Capri",
+        "en": "Southwest of Capri"
+      },
+      "regionId": "leonida_keys",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Wandsafe",
+            "en": "Wall Safe"
+          },
+          "code": "731997"
+        }
+      ],
+      "focusHint": {
+        "de": "Wandsafe versteckt hinter dem Gemälde in der gekenterten Yacht.",
+        "en": "Wall safe hidden behind the painting inside the capsized yacht."
+      },
+      "reward": {
+        "de": "Luxusuhr & Bargeld",
+        "en": "Luxury watch & cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "linkedPoiId": "poi_safe_capsized_yacht"
+    },
+    {
+      "id": "safe_abandoned_laundromat",
+      "title": {
+        "de": "Verlassener Waschsalon",
+        "en": "Abandoned Laundromat"
+      },
+      "region": {
+        "de": "Belville (Leonard County)",
+        "en": "Belville (Leonard County)"
+      },
+      "regionId": "leonard_county",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "62412"
+        }
+      ],
+      "focusHint": {
+        "de": "Einstieg übers Dach; Ziffern hinter der Sammelkarte eingeritzt.",
+        "en": "Enter via the roof; digits scratched behind the collectible card."
+      },
+      "reward": {
+        "de": "Bargeld & Sammelkarte",
+        "en": "Cash & collectible card"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0,
+      "linkedPoiId": "poi_safe_abandoned_laundromat"
+    },
+    {
+      "id": "safe_farm_fix_meth_lab",
+      "title": {
+        "de": "Farm Fix Meth Lab",
+        "en": "Farm Fix Meth Lab"
+      },
+      "region": {
+        "de": "Belville (Leonard County)",
+        "en": "Belville (Leonard County)"
+      },
+      "regionId": "leonard_county",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "2121"
+        }
+      ],
+      "focusHint": {
+        "de": "Notizblock im Erdgeschoss prüfen.",
+        "en": "Check the notepad on the ground floor."
+      },
+      "reward": {
+        "de": "Safe-Beute + Throttler Verro + Zombie Bobber",
+        "en": "Safe loot + Throttler Verro + Zombie Bobber"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0,
+      "linkedPoiId": "poi_safe_farm_fix_meth_lab"
+    },
+    {
+      "id": "safe_biker_hideout",
+      "title": {
+        "de": "Biker Hideout",
+        "en": "Biker Hideout"
+      },
+      "region": {
+        "de": "Leonard County",
+        "en": "Leonard County"
+      },
+      "regionId": "leonard_county",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "1982"
+        }
+      ],
+      "focusHint": {
+        "de": "Gründungsjahr auf der schwarzen Flagge ablesen.",
+        "en": "Read the founding year printed on the black flag."
+      },
+      "reward": {
+        "de": "Waffenbox & Motorrad-Bucht",
+        "en": "Weapon crate & motorcycle bay"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0,
+      "linkedPoiId": "poi_safe_biker_hideout"
+    },
+    {
+      "id": "safe_mount_hailes_country_club",
+      "title": {
+        "de": "Mount Hailes Country Club",
+        "en": "Mount Hailes Country Club"
+      },
+      "region": {
+        "de": "Ostufer Lake Leonida",
+        "en": "East Shore Lake Leonida"
+      },
+      "regionId": "leonard_county",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "1818"
+        }
+      ],
+      "focusHint": {
+        "de": "Büro rechts neben dem Clubhaus (18 Markierungen an der Wand).",
+        "en": "Office to the right of the clubhouse (18 tally marks on wall)."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0,
+      "linkedPoiId": "poi_safe_mount_hailes"
+    },
+    {
+      "id": "mixed_guardia_bros",
+      "title": {
+        "de": "Guardia Bros. (3 Orte)",
+        "en": "Guardia Bros. (3 Locations)"
+      },
+      "region": {
+        "de": "Vice City",
+        "en": "Vice City"
+      },
+      "regionId": "vice_city",
+      "targetType": "mixed",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Shipping Facility",
+            "en": "Shipping Facility"
+          },
+          "code": "1122"
+        },
+        {
+          "label": {
+            "de": "Yard",
+            "en": "Yard"
+          },
+          "code": "8046"
+        },
+        {
+          "label": {
+            "de": "Casa Guardia",
+            "en": "Casa Guardia"
+          },
+          "code": "1965"
+        }
+      ],
+      "focusHint": {
+        "de": "Wandkarte in der Shipping Facility verrät alle 3 Kombinationen.",
+        "en": "Wall map inside Shipping Facility reveals all 3 combinations."
+      },
+      "reward": {
+        "de": "Tresor-Beute an allen 3 Standorten",
+        "en": "Vault loot across all 3 locations"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 1,
+      "linkedPoiId": "poi_safe_guardia_bros"
+    },
+    {
+      "id": "safe_uncle_jacks_liquor",
+      "title": {
+        "de": "Uncle Jack's Liquor",
+        "en": "Uncle Jack's Liquor"
+      },
+      "region": {
+        "de": "Bayside (Vice City)",
+        "en": "Bayside (Vice City)"
+      },
+      "regionId": "vice_city",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "7869"
+        }
+      ],
+      "focusHint": {
+        "de": "3. E-Mail im 2. Tab auf dem PC (Tyson Kowalski).",
+        "en": "3rd email in the 2nd tab on the PC (Tyson Kowalski)."
+      },
+      "reward": {
+        "de": "Bargeld & Sammelkarte Vanessa",
+        "en": "Cash & Vanessa collectible card"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 0,
+      "linkedPoiId": "poi_safe_uncle_jacks_liquor"
+    },
+    {
+      "id": "safe_drip_drops",
+      "title": {
+        "de": "Drip Drops (Sneaker Trade)",
+        "en": "Drip Drops (Sneaker Trade)"
+      },
+      "region": {
+        "de": "La Perle (Del Rio Blvd)",
+        "en": "La Perle (Del Rio Blvd)"
+      },
+      "regionId": "vice_city",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "2. Safe",
+            "en": "2nd Safe"
+          },
+          "code": "4124"
+        }
+      ],
+      "focusHint": {
+        "de": "Notiz im 1. Safe führt ins Haus gegenüber (oben, 3. Tür rechts).",
+        "en": "Note in 1st safe leads to the house across the street (upstairs, 3rd door right)."
+      },
+      "reward": {
+        "de": "2.286 $ + Driip-Vape",
+        "en": "$2,286 + Driip-Vape"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 0,
+      "linkedPoiId": "poi_safe_drip_drops"
+    },
+    {
+      "id": "garage_janjaks",
+      "title": {
+        "de": "Janjak's Garage",
+        "en": "Janjak's Garage"
+      },
+      "region": {
+        "de": "La Perle (Vice City)",
+        "en": "La Perle (Vice City)"
+      },
+      "regionId": "vice_city",
+      "targetType": "garage",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Keypad",
+            "en": "Keypad"
+          },
+          "code": "4444"
+        }
+      ],
+      "focusHint": {
+        "de": "Zettel am Kühlschrank prüfen.",
+        "en": "Check the note stuck to the fridge."
+      },
+      "reward": {
+        "de": "Garagen-Zugang & Beute",
+        "en": "Garage access & loot"
+      },
+      "canUseStickyBomb": false,
+      "storyChapter": 3,
+      "spoilerTier": 0,
+      "linkedPoiId": "poi_garage_janjaks"
+    },
+    {
+      "id": "safe_marbelle_hotel",
+      "title": {
+        "de": "Marbelle Hotel",
+        "en": "Marbelle Hotel"
+      },
+      "region": {
+        "de": "Crosstown (Vice City)",
+        "en": "Crosstown (Vice City)"
+      },
+      "regionId": "vice_city",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "EG-Safe",
+            "en": "Ground Floor Safe"
+          },
+          "code": "955214"
+        }
+      ],
+      "focusHint": {
+        "de": "Safe im Erdgeschoss (relevant für Trophäe „The Truth Is Out There“).",
+        "en": "Ground floor safe (required for 'The Truth Is Out There' trophy)."
+      },
+      "reward": {
+        "de": "Trophäen-Fortschritt & Beute",
+        "en": "Trophy progress & loot"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 1,
+      "linkedPoiId": "poi_safe_marbelle_hotel"
+    },
+    {
+      "id": "safe_chatfield_storage",
+      "title": {
+        "de": "Chatfield Storage",
+        "en": "Chatfield Storage"
+      },
+      "region": {
+        "de": "Waxman Island",
+        "en": "Waxman Island"
+      },
+      "regionId": "vice_city",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "5800"
+        }
+      ],
+      "focusHint": {
+        "de": "Container-Laptop vor Ort auslesen.",
+        "en": "Check the laptop inside the shipping container."
+      },
+      "reward": {
+        "de": "Bargeld & Wertgegenstände",
+        "en": "Cash & valuables"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 0,
+      "linkedPoiId": "poi_safe_chatfield_storage"
+    },
+    {
+      "id": "safe_leonida_carrier",
+      "title": {
+        "de": "Leonida Carrier",
+        "en": "Leonida Carrier"
+      },
+      "region": {
+        "de": "Balsero (Vice City)",
+        "en": "Balsero (Vice City)"
+      },
+      "regionId": "vice_city",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "9256"
+        }
+      ],
+      "focusHint": {
+        "de": "Einstieg über die Dachluke, anschließend Büro-Laptop prüfen.",
+        "en": "Enter via the roof hatch, then check the office laptop."
+      },
+      "reward": {
+        "de": "Bargeld & Beute",
+        "en": "Cash & loot"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 0,
+      "linkedPoiId": "poi_safe_leonida_carrier"
+    },
+    {
+      "id": "safe_kingpin_bowling",
+      "title": {
+        "de": "Kingpin Bowling",
+        "en": "Kingpin Bowling"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "0300"
+        }
+      ],
+      "focusHint": {
+        "de": "Perfektes Bowling-Spiel (0300) – direkt eintippbar ohne Hinweis-Suche.",
+        "en": "Perfect bowling game (0300) — can be entered directly."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 1,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_brooks_boatworks",
+      "title": {
+        "de": "Brooks Boatworks",
+        "en": "Brooks Boatworks"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "6823"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester Code – direkt am Safe eintippbar.",
+        "en": "Fixed code — can be entered directly on the safe."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 1,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_nova_auto_hamlet",
+      "title": {
+        "de": "Nova Auto",
+        "en": "Nova Auto"
+      },
+      "region": {
+        "de": "Hamlet",
+        "en": "Hamlet"
+      },
+      "regionId": "hamlet",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "7777"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester Code in der Werkstatt in Hamlet.",
+        "en": "Fixed code inside the Hamlet workshop."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_brians_lockup",
+      "title": {
+        "de": "Brian's Lockup",
+        "en": "Brian's Lockup"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "7700"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester Code in Brian's Lockup.",
+        "en": "Fixed code at Brian's Lockup."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 1,
+      "spoilerTier": 0
+    },
+    {
+      "id": "door_cigar_import",
+      "title": {
+        "de": "Cigar Import",
+        "en": "Cigar Import"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "door",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Tür (nur Tür!)",
+            "en": "Door (Door only!)"
+          },
+          "code": "1426"
+        }
+      ],
+      "focusHint": {
+        "de": "Gilt ausschließlich für das Tür-Keypad.",
+        "en": "Applies to the door keypad only."
+      },
+      "reward": {
+        "de": "Zugang zum Hinterraum",
+        "en": "Backroom access"
+      },
+      "canUseStickyBomb": false,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_richardson_jewelry",
+      "title": {
+        "de": "Richardson Jewelry",
+        "en": "Richardson Jewelry"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "6815"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester Safe-Code bei Richardson Jewelry.",
+        "en": "Fixed safe code at Richardson Jewelry."
+      },
+      "reward": {
+        "de": "Juwelen & Bargeld",
+        "en": "Jewels & cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_casa_de_empeno",
+      "title": {
+        "de": "Casa de Empeño",
+        "en": "Casa de Empeño"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "first_time_fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Erst-Raub",
+            "en": "1st Heist"
+          },
+          "code": "1680"
+        }
+      ],
+      "focusHint": {
+        "de": "1680 gilt beim ersten storygebundenen Auftrag; spätere Überfälle nutzen einen variablen Code (L3+R3).",
+        "en": "1680 works on the first story job; later robberies roll a dynamic code (L3+R3)."
+      },
+      "reward": {
+        "de": "Bargeld & Pfandgut",
+        "en": "Cash & pawn loot"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_olympian_rental",
+      "title": {
+        "de": "Olympian Rental",
+        "en": "Olympian Rental"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "3101"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester Code bei Olympian Rental.",
+        "en": "Fixed code at Olympian Rental."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_gabriella_bridge",
+      "title": {
+        "de": "Gabriella-Brücke",
+        "en": "Gabriella Bridge"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "0521"
+        }
+      ],
+      "focusHint": {
+        "de": "Führende Null (0521) mit eintippen.",
+        "en": "Include the leading zero (0521)."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_emerald_springs",
+      "title": {
+        "de": "Emerald Springs",
+        "en": "Emerald Springs"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "23554"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester 5-stelliger Code bei Emerald Springs.",
+        "en": "Fixed 5-digit code at Emerald Springs."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "bunker_frampton",
+      "title": {
+        "de": "Frampton Bunker",
+        "en": "Frampton Bunker"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "bunker",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Bunker",
+            "en": "Bunker"
+          },
+          "code": "3612"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester Zugangscode für den Frampton Bunker.",
+        "en": "Fixed access code for Frampton Bunker."
+      },
+      "reward": {
+        "de": "Bunker-Vorräte & Beute",
+        "en": "Bunker supplies & loot"
+      },
+      "canUseStickyBomb": false,
+      "storyChapter": 2,
+      "spoilerTier": 1
+    },
+    {
+      "id": "safe_blanc_giroux",
+      "title": {
+        "de": "Blanc Giroux",
+        "en": "Blanc Giroux"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "1632"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester Code bei Blanc Giroux.",
+        "en": "Fixed code at Blanc Giroux."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_la_cascara_motel",
+      "title": {
+        "de": "La Cascara Motel",
+        "en": "La Cascara Motel"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "6969"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester Safe-Code im La Cascara Motel.",
+        "en": "Fixed safe code at La Cascara Motel."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 1,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_delights",
+      "title": {
+        "de": "Delights",
+        "en": "Delights"
+      },
+      "region": {
+        "de": "Port Gellhorn",
+        "en": "Port Gellhorn"
+      },
+      "regionId": "port_gellhorn",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "2008"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester Code im Delights.",
+        "en": "Fixed code inside Delights."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_watson_bay_safehouse",
+      "title": {
+        "de": "Watson Bay Safehouse",
+        "en": "Watson Bay Safehouse"
+      },
+      "region": {
+        "de": "Watson Bay",
+        "en": "Watson Bay"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "1819"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester Code im Watson Bay Safehouse.",
+        "en": "Fixed code inside Watson Bay Safehouse."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_palmer_fishing",
+      "title": {
+        "de": "Palmer Fishing",
+        "en": "Palmer Fishing"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "rotating_pool",
+      "combinations": [
+        {
+          "label": {
+            "de": "Variante A",
+            "en": "Option A"
+          },
+          "code": "1886"
+        },
+        {
+          "label": {
+            "de": "Variante B",
+            "en": "Option B"
+          },
+          "code": "1887"
+        }
+      ],
+      "focusHint": {
+        "de": "1886 oder 1887 testen (Hinweis vor Ort per L3+R3).",
+        "en": "Try 1886 or 1887 (verify on-site note via L3+R3)."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 1,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_number_83",
+      "title": {
+        "de": "Safe #83",
+        "en": "Safe #83"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Safe",
+            "en": "Safe"
+          },
+          "code": "44017"
+        }
+      ],
+      "focusHint": {
+        "de": "Fester 5-stelliger Code (44017).",
+        "en": "Fixed 5-digit code (44017)."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_fleeca_vcia",
+      "title": {
+        "de": "Fleeca VCIA",
+        "en": "Fleeca VCIA"
+      },
+      "region": {
+        "de": "Vice City",
+        "en": "Vice City"
+      },
+      "regionId": "vice_city",
+      "targetType": "safe",
+      "codeType": "rotating_pool",
+      "combinations": [
+        {
+          "label": {
+            "de": "Pool 1",
+            "en": "Pool 1"
+          },
+          "code": "3652"
+        },
+        {
+          "label": {
+            "de": "Pool 2",
+            "en": "Pool 2"
+          },
+          "code": "1641"
+        },
+        {
+          "label": {
+            "de": "Pool 3",
+            "en": "Pool 3"
+          },
+          "code": "2155"
+        },
+        {
+          "label": {
+            "de": "Pool 4",
+            "en": "Pool 4"
+          },
+          "code": "0541"
+        }
+      ],
+      "focusHint": {
+        "de": "Aktive Kombination steht auf dem Security-PC vor Ort.",
+        "en": "Active combination is shown on the on-site security PC."
+      },
+      "reward": {
+        "de": "Bank-Tresor-Beute",
+        "en": "Bank vault loot"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 1
+    },
+    {
+      "id": "safe_covgari_jewelers",
+      "title": {
+        "de": "Covgari Juwelier",
+        "en": "Covgari Jewelers"
+      },
+      "region": {
+        "de": "Vice City",
+        "en": "Vice City"
+      },
+      "regionId": "vice_city",
+      "targetType": "safe",
+      "codeType": "first_time_fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Erst-Raub",
+            "en": "1st Heist"
+          },
+          "code": "0502"
+        }
+      ],
+      "focusHint": {
+        "de": "0502 beim ersten Yasmani-Auftrag; danach variabel (Notiz/PC via L3+R3 prüfen).",
+        "en": "0502 on the first Yasmani job; dynamic afterwards (check note/PC via L3+R3)."
+      },
+      "reward": {
+        "de": "Juwelen & Bargeld",
+        "en": "Jewels & cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_donovan_banks",
+      "title": {
+        "de": "Donovan Banks & Co.",
+        "en": "Donovan Banks & Co."
+      },
+      "region": {
+        "de": "Vice City",
+        "en": "Vice City"
+      },
+      "regionId": "vice_city",
+      "targetType": "safe",
+      "codeType": "first_time_fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Erst-Raub",
+            "en": "1st Heist"
+          },
+          "code": "0104"
+        }
+      ],
+      "focusHint": {
+        "de": "0104 beim ersten Yasmani-Auftrag; bei späteren Überfällen variabel (L3+R3).",
+        "en": "0104 on the first Yasmani job; dynamic on later robberies (L3+R3)."
+      },
+      "reward": {
+        "de": "Bargeld & Wertpapiere",
+        "en": "Cash & valuables"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_payday_loans_247",
+      "title": {
+        "de": "Payday Loans 24/7",
+        "en": "Payday Loans 24/7"
+      },
+      "region": {
+        "de": "Diverse Regionen",
+        "en": "Various Regions"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "first_time_fixed",
+      "combinations": [
+        {
+          "label": {
+            "de": "Standard / Erst-Raub",
+            "en": "Default / 1st Heist"
+          },
+          "code": "1046"
+        }
+      ],
+      "focusHint": {
+        "de": "1046 testen; ansonsten Notiz/PC per Fokus-Modus (L3+R3) prüfen oder Sticky Bomb nutzen.",
+        "en": "Try 1046; otherwise check note/PC with Focus (L3+R3) or use a Sticky Bomb."
+      },
+      "reward": {
+        "de": "Bargeld (zählt für 7 Payday Loans)",
+        "en": "Cash (counts toward 7 Payday Loans)"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 1,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_carter_mining_boathouse",
+      "title": {
+        "de": "Carter Mining Boathouse",
+        "en": "Carter Mining Boathouse"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "dynamic",
+      "combinations": [],
+      "focusHint": {
+        "de": "Variabler Code: Notiz/PC vor Ort im Fokus-Modus (L3+R3) auslesen oder per Sticky Bomb sprengen.",
+        "en": "Dynamic code: scan on-site note/PC with Focus (L3+R3) or breach with a Sticky Bomb."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_barrage_gun_supply",
+      "title": {
+        "de": "Barrage Gun Supply",
+        "en": "Barrage Gun Supply"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "dynamic",
+      "combinations": [],
+      "focusHint": {
+        "de": "Variabler Code: Notiz/PC vor Ort im Fokus-Modus (L3+R3) prüfen oder per Sticky Bomb öffnen.",
+        "en": "Dynamic code: inspect on-site note/PC via Focus (L3+R3) or breach with a Sticky Bomb."
+      },
+      "reward": {
+        "de": "Bargeld & Munition",
+        "en": "Cash & ammo"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_irons_building",
+      "title": {
+        "de": "Irons Building",
+        "en": "Irons Building"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "dynamic",
+      "combinations": [],
+      "focusHint": {
+        "de": "Variabler Code: Büro-Notiz oder PC per Fokus-Modus (L3+R3) prüfen.",
+        "en": "Dynamic code: check office note or PC via Focus (L3+R3)."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_shorefront",
+      "title": {
+        "de": "ShoreFront",
+        "en": "ShoreFront"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "dynamic",
+      "combinations": [],
+      "focusHint": {
+        "de": "Variabler Code: Hinweis vor Ort im Fokus-Modus (L3+R3) prüfen.",
+        "en": "Dynamic code: check on-site clue via Focus (L3+R3)."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_weed_grow",
+      "title": {
+        "de": "Weed Grow",
+        "en": "Weed Grow"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "dynamic",
+      "combinations": [],
+      "focusHint": {
+        "de": "Variabler Code: Notiz/PC vor Ort im Fokus-Modus (L3+R3) prüfen.",
+        "en": "Dynamic code: check on-site note/PC via Focus (L3+R3)."
+      },
+      "reward": {
+        "de": "Bargeld & Schmuggelware",
+        "en": "Cash & contraband"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_white_sand_jewelry",
+      "title": {
+        "de": "White Sand Jewelry",
+        "en": "White Sand Jewelry"
+      },
+      "region": {
+        "de": "Vice City",
+        "en": "Vice City"
+      },
+      "regionId": "vice_city",
+      "targetType": "safe",
+      "codeType": "dynamic",
+      "combinations": [],
+      "focusHint": {
+        "de": "Variabler Code: Notiz/PC vor Ort im Fokus-Modus (L3+R3) prüfen.",
+        "en": "Dynamic code: check on-site note/PC via Focus (L3+R3)."
+      },
+      "reward": {
+        "de": "Juwelen & Bargeld",
+        "en": "Jewels & cash"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 3,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_zenons_pawn_shop",
+      "title": {
+        "de": "Zenon's Pawn Shop",
+        "en": "Zenon's Pawn Shop"
+      },
+      "region": {
+        "de": "Leonida",
+        "en": "Leonida"
+      },
+      "regionId": "leonida",
+      "targetType": "safe",
+      "codeType": "dynamic",
+      "combinations": [],
+      "focusHint": {
+        "de": "Variabler Code: Notiz/PC vor Ort im Fokus-Modus (L3+R3) prüfen.",
+        "en": "Dynamic code: check on-site note/PC via Focus (L3+R3)."
+      },
+      "reward": {
+        "de": "Bargeld & Pfandgut",
+        "en": "Cash & pawn loot"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 2,
+      "spoilerTier": 0
+    },
+    {
+      "id": "safe_ocean_beach_lab",
+      "title": {
+        "de": "Ocean Beach Lab",
+        "en": "Ocean Beach Lab"
+      },
+      "region": {
+        "de": "Ocean Beach (Vice City)",
+        "en": "Ocean Beach (Vice City)"
+      },
+      "regionId": "vice_city",
+      "targetType": "safe",
+      "codeType": "dynamic",
+      "combinations": [],
+      "focusHint": {
+        "de": "Variabler Code: Notiz/PC vor Ort im Fokus-Modus (L3+R3) prüfen.",
+        "en": "Dynamic code: check on-site note/PC via Focus (L3+R3)."
+      },
+      "reward": {
+        "de": "Bargeld & Labor-Beute",
+        "en": "Cash & lab loot"
+      },
+      "canUseStickyBomb": true,
+      "storyChapter": 4,
+      "spoilerTier": 1
+    }
+  ]
+}

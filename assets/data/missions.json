@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "missions": [
+    {
+      "id": "m_feng_shui",
+      "globalOrder": 1,
+      "chapter": 1,
+      "title": {
+        "de": "Feng Shui",
+        "en": "Feng Shui"
+      },
+      "protagonist": "jason",
+      "type": "main",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Erste Story-Mission in Kapitel 1. Falls das Konsolen-Minispiel hängt: Im Pausemenü „Spiel verlassen“ wählen.",
+        "en": "Early Chapter 1 story mission. If the console minigame freezes: select 'Exit Game' from the pause menu."
+      },
+      "recommendedSaveSlot": 1,
+      "missableItemIds": [],
+      "hasBugWorkaround": true,
+      "spoilerTier": 0
+    },
+    {
+      "id": "m_girls_trip",
+      "globalOrder": 6,
+      "chapter": 1,
+      "title": {
+        "de": "Girls' Trip",
+        "en": "Girls' Trip"
+      },
+      "protagonist": "lucia",
+      "type": "main",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Falls der Schmerzmittel-Trigger nicht auslöst, Dunk über das Smartphone anrufen.",
+        "en": "If the painkiller trigger fails to fire, call Dunk on the in-game phone."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "hasBugWorkaround": true,
+      "spoilerTier": 0
+    },
+    {
+      "id": "m_watch_it",
+      "globalOrder": 11,
+      "chapter": 1,
+      "title": {
+        "de": "Schau es dir an",
+        "en": "Watch It"
+      },
+      "protagonist": "both",
+      "type": "main",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Parkdeck-Flucht: Zu Fuß über die Treppe statt über die Rampe fliehen, um den Skript-Hänger zu vermeiden.",
+        "en": "Parking deck escape: flee on foot via the stairs instead of the ramp to avoid the script hang."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "hasBugWorkaround": true,
+      "spoilerTier": 0
+    },
+    {
+      "id": "m_tourist_trap",
+      "globalOrder": 18,
+      "chapter": 1,
+      "title": {
+        "de": "Touristenfalle",
+        "en": "Tourist Trap"
+      },
+      "protagonist": "both",
+      "type": "main",
+      "isPointOfNoReturn": true,
+      "ponrWarning": {
+        "de": "Kapitel-1-PONR! Vor Start zwingend manuellen Anker in Slot 2 anlegen.",
+        "en": "Chapter 1 PONR! Lock a manual anchor save in Slot 2 before starting."
+      },
+      "financialWarning": {
+        "de": "Exakt 5.000 $ in Family Savings parken (überlebt den Geld-Wipe + 2.000 $ Zins) und restliches Bargeld vorher ausgeben.",
+        "en": "Deposit exactly $5,000 into Family Savings (survives wipe + $2,000 interest) and spend remaining cash beforehand."
+      },
+      "mechanicsNote": {
+        "de": "Schließt Kapitel 1 ab und löst den Übergang nach Kapitel 2 aus.",
+        "en": "Concludes Chapter 1 and triggers the transition into Chapter 2."
+      },
+      "recommendedSaveSlot": 2,
+      "missableItemIds": [
+        "missable_ch1_savings_interest"
+      ],
+      "hasBugWorkaround": false,
+      "spoilerTier": 1
+    },
+    {
+      "id": "m_pipework",
+      "globalOrder": 24,
+      "chapter": 2,
+      "title": {
+        "de": "Rohre verlegen",
+        "en": "Pipework"
+      },
+      "protagonist": "jason",
+      "type": "main",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Gehäufte PS5-CE-108255-1-Abstürze gemeldet: Testweise 1080p ohne 120 Hz und ohne HDR aktivieren.",
+        "en": "Elevated PS5 CE-108255-1 crash reports: temporarily switch to 1080p with 120 Hz and HDR disabled."
+      },
+      "recommendedSaveSlot": 3,
+      "missableItemIds": [],
+      "hasBugWorkaround": true,
+      "spoilerTier": 1
+    },
+    {
+      "id": "m_checking_out",
+      "globalOrder": 36,
+      "chapter": 2,
+      "title": {
+        "de": "Check-out",
+        "en": "Checking Out"
+      },
+      "protagonist": "both",
+      "type": "main",
+      "isPointOfNoReturn": true,
+      "ponrWarning": {
+        "de": "Kapitel-2-PONR! Vor Missionsstart zwingend Slot 4 anlegen.",
+        "en": "Chapter 2 PONR! Lock Save Slot 4 before starting this mission."
+      },
+      "financialWarning": {
+        "de": "15.000 $ im BuckMe Checking sowie 900 $ bar für Linda bereithalten.",
+        "en": "Keep $15,000 in BuckMe Checking plus $900 cash ready for Linda."
+      },
+      "mechanicsNote": {
+        "de": "Öffnet den Übergang nach Kapitel 3 (Vice City).",
+        "en": "Triggers the transition into Chapter 3 (Vice City)."
+      },
+      "recommendedSaveSlot": 4,
+      "missableItemIds": [
+        "missable_ch2_linda_cash"
+      ],
+      "hasBugWorkaround": false,
+      "spoilerTier": 1
+    },
+    {
+      "id": "m_cartel_heist",
+      "globalOrder": 54,
+      "chapter": 3,
+      "title": {
+        "de": "Kartellüberfall",
+        "en": "The Cartel Heist"
+      },
+      "protagonist": "both",
+      "type": "heist",
+      "isPointOfNoReturn": true,
+      "ponrWarning": {
+        "de": "Kapitel-3-PONR! Vor Start LaPerle-Garage (92665 / Vanessa) und zeitkritische K3-Funde abschließen. Slot 6 sichern!",
+        "en": "Chapter 3 PONR! Complete LaPerle Garage (92665 / Vanessa) and Chapter 3 missables first. Lock Slot 6!"
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Der Launch-Bug mit verschwindenden Sprengstofftaschen wurde mit Patch 1.003.001 behoben.",
+        "en": "The launch bug with vanishing explosive bags was fixed in Patch 1.003.001."
+      },
+      "recommendedSaveSlot": 6,
+      "missableItemIds": [
+        "garage_laperle_vanessa"
+      ],
+      "hasBugWorkaround": true,
+      "spoilerTier": 2,
+      "linkedPoiId": "poi_garage_laperle_vanessa"
+    },
+    {
+      "id": "m_fully_catered",
+      "globalOrder": 61,
+      "chapter": 4,
+      "title": {
+        "de": "Rundum versorgt",
+        "en": "Fully Catered"
+      },
+      "protagonist": "lucia",
+      "type": "main",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Absturz- und Doppellistungs-Bug wurde mit Patch 1.003.001 behoben.",
+        "en": "Crash and duplicate listing bug resolved in Patch 1.003.001."
+      },
+      "recommendedSaveSlot": 7,
+      "missableItemIds": [],
+      "hasBugWorkaround": true,
+      "spoilerTier": 2
+    },
+    {
+      "id": "m_power_play",
+      "globalOrder": 68,
+      "chapter": 4,
+      "title": {
+        "de": "Power Play",
+        "en": "Power Play"
+      },
+      "protagonist": "both",
+      "type": "main",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Nebenaufgabe „Bad Driver!“ zwingend VOR Power Play erledigen.",
+        "en": "Complete the side task 'Bad Driver!' BEFORE starting Power Play."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Foto-/Whiteboard-Softlock wurde mit Patch 1.003.001 geschlossen.",
+        "en": "Photo/whiteboard softlock was patched in 1.003.001."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [
+        "missable_ch4_bad_driver"
+      ],
+      "hasBugWorkaround": true,
+      "spoilerTier": 2
+    },
+    {
+      "id": "m_sunset",
+      "globalOrder": 73,
+      "chapter": 4,
+      "title": {
+        "de": "Sunset",
+        "en": "Sunset"
+      },
+      "protagonist": "both",
+      "type": "main",
+      "isPointOfNoReturn": true,
+      "ponrWarning": {
+        "de": "Kapitel-4-PONR! Vor Start zwingend Slot 8 und Slot 9 (vor K5-Kleiderschrank) absichern.",
+        "en": "Chapter 4 PONR! Lock Slot 8 and Slot 9 (pre-Ch.5 wardrobe) before starting."
+      },
+      "financialWarning": {
+        "de": "75.000 $ im BuckMe Checking bereithalten.",
+        "en": "Keep $75,000 ready in BuckMe Checking."
+      },
+      "mechanicsNote": {
+        "de": "Leitet das Finale in Kapitel 5 ein.",
+        "en": "Initiates the Chapter 5 finale."
+      },
+      "recommendedSaveSlot": 8,
+      "missableItemIds": [],
+      "hasBugWorkaround": false,
+      "spoilerTier": 2
+    },
+    {
+      "id": "m_bird_in_the_hand",
+      "globalOrder": 74,
+      "chapter": 5,
+      "title": {
+        "de": "Ausgeflogen",
+        "en": "Bird in the Hand"
+      },
+      "protagonist": "jason",
+      "type": "main",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Kleiderschrank-Softlock-Gefahr! Vorher Slot 9 anlegen und Bug-Workaround bereithalten.",
+        "en": "Wardrobe softlock risk! Lock Slot 9 beforehand and keep the bug workaround ready."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Bei leerem Kleiderschrank auf Lucia wechseln oder vor Missionsstart neuen Hut + Brille kaufen.",
+        "en": "If the wardrobe opens empty, switch to Lucia or buy a new hat & glasses before triggering the mission."
+      },
+      "recommendedSaveSlot": 9,
+      "missableItemIds": [],
+      "hasBugWorkaround": true,
+      "spoilerTier": 3
+    },
+    {
+      "id": "m_honest_abe",
+      "globalOrder": 84,
+      "chapter": 5,
+      "title": {
+        "de": "Honest Abe",
+        "en": "Honest Abe"
+      },
+      "protagonist": "both",
+      "type": "main",
+      "isPointOfNoReturn": true,
+      "ponrWarning": {
+        "de": "Konto-Warnung vor dem Finale!",
+        "en": "Account warning before the finale!"
+      },
+      "financialWarning": {
+        "de": "BuckMe Checking vor Honest Abe komplett leeren; 150.000 $ Fee separat bereithalten.",
+        "en": "Empty BuckMe Checking before Honest Abe; keep the $150,000 fee ready separately."
+      },
+      "mechanicsNote": {
+        "de": "Verhindert unnötigen Geldverlust im späten Kapitel 5.",
+        "en": "Prevents avoidable cash loss late in Chapter 5."
+      },
+      "recommendedSaveSlot": 10,
+      "missableItemIds": [],
+      "hasBugWorkaround": false,
+      "spoilerTier": 3
+    },
+    {
+      "id": "m_protective_custody",
+      "globalOrder": 91,
+      "chapter": 5,
+      "title": {
+        "de": "Schutzhaft",
+        "en": "Protective Custody"
+      },
+      "protagonist": "both",
+      "type": "main",
+      "isPointOfNoReturn": true,
+      "ponrWarning": {
+        "de": "Finaler PONR! Vor Start zwingend prüfen, ob „Hot Together“ erledigt ist (friert danach ein!). Slot 10 & 15 sichern.",
+        "en": "Final PONR! Verify 'Hot Together' is completed before starting (freezes afterwards!). Lock Slots 10 & 15."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Schließt die Hauptstory (91/91 Missionen) ab und öffnet das freie Post-Game.",
+        "en": "Concludes the main story (91/91 missions) and unlocks full post-game free roam."
+      },
+      "recommendedSaveSlot": 10,
+      "missableItemIds": [
+        "missable_ch5_hot_together"
+      ],
+      "hasBugWorkaround": false,
+      "spoilerTier": 3
+    }
+  ]
+}

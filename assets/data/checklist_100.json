@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "chk_main_missions",
+      "group": "story_and_jobs",
+      "title": {
+        "de": "Hauptmissionen abschließen",
+        "en": "Complete Main Missions"
+      },
+      "note": {
+        "de": "Alle 91 Hauptmissionen über Kapitel 1 bis 5.",
+        "en": "All 91 main story missions across Chapters 1 to 5."
+      },
+      "requiredCount": 91,
+      "totalAvailable": 91,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_optional_jobs",
+      "group": "story_and_jobs",
+      "title": {
+        "de": "Optionale Aufgaben & Jobs",
+        "en": "Optional Tasks & Jobs"
+      },
+      "note": {
+        "de": "Inkl. lila/schwarz-pinker Marker sowie Autolieferungen (Moses/Randy).",
+        "en": "Includes purple/black-pink markers and vehicle deliveries (Moses/Randy)."
+      },
+      "requiredCount": 100,
+      "totalAvailable": 100,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_gang_ops",
+      "group": "robberies_and_fences",
+      "title": {
+        "de": "Gang-Operationen",
+        "en": "Gang Ops"
+      },
+      "note": {
+        "de": "Alle 39 Gang-Operationen in Leonida abschließen.",
+        "en": "Clear all 39 Gang Ops across Leonida."
+      },
+      "requiredCount": 39,
+      "totalAvailable": 39,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "gang_op"
+    },
+    {
+      "id": "chk_bank_jobs",
+      "group": "robberies_and_fences",
+      "title": {
+        "de": "Bank-Jobs",
+        "en": "Bank Jobs"
+      },
+      "note": {
+        "de": "Alle 22 Bank-Jobs erfolgreich durchführen.",
+        "en": "Complete all 22 Bank Jobs."
+      },
+      "requiredCount": 22,
+      "totalAvailable": 22,
+      "unit": "count",
+      "storyChapter": 2,
+      "linkedPoiCategoryKey": "robbery"
+    },
+    {
+      "id": "chk_payday_loans",
+      "group": "robberies_and_fences",
+      "title": {
+        "de": "Payday Loans überfallen",
+        "en": "Rob Payday Loans"
+      },
+      "note": {
+        "de": "Alle 7 Payday-Loans-Filialen ausrauben (Safe-Code 1046 testen / Fokus L3+R3).",
+        "en": "Rob all 7 Payday Loans branches (try safe code 1046 / Focus L3+R3)."
+      },
+      "requiredCount": 7,
+      "totalAvailable": 7,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "robbery"
+    },
+    {
+      "id": "chk_smash_n_grabs",
+      "group": "robberies_and_fences",
+      "title": {
+        "de": "Smash 'n' Grabs",
+        "en": "Smash 'n' Grabs"
+      },
+      "note": {
+        "de": "34 von 35 Smash 'n' Grabs erforderlich (+1 Puffer).",
+        "en": "34 of 35 Smash 'n' Grabs required (+1 buffer)."
+      },
+      "requiredCount": 34,
+      "totalAvailable": 35,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "robbery"
+    },
+    {
+      "id": "chk_stick_ups",
+      "group": "robberies_and_fences",
+      "title": {
+        "de": "Laden-Überfälle (Stick-ups)",
+        "en": "Store Stick-ups"
+      },
+      "note": {
+        "de": "50 von 91 Stick-ups erforderlich (+41 Puffer).",
+        "en": "50 of 91 Stick-ups required (+41 buffer)."
+      },
+      "requiredCount": 50,
+      "totalAvailable": 91,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "robbery"
+    },
+    {
+      "id": "chk_bank_vaults",
+      "group": "robberies_and_fences",
+      "title": {
+        "de": "Bank-Tresore (Bank Vaults)",
+        "en": "Bank Vaults"
+      },
+      "note": {
+        "de": "Alle 8 großen Bank-Tresore knacken.",
+        "en": "Crack all 8 Bank Vaults."
+      },
+      "requiredCount": 8,
+      "totalAvailable": 8,
+      "unit": "count",
+      "storyChapter": 2,
+      "linkedPoiCategoryKey": "safe"
+    },
+    {
+      "id": "chk_fence_drugs",
+      "group": "robberies_and_fences",
+      "title": {
+        "de": "Hehler-Quote: Drogen",
+        "en": "Fence Quota: Drugs"
+      },
+      "note": {
+        "de": "100.000 $ Umsatz über Hehler erzielen.",
+        "en": "Reach $100,000 in fenced drug value."
+      },
+      "requiredCount": 100000,
+      "totalAvailable": 100000,
+      "unit": "currency_usd",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_fence_jewels",
+      "group": "robberies_and_fences",
+      "title": {
+        "de": "Hehler-Quote: Juwelen",
+        "en": "Fence Quota: Jewels"
+      },
+      "note": {
+        "de": "100.000 $ Umsatz mit gestohlenen Juwelen erzielen.",
+        "en": "Reach $100,000 in fenced jewelry."
+      },
+      "requiredCount": 100000,
+      "totalAvailable": 100000,
+      "unit": "currency_usd",
+      "storyChapter": 2
+    },
+    {
+      "id": "chk_fence_marked_bills",
+      "group": "robberies_and_fences",
+      "title": {
+        "de": "Hehler-Quote: Markierte Scheine",
+        "en": "Fence Quota: Marked Bills"
+      },
+      "note": {
+        "de": "250.000 $ markierte Scheine verkaufen (Dye Pack Jammer verwenden!).",
+        "en": "Fence $250,000 in marked bills (use the Dye Pack Jammer!)."
+      },
+      "requiredCount": 250000,
+      "totalAvailable": 250000,
+      "unit": "currency_usd",
+      "storyChapter": 2
+    },
+    {
+      "id": "chk_fence_cars",
+      "group": "robberies_and_fences",
+      "title": {
+        "de": "Hehler-Quote: Fahrzeuge",
+        "en": "Fence Quota: Vehicles"
+      },
+      "note": {
+        "de": "200.000 $ Umsatz über gestohlene Fahrzeuge erzielen.",
+        "en": "Reach $200,000 in fenced vehicles."
+      },
+      "requiredCount": 200000,
+      "totalAvailable": 200000,
+      "unit": "currency_usd",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_underwater_locations",
+      "group": "mandatory_activities",
+      "title": {
+        "de": "Unterwasser-Orte (7 Kenton-Sets)",
+        "en": "Underwater Locations (7 Kenton Sets)"
+      },
+      "note": {
+        "de": "100-%-Pflicht ohne Auslass-Puffer: Alle 33 Unterwasser-Orte abschließen.",
+        "en": "Strict 100% requirement with zero skip buffer: clear all 33 underwater locations."
+      },
+      "requiredCount": 33,
+      "totalAvailable": 33,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "underwater"
+    },
+    {
+      "id": "chk_shooting_ranges",
+      "group": "mandatory_activities",
+      "title": {
+        "de": "Schießstände",
+        "en": "Shooting Ranges"
+      },
+      "note": {
+        "de": "100-%-Pflicht ohne Auslass-Puffer: Alle 15 Schießstände abschließen.",
+        "en": "Strict 100% requirement with zero skip buffer: complete all 15 shooting ranges."
+      },
+      "requiredCount": 15,
+      "totalAvailable": 15,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "shooting_range"
+    },
+    {
+      "id": "chk_drone_races",
+      "group": "mandatory_activities",
+      "title": {
+        "de": "Top-Fun-Drohnenrennen",
+        "en": "Top Fun Drone Races"
+      },
+      "note": {
+        "de": "100-%-Pflicht ohne Auslass-Puffer: Alle 42 Drohnenrennen gewinnen.",
+        "en": "Strict 100% requirement with zero skip buffer: finish all 42 drone races."
+      },
+      "requiredCount": 42,
+      "totalAvailable": 42,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "drone_race"
+    },
+    {
+      "id": "chk_bret_hunts",
+      "group": "mandatory_activities",
+      "title": {
+        "de": "Alle Bret-Jagden",
+        "en": "All Bret Hunts"
+      },
+      "note": {
+        "de": "100-%-Pflicht ohne Auslass-Puffer: Sämtliche Jagd-Aufträge für Bret abschließen.",
+        "en": "Strict 100% requirement with zero skip buffer: complete every hunting task for Bret."
+      },
+      "requiredCount": 1,
+      "totalAvailable": 1,
+      "unit": "boolean",
+      "storyChapter": 2,
+      "linkedPoiCategoryKey": "hunting"
+    },
+    {
+      "id": "chk_challenges",
+      "group": "challenges_races_stunts",
+      "title": {
+        "de": "Challenges",
+        "en": "Challenges"
+      },
+      "note": {
+        "de": "70 von 80 Challenges erforderlich (+10 Puffer).",
+        "en": "70 of 80 Challenges required (+10 buffer)."
+      },
+      "requiredCount": 70,
+      "totalAvailable": 80,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_races",
+      "group": "challenges_races_stunts",
+      "title": {
+        "de": "Rennen",
+        "en": "Races"
+      },
+      "note": {
+        "de": "30 von 40 Rennen abschließen (+10 Puffer).",
+        "en": "Complete 30 of 40 Races (+10 buffer)."
+      },
+      "requiredCount": 30,
+      "totalAvailable": 40,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_race_gold",
+      "group": "challenges_races_stunts",
+      "title": {
+        "de": "Rennen auf Gold",
+        "en": "Race Gold Medals"
+      },
+      "note": {
+        "de": "10 von 13 Race-Gold-Wertungen erreichen (+3 Puffer).",
+        "en": "Earn 10 of 13 Race Gold ratings (+3 buffer)."
+      },
+      "requiredCount": 10,
+      "totalAvailable": 13,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_stunts_combined",
+      "group": "challenges_races_stunts",
+      "title": {
+        "de": "Stunts gesamt",
+        "en": "Combined Stunts"
+      },
+      "note": {
+        "de": "300 von 397 Stunts (130 Stunt Jumps, 202 Under Bridges, 40 Knife Flights, 25 Base Jumps).",
+        "en": "300 of 397 Stunts (130 Stunt Jumps, 202 Under Bridges, 40 Knife Flights, 25 Base Jumps)."
+      },
+      "requiredCount": 300,
+      "totalAvailable": 397,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "stunt_jump"
+    },
+    {
+      "id": "chk_cocaine_flamingos",
+      "group": "collectibles_and_cards",
+      "title": {
+        "de": "Kokain-Flamingos",
+        "en": "Cocaine Flamingos"
+      },
+      "note": {
+        "de": "100 von 125 Kokain-Flamingos finden (+25 Puffer).",
+        "en": "Collect 100 of 125 Cocaine Flamingos (+25 buffer)."
+      },
+      "requiredCount": 100,
+      "totalAvailable": 125,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "cocaine_flamingo"
+    },
+    {
+      "id": "chk_meditations",
+      "group": "collectibles_and_cards",
+      "title": {
+        "de": "Meditationen",
+        "en": "Meditations"
+      },
+      "note": {
+        "de": "15 von 18 Meditationen (10 Orte, +2 jeweils mit Jason & Lucia).",
+        "en": "15 of 18 Meditations (10 locations, +2 with both Jason & Lucia)."
+      },
+      "requiredCount": 15,
+      "totalAvailable": 18,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "meditation"
+    },
+    {
+      "id": "chk_publications",
+      "group": "collectibles_and_cards",
+      "title": {
+        "de": "Publikationen",
+        "en": "Publications"
+      },
+      "note": {
+        "de": "30 von 34 Publikationen sammeln (+4 Puffer).",
+        "en": "Collect 30 of 34 Publications (+4 buffer)."
+      },
+      "requiredCount": 30,
+      "totalAvailable": 34,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "publication"
+    },
+    {
+      "id": "chk_collectible_card_sets",
+      "group": "collectibles_and_cards",
+      "title": {
+        "de": "Sammelkarten-Sets (15/18 Optimierer)",
+        "en": "Collectible Card Sets (15/18 Optimizer)"
+      },
+      "note": {
+        "de": "15 von 18 Sets (372 von 480 Karten). Jack of Hearts, Nine1Nine & Ratface überspringen spart 108 Karten!",
+        "en": "15 of 18 sets (372 of 480 cards). Skipping Jack of Hearts, Nine1Nine & Ratface saves 108 cards!"
+      },
+      "requiredCount": 15,
+      "totalAvailable": 18,
+      "unit": "sets",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "collectible_card"
+    },
+    {
+      "id": "chk_base_vehicles",
+      "group": "scans_and_wildlife",
+      "title": {
+        "de": "Basisfahrzeuge fahren",
+        "en": "Base Vehicles Driven"
+      },
+      "note": {
+        "de": "200 von 277 Basisfahrzeugen steuern (+77 Puffer).",
+        "en": "Drive 200 of 277 base vehicles (+77 buffer)."
+      },
+      "requiredCount": 200,
+      "totalAvailable": 277,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_wildlife_species",
+      "group": "scans_and_wildlife",
+      "title": {
+        "de": "Tierarten entdecken",
+        "en": "Wildlife Species Discovered"
+      },
+      "note": {
+        "de": "100 von 255 Tierarten katalogisieren (+155 Puffer).",
+        "en": "Catalog 100 of 255 wildlife species (+155 buffer)."
+      },
+      "requiredCount": 100,
+      "totalAvailable": 255,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "hunting"
+    },
+    {
+      "id": "chk_waink_scans",
+      "group": "scans_and_wildlife",
+      "title": {
+        "de": "WAiNK-Umgebungs-Scans",
+        "en": "WAiNK Environment Scans"
+      },
+      "note": {
+        "de": "100/108 (Steuerkreuz Hoch + R1/RB): 31 Landmarks, 35 Curiosities, 23 Sculptures, 4 Billboards, 15 NoFlusher Tags. Geheim-Radio The Vault per Poster-Scan südl. Jack of Hearts.",
+        "en": "100/108 (D-Pad Up + R1/RB): 31 Landmarks, 35 Curiosities, 23 Sculptures, 4 Billboards, 15 NoFlusher Tags. Secret radio 'The Vault' via poster scan south of Jack of Hearts."
+      },
+      "requiredCount": 100,
+      "totalAvailable": 108,
+      "unit": "count",
+      "storyChapter": 1,
+      "linkedPoiCategoryKey": "waink_scan"
+    }
+  ],
+  "cardSets": [
+    {
+      "id": "card_set_jack_of_hearts",
+      "title": {
+        "de": "Jack of Hearts",
+        "en": "Jack of Hearts"
+      },
+      "cardCount": 36,
+      "recommendedToSkip": true,
+      "skipReason": {
+        "de": "Teil der 3 größten Sets — für 15/18 überspringen (spart insgesamt 108 Karten).",
+        "en": "One of the 3 largest sets — skip for 15/18 (saves 108 cards combined)."
+      }
+    },
+    {
+      "id": "card_set_nine1nine",
+      "title": {
+        "de": "Nine1Nine",
+        "en": "Nine1Nine"
+      },
+      "cardCount": 36,
+      "recommendedToSkip": true,
+      "skipReason": {
+        "de": "Teil der 3 größten Sets — für 15/18 überspringen (spart insgesamt 108 Karten).",
+        "en": "One of the 3 largest sets — skip for 15/18 (saves 108 cards combined)."
+      }
+    },
+    {
+      "id": "card_set_ratface",
+      "title": {
+        "de": "Ratface",
+        "en": "Ratface"
+      },
+      "cardCount": 36,
+      "recommendedToSkip": true,
+      "skipReason": {
+        "de": "Teil der 3 größten Sets — für 15/18 überspringen (spart insgesamt 108 Karten).",
+        "en": "One of the 3 largest sets — skip for 15/18 (saves 108 cards combined)."
+      }
+    },
+    {
+      "id": "card_set_remaining_15",
+      "title": {
+        "de": "Übrige 15 Sammelkarten-Sets",
+        "en": "Remaining 15 Collectible Card Sets"
+      },
+      "cardCount": 372,
+      "recommendedToSkip": false,
+      "skipReason": {
+        "de": "372 statt 480 Karten genügen für den offiziellen 100-%-Abschluss.",
+        "en": "372 instead of 480 cards suffice for official 100% completion."
+      }
+    }
+  ],
+  "trophies": [
+    {
+      "id": "trophy_vice_got_a_price",
+      "title": {
+        "de": "Vice Got a Price!",
+        "en": "Vice Got a Price!"
+      },
+      "description": {
+        "de": "Platin-Trophäe: Alle 54 übrigen Trophäen freischalten (0 verpassbare Trophäen).",
+        "en": "Platinum Trophy: Unlock all 54 other trophies (0 missable trophies)."
+      },
+      "tier": "platinum",
+      "isSecret": false,
+      "storyChapter": 1
+    },
+    {
+      "id": "trophy_a_long_road",
+      "title": {
+        "de": "A Long Road",
+        "en": "A Long Road"
+      },
+      "description": {
+        "de": "Gold-Trophäe: Offizielle 100-%-Checkliste (Pause > Fortschritt > Statistiken > 100% Completion) abschließen.",
+        "en": "Gold Trophy: Complete the official 100% checklist (Pause > Progress > Stats > 100% Completion)."
+      },
+      "tier": "gold",
+      "isSecret": false,
+      "storyChapter": 1,
+      "linkedChecklistItemId": "chk_main_missions"
+    },
+    {
+      "id": "trophy_the_truth_is_out_there",
+      "title": {
+        "de": "The Truth Is Out There",
+        "en": "The Truth Is Out There"
+      },
+      "description": {
+        "de": "Beinhaltet u. a. den Erdgeschoss-Safe im Marbelle Hotel (Crosstown, Code: 955214).",
+        "en": "Involves the ground-floor safe at the Marbelle Hotel (Crosstown, code: 955214)."
+      },
+      "tier": "silver",
+      "isSecret": true,
+      "storyChapter": 3
+    }
+  ]
+}

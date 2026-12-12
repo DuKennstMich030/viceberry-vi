@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 1,
+  "cheats": [
+    {
+      "id": "cheat_cash_250k",
+      "title": {
+        "de": "250.000 $ Bargeld",
+        "en": "$250,000 Cash"
+      },
+      "effect": {
+        "de": "Schreibt dem aktuellen Charakter sofort 250.000 $ gut.",
+        "en": "Instantly grants $250,000 to the active character."
+      },
+      "category": "player",
+      "isVerified": true,
+      "sequence": [
+        "up",
+        "right",
+        "down",
+        "left",
+        "up",
+        "up",
+        "down",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_max_focus",
+      "title": {
+        "de": "Max Fokus",
+        "en": "Max Focus"
+      },
+      "effect": {
+        "de": "Füllt die Fokus-Leiste (L3+R3) vollständig auf.",
+        "en": "Completely refills the Focus meter (L3+R3)."
+      },
+      "category": "player",
+      "isVerified": true,
+      "sequence": [
+        "up",
+        "up",
+        "down",
+        "up",
+        "down",
+        "up",
+        "down",
+        "up",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_body_armor",
+      "title": {
+        "de": "Schutzweste",
+        "en": "Body Armor"
+      },
+      "effect": {
+        "de": "Rüstet sofort volle Schutzweste aus.",
+        "en": "Instantly equips full body armor."
+      },
+      "category": "player",
+      "isVerified": true,
+      "sequence": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_drunk_mode",
+      "title": {
+        "de": "Betrunken-Modus",
+        "en": "Drunk Mode"
+      },
+      "effect": {
+        "de": "Aktiviert dauerhafte Trunkenheits-Physik und Kamera-Effekte.",
+        "en": "Toggles drunk movement physics and camera sway."
+      },
+      "category": "player",
+      "isVerified": true,
+      "sequence": [
+        "up",
+        "left",
+        "right",
+        "up",
+        "up",
+        "left",
+        "right",
+        "up",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_max_ammo",
+      "title": {
+        "de": "Max Munition",
+        "en": "Max Ammo"
+      },
+      "effect": {
+        "de": "Füllt die Munition aller mitgeführten Waffen komplett auf.",
+        "en": "Refills ammo for all carried weapons."
+      },
+      "category": "combat",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "right",
+        "down",
+        "left",
+        "left",
+        "up",
+        "up",
+        "down",
+        "left"
+      ]
+    },
+    {
+      "id": "cheat_infinite_ammo",
+      "title": {
+        "de": "Unbegrenzt Munition",
+        "en": "Infinite Ammo"
+      },
+      "effect": {
+        "de": "Munitionsverbrauch wird für die laufende Sitzung deaktiviert.",
+        "en": "Disables ammo consumption for the current session."
+      },
+      "category": "combat",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "right",
+        "down",
+        "left",
+        "left",
+        "up",
+        "down",
+        "down",
+        "down"
+      ]
+    },
+    {
+      "id": "cheat_no_reload",
+      "title": {
+        "de": "Kein Nachladen",
+        "en": "No Reload"
+      },
+      "effect": {
+        "de": "Waffen feuern ohne Magazinwechsel durch.",
+        "en": "Weapons fire continuously without reloading."
+      },
+      "category": "combat",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "right",
+        "down",
+        "left",
+        "left",
+        "up",
+        "down",
+        "up"
+      ]
+    },
+    {
+      "id": "cheat_attack_power",
+      "title": {
+        "de": "Erhöhte Angriffskraft",
+        "en": "Increased Attack Power"
+      },
+      "effect": {
+        "de": "Steigert den Nah- und Fernkampfschaden massiv.",
+        "en": "Massively increases melee and ranged damage."
+      },
+      "category": "combat",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "left",
+        "left",
+        "right",
+        "down",
+        "down",
+        "up",
+        "up"
+      ]
+    },
+    {
+      "id": "cheat_explosive_bullets",
+      "title": {
+        "de": "Explosive Kugeln",
+        "en": "Explosive Bullets"
+      },
+      "effect": {
+        "de": "Jeder Schuss löst beim Einschlag eine Explosion aus.",
+        "en": "Every bullet detonates on impact."
+      },
+      "category": "combat",
+      "isVerified": true,
+      "sequence": [
+        "up",
+        "left",
+        "right",
+        "up",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_collision_force",
+      "title": {
+        "de": "Kollisionskraft",
+        "en": "Collision Force"
+      },
+      "effect": {
+        "de": "Verstärkt die Wucht von Fahrzeug- und Körper-Kollisionen.",
+        "en": "Amplifies vehicle and ragdoll impact force."
+      },
+      "category": "combat",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "left",
+        "left",
+        "right",
+        "down",
+        "left",
+        "up",
+        "down"
+      ]
+    },
+    {
+      "id": "cheat_spawn_boomazoom",
+      "title": {
+        "de": "Boomazoom spawnen",
+        "en": "Spawn Boomazoom"
+      },
+      "effect": {
+        "de": "Spawnt einen Boomazoom direkt vor dem Spieler.",
+        "en": "Spawns a Boomazoom directly in front of the player."
+      },
+      "category": "vehicles",
+      "isVerified": true,
+      "sequence": [
+        "left",
+        "up",
+        "right",
+        "down",
+        "left",
+        "up",
+        "left"
+      ]
+    },
+    {
+      "id": "cheat_spawn_mtl_pumper",
+      "title": {
+        "de": "MTL Pumper spawnen",
+        "en": "Spawn MTL Pumper"
+      },
+      "effect": {
+        "de": "Spawnt ein MTL-Pumper-Feuerwehrfahrzeug.",
+        "en": "Spawns an MTL Pumper fire truck."
+      },
+      "category": "vehicles",
+      "isVerified": true,
+      "sequence": [
+        "left",
+        "up",
+        "right",
+        "down",
+        "left",
+        "right",
+        "right",
+        "up"
+      ]
+    },
+    {
+      "id": "cheat_spawn_bulldozer",
+      "title": {
+        "de": "Bulldozer spawnen",
+        "en": "Spawn Bulldozer"
+      },
+      "effect": {
+        "de": "Spawnt einen schweren Bulldozer.",
+        "en": "Spawns a heavy Bulldozer."
+      },
+      "category": "vehicles",
+      "isVerified": true,
+      "sequence": [
+        "left",
+        "up",
+        "right",
+        "down",
+        "left",
+        "right",
+        "right",
+        "down"
+      ]
+    },
+    {
+      "id": "cheat_change_weather",
+      "title": {
+        "de": "Wetter wechseln",
+        "en": "Change Weather"
+      },
+      "effect": {
+        "de": "Schaltet nacheinander durch alle Wetterlagen in Leonida.",
+        "en": "Cycles through all Leonida weather presets."
+      },
+      "category": "world",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "right",
+        "up",
+        "down",
+        "right",
+        "up",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_filter_cataclysm",
+      "title": {
+        "de": "Filter: Cataclysm",
+        "en": "Filter: Cataclysm"
+      },
+      "effect": {
+        "de": "Aktiviert den visuellen Bildschirmfilter „Cataclysm“.",
+        "en": "Enables the 'Cataclysm' visual screen filter."
+      },
+      "category": "filters",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "up",
+        "down",
+        "right",
+        "right",
+        "left",
+        "left",
+        "right",
+        "right",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_filter_dollhouse",
+      "title": {
+        "de": "Filter: Dollhouse",
+        "en": "Filter: Dollhouse"
+      },
+      "effect": {
+        "de": "Aktiviert den visuellen Bildschirmfilter „Dollhouse“.",
+        "en": "Enables the 'Dollhouse' visual screen filter."
+      },
+      "category": "filters",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "up",
+        "down",
+        "right",
+        "right",
+        "left",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_filter_faded_glory",
+      "title": {
+        "de": "Filter: Faded Glory",
+        "en": "Filter: Faded Glory"
+      },
+      "effect": {
+        "de": "Aktiviert den Retro-Bildschirmfilter „Faded Glory“.",
+        "en": "Enables the 'Faded Glory' retro screen filter."
+      },
+      "category": "filters",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "up",
+        "down",
+        "right",
+        "right",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_filter_videotape",
+      "title": {
+        "de": "Filter: Videotape",
+        "en": "Filter: Videotape"
+      },
+      "effect": {
+        "de": "Aktiviert den VHS-Bildschirmfilter „Videotape“.",
+        "en": "Enables the 'Videotape' VHS screen filter."
+      },
+      "category": "filters",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "up",
+        "down",
+        "right",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_filter_dark_mirror",
+      "title": {
+        "de": "Filter: Dark Mirror",
+        "en": "Filter: Dark Mirror"
+      },
+      "effect": {
+        "de": "Aktiviert den kontrastreichen Filter „Dark Mirror“.",
+        "en": "Enables the high-contrast 'Dark Mirror' filter."
+      },
+      "category": "filters",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "up",
+        "down",
+        "right",
+        "down",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_filter_fisheye",
+      "title": {
+        "de": "Filter: Fisheye",
+        "en": "Filter: Fisheye"
+      },
+      "effect": {
+        "de": "Aktiviert die Weitwinkel-Kameralinse „Fisheye“.",
+        "en": "Enables the 'Fisheye' wide-angle lens filter."
+      },
+      "category": "filters",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "up",
+        "down",
+        "left",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_filter_pixel_art",
+      "title": {
+        "de": "Filter: Pixel Art",
+        "en": "Filter: Pixel Art"
+      },
+      "effect": {
+        "de": "Aktiviert den verpixelten Retro-Filter „Pixel Art“.",
+        "en": "Enables the 'Pixel Art' retro pixelation filter."
+      },
+      "category": "filters",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "up",
+        "down",
+        "left",
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "cheat_filter_hellscape",
+      "title": {
+        "de": "Filter: Hellscape",
+        "en": "Filter: Hellscape"
+      },
+      "effect": {
+        "de": "Aktiviert den roten Apokalypse-Filter „Hellscape“.",
+        "en": "Enables the crimson 'Hellscape' visual filter."
+      },
+      "category": "filters",
+      "isVerified": true,
+      "sequence": [
+        "down",
+        "up",
+        "up",
+        "down",
+        "down",
+        "down",
+        "right"
+      ]
+    },
+    {
+      "id": "cheat_spawn_p996_lazer_unverified",
+      "title": {
+        "de": "P-996 Lazer spawnen",
+        "en": "Spawn P-996 Lazer"
+      },
+      "effect": {
+        "de": "Unbestätigter Community-Eintrag: Kampfjet P-996 Lazer spawnen (Tastenfolge noch nicht final verifiziert).",
+        "en": "Unverified community entry: Spawn P-996 Lazer fighter jet (input sequence not yet verified)."
+      },
+      "category": "vehicles",
+      "isVerified": false,
+      "sequence": []
+    },
+    {
+      "id": "cheat_spawn_rhino_tank_unverified",
+      "title": {
+        "de": "Rhino Panzer spawnen",
+        "en": "Spawn Rhino Tank"
+      },
+      "effect": {
+        "de": "Unbestätigter Community-Eintrag: Rhino-Panzer spawnen (Tastenfolge noch nicht final verifiziert).",
+        "en": "Unverified community entry: Spawn Rhino Tank (input sequence not yet verified)."
+      },
+      "category": "vehicles",
+      "isVerified": false,
+      "sequence": []
+    },
+    {
+      "id": "cheat_no_fall_damage_unverified",
+      "title": {
+        "de": "Kein Sturzschaden",
+        "en": "No Fall Damage"
+      },
+      "effect": {
+        "de": "Unbestätigter Community-Eintrag: Deaktiviert Sturzschaden (Tastenfolge noch nicht final verifiziert).",
+        "en": "Unverified community entry: Disables fall damage (input sequence not yet verified)."
+      },
+      "category": "player",
+      "isVerified": false,
+      "sequence": []
+    },
+    {
+      "id": "cheat_give_parachute_unverified",
+      "title": {
+        "de": "Fallschirm erhalten",
+        "en": "Give Parachute"
+      },
+      "effect": {
+        "de": "Unbestätigter Community-Eintrag: Rüstet sofort einen Fallschirm aus (Tastenfolge noch nicht final verifiziert).",
+        "en": "Unverified community entry: Immediately equips a parachute (input sequence not yet verified)."
+      },
+      "category": "player",
+      "isVerified": false,
+      "sequence": []
+    }
+  ]
+}

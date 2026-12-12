@@ -1,0 +1,48 @@
+yaml
+name: Build PalmGrid RedMagic APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Initialize Android Runner & Fonts
+        run: |
+          flutter create --platforms=android --org=com.palmgrid.guide .
+          mkdir -p assets/fonts assets/data assets/map
+          FONT_SRC=$(find "$FLUTTER_ROOT" -name "Roboto-Regular.ttf" | head -n 1)
+          cp "$FONT_SRC" assets/fonts/Inter-Regular.ttf
+          cp "$FONT_SRC" assets/fonts/Inter-SemiBold.ttf
+          cp "$FONT_SRC" assets/fonts/Inter-Bold.ttf
+          cp "$FONT_SRC" assets/fonts/Anton-Regular.ttf
+
+      - name: Install Packages & Generate Drift DB
+        run: |
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Build ARM64 Release APK
+        run: flutter build apk --release --split-per-abi
+
+      - name: Upload RedMagic APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PalmGrid-RedMagic-ARM64-APK
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk

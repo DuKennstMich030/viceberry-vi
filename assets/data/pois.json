@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 1,
+  "pois": [
+    {
+      "idx": 0,
+      "id": "poi_bunker_burg_underwater",
+      "category": "underwater",
+      "x": 215.0,
+      "y": 835.0,
+      "storyChapter": 1,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "BURG Unterwasser-Station",
+        "en": "BURG Underwater Station"
+      },
+      "description": {
+        "de": "Versunkene Forschungsstation westlich der Mile Zero Air Station. Schleusen-Code: 80085.",
+        "en": "Submerged research station west of Mile Zero Air Station. Airlock code: 80085."
+      },
+      "hint": {
+        "de": "Unterhalb der gelben Meeresplattform abtauchen.",
+        "en": "Dive beneath the yellow ocean platform."
+      },
+      "reward": {
+        "de": "Meteoriten-Fund",
+        "en": "Meteorite collectible"
+      }
+    },
+    {
+      "idx": 1,
+      "id": "poi_safe_belpoint_wreck",
+      "category": "safe",
+      "x": 280.0,
+      "y": 865.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Belpoint Schiffswrack",
+        "en": "Belpoint Shipwreck"
+      },
+      "description": {
+        "de": "Safe im Schiffswrack südwestlich von Capri. Kombination: 4242.",
+        "en": "Safe inside the shipwreck southwest of Capri. Combination: 4242."
+      },
+      "hint": {
+        "de": "Im Rumpf des Wracks nach dem kleinen Safe suchen.",
+        "en": "Check inside the hull of the wreck for the small safe."
+      },
+      "reward": {
+        "de": "Bargeld & Wertgegenstände",
+        "en": "Cash & valuables"
+      }
+    },
+    {
+      "idx": 2,
+      "id": "poi_safe_capsized_yacht",
+      "category": "safe",
+      "x": 330.0,
+      "y": 880.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Gekenterte Yacht",
+        "en": "Capsized Yacht"
+      },
+      "description": {
+        "de": "Versteckter Wandsafe hinter dem Gemälde in der gekenterten Yacht. Code: 731997.",
+        "en": "Hidden wall safe behind the painting inside the capsized yacht. Code: 731997."
+      },
+      "hint": {
+        "de": "Gemälde im Hauptraum anvisieren und abnehmen.",
+        "en": "Inspect and remove the painting in the main cabin."
+      },
+      "reward": {
+        "de": "Luxusuhr & Bargeld",
+        "en": "Luxury watch & cash"
+      }
+    },
+    {
+      "idx": 3,
+      "id": "poi_bunker_southern_ufo",
+      "category": "keypad_door",
+      "x": 465.0,
+      "y": 740.0,
+      "storyChapter": 2,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Südliche UFO-Anlage",
+        "en": "Southern UFO Facility"
+      },
+      "description": {
+        "de": "Geheime unterirdische Anlage in Süd-Leonida. Zugangscode: 2314.",
+        "en": "Secret underground facility in South Leonida. Access code: 2314."
+      },
+      "hint": {
+        "de": "Wird nach dem 02:00-Uhr-Event nördlich des Starlet Motels und der Traum-Sequenz zugänglich.",
+        "en": "Unlocks after the 2:00 AM event north of Starlet Motel and the dream sequence."
+      },
+      "reward": {
+        "de": "Permanenter Boost für alle 3 Stats",
+        "en": "Permanent boost for all 3 stats"
+      }
+    },
+    {
+      "idx": 4,
+      "id": "poi_safe_abandoned_laundromat",
+      "category": "safe",
+      "x": 385.0,
+      "y": 620.0,
+      "storyChapter": 2,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Verlassener Waschsalon",
+        "en": "Abandoned Laundromat"
+      },
+      "description": {
+        "de": "Safe im Waschsalon in Belville (Leonard County). Code: 62412.",
+        "en": "Safe inside the Belville laundromat (Leonard County). Code: 62412."
+      },
+      "hint": {
+        "de": "Einstieg über das Dach; Ziffern sind hinter der Sammelkarte eingeritzt.",
+        "en": "Enter via the roof; digits are scratched behind the collectible card."
+      },
+      "reward": {
+        "de": "Bargeld & Sammelkarte",
+        "en": "Cash & collectible card"
+      }
+    },
+    {
+      "idx": 5,
+      "id": "poi_safe_farm_fix_meth_lab",
+      "category": "safe",
+      "x": 350.0,
+      "y": 585.0,
+      "storyChapter": 2,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Farm Fix Meth Lab",
+        "en": "Farm Fix Meth Lab"
+      },
+      "description": {
+        "de": "Labor-Safe in Belville (Leonard County). Code: 2121.",
+        "en": "Lab safe in Belville (Leonard County). Code: 2121."
+      },
+      "hint": {
+        "de": "Notizblock im Erdgeschoss prüfen.",
+        "en": "Check the notepad on the ground floor."
+      },
+      "reward": {
+        "de": "Safe-Beute + Throttler Verro + Zombie Bobber",
+        "en": "Safe loot + Throttler Verro + Zombie Bobber"
+      }
+    },
+    {
+      "idx": 6,
+      "id": "poi_safe_biker_hideout",
+      "category": "safe",
+      "x": 420.0,
+      "y": 540.0,
+      "storyChapter": 2,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Biker Hideout",
+        "en": "Biker Hideout"
+      },
+      "description": {
+        "de": "Safe im Biker-Versteck (Leonard County). Code: 1982.",
+        "en": "Safe inside the Biker Hideout (Leonard County). Code: 1982."
+      },
+      "hint": {
+        "de": "Gründungsjahr auf der schwarzen Flagge ablesen.",
+        "en": "Read the founding year printed on the black flag."
+      },
+      "reward": {
+        "de": "Waffenbox & Motorrad-Bucht",
+        "en": "Weapon crate & motorcycle bay"
+      }
+    },
+    {
+      "idx": 7,
+      "id": "poi_safe_mount_hailes",
+      "category": "safe",
+      "x": 635.0,
+      "y": 530.0,
+      "storyChapter": 2,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Mount Hailes Country Club",
+        "en": "Mount Hailes Country Club"
+      },
+      "description": {
+        "de": "Safe im Büro am Ostufer des Lake Leonida. Code: 1818.",
+        "en": "Safe in the office on the east shore of Lake Leonida. Code: 1818."
+      },
+      "hint": {
+        "de": "Büro rechts neben dem Clubhaus (18 Markierungen an der Wand).",
+        "en": "Office to the right of the clubhouse (18 tally marks on the wall)."
+      },
+      "reward": {
+        "de": "Bargeld",
+        "en": "Cash"
+      }
+    },
+    {
+      "idx": 8,
+      "id": "poi_safe_black_eagle_warehouse",
+      "category": "safe",
+      "x": 690.0,
+      "y": 310.0,
+      "storyChapter": 3,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Black Eagle Warehouse",
+        "en": "Black Eagle Warehouse"
+      },
+      "description": {
+        "de": "Lagerhalle in Balsero (Vice City). Tür-Code: 789987 · Safe-Code: 031462.",
+        "en": "Warehouse in Balsero (Vice City). Door code: 789987 · Safe code: 031462."
+      },
+      "hint": {
+        "de": "Zielscheibe bei Ammu-Nation und PC-Notiz vor Ort beachten.",
+        "en": "Check the Ammu-Nation target and on-site PC note."
+      },
+      "reward": {
+        "de": "Kalinga .50 & M306 TMR (beim Stapler)",
+        "en": "Kalinga .50 & M306 TMR (by forklift)"
+      }
+    },
+    {
+      "idx": 9,
+      "id": "poi_bunker_iaa_black_site",
+      "category": "keypad_door",
+      "x": 540.0,
+      "y": 165.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "IAA Black Site (Project Rumba)",
+        "en": "IAA Black Site (Project Rumba)"
+      },
+      "description": {
+        "de": "Geheimer IAA-Bunker in Big Pine (North Mariana). Luke: 085355 · Innen-Keypad: 090607.",
+        "en": "Secret IAA bunker in Big Pine (North Mariana). Hatch: 085355 · Interior keypad: 090607."
+      },
+      "hint": {
+        "de": "Baum-Keypad außen + Telefonanruf im Bereich.",
+        "en": "Tree keypad outside + phone call in the area."
+      },
+      "reward": {
+        "de": "Brainwashing Room & permanenter Max-Fokus",
+        "en": "Brainwashing Room & permanent Max Focus"
+      }
+    },
+    {
+      "idx": 10,
+      "id": "poi_bunker_presidents_bunker",
+      "category": "keypad_door",
+      "x": 845.0,
+      "y": 215.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "President's Bunker",
+        "en": "President's Bunker"
+      },
+      "description": {
+        "de": "Insel-Bunker auf Sharktooth Island. Tür: 010317 · Safe: 2975.",
+        "en": "Island bunker on Sharktooth Island. Door: 010317 · Safe: 2975."
+      },
+      "hint": {
+        "de": "Schreibtisch-Telefon & Akte „Protocol 2“ prüfen.",
+        "en": "Inspect the desk phone and 'Protocol 2' file."
+      },
+      "reward": {
+        "de": "Geheimer Insel-Bunker & Beute",
+        "en": "Secret island bunker & loot"
+      }
+    },
+    {
+      "idx": 11,
+      "id": "poi_garage_laperle_vanessa",
+      "category": "missable",
+      "x": 745.0,
+      "y": 280.0,
+      "storyChapter": 3,
+      "spoilerTier": 1,
+      "isMissable": true,
+      "title": {
+        "de": "LaPerle Garage (Vanessa)",
+        "en": "LaPerle Garage (Vanessa)"
+      },
+      "description": {
+        "de": "ZEITKRITISCH (verfällt ab Kapitel 4!): Garagen-Code: 92665 · Bayside-Laptop: Muffins Queen15.",
+        "en": "MISSABLE (expires in Chapter 4!): Garage code: 92665 · Bayside laptop: Muffins Queen15."
+      },
+      "hint": {
+        "de": "Vor dem Kartellüberfall (Kapitel-3-PONR) öffnen.",
+        "en": "Open before The Cartel Heist (Chapter 3 PONR)."
+      },
+      "reward": {
+        "de": "Pink Pfister Growler + Gratis-Garage",
+        "en": "Pink Pfister Growler + free garage"
+      }
+    },
+    {
+      "idx": 12,
+      "id": "poi_garage_southside_storage",
+      "category": "keypad_door",
+      "x": 670.0,
+      "y": 355.0,
+      "storyChapter": 3,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Southside Storage (1010)",
+        "en": "Southside Storage (1010)"
+      },
+      "description": {
+        "de": "Versteckte Garage in Salton (Vice City). Code: 1010.",
+        "en": "Hidden garage in Salton (Vice City). Code: 1010."
+      },
+      "hint": {
+        "de": "Snapmatic-Post vor 53–54 % Story + 5 Murals prüfen.",
+        "en": "Check the Snapmatic post before 53–54% story + 5 murals."
+      },
+      "reward": {
+        "de": "Pink '95 Grotti Cheetah + Gratis-Garage",
+        "en": "Pink '95 Grotti Cheetah + free garage"
+      }
+    },
+    {
+      "idx": 13,
+      "id": "poi_safe_guardia_bros",
+      "category": "safe",
+      "x": 715.0,
+      "y": 335.0,
+      "storyChapter": 3,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Guardia Bros. (Shipping / Yard / Casa)",
+        "en": "Guardia Bros. (Shipping / Yard / Casa)"
+      },
+      "description": {
+        "de": "3 kombinierte Tresore in Vice City: Shipping 1122 · Yard 8046 · Casa Guardia 1965.",
+        "en": "3 linked vaults in Vice City: Shipping 1122 · Yard 8046 · Casa Guardia 1965."
+      },
+      "hint": {
+        "de": "Wandkarte in der Shipping Facility zeigt alle 3 Standorte.",
+        "en": "Wall map inside the Shipping Facility marks all 3 locations."
+      },
+      "reward": {
+        "de": "Tresor-Beute an allen 3 Orten",
+        "en": "Vault loot at all 3 locations"
+      }
+    },
+    {
+      "idx": 14,
+      "id": "poi_safe_uncle_jacks_liquor",
+      "category": "safe",
+      "x": 650.0,
+      "y": 295.0,
+      "storyChapter": 3,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Uncle Jack's Liquor",
+        "en": "Uncle Jack's Liquor"
+      },
+      "description": {
+        "de": "Safe in Bayside (Vice City). Code: 7869.",
+        "en": "Safe in Bayside (Vice City). Code: 7869."
+      },
+      "hint": {
+        "de": "3. E-Mail im 2. Tab auf dem PC (Tyson Kowalski).",
+        "en": "3rd email in the 2nd tab on the PC (Tyson Kowalski)."
+      },
+      "reward": {
+        "de": "Bargeld & Sammelkarte Vanessa",
+        "en": "Cash & Vanessa collectible card"
+      }
+    },
+    {
+      "idx": 15,
+      "id": "poi_safe_drip_drops",
+      "category": "safe",
+      "x": 760.0,
+      "y": 265.0,
+      "storyChapter": 3,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Drip Drops (Sneaker Trade)",
+        "en": "Drip Drops (Sneaker Trade)"
+      },
+      "description": {
+        "de": "2. Safe in La Perle (Del Rio Blvd). Code: 4124.",
+        "en": "2nd safe in La Perle (Del Rio Blvd). Code: 4124."
+      },
+      "hint": {
+        "de": "Notiz im 1. Safe führt ins Haus gegenüber (oben, 3. Tür rechts).",
+        "en": "Note in the 1st safe leads across the street (upstairs, 3rd door right)."
+      },
+      "reward": {
+        "de": "2.286 $ + Driip-Vape",
+        "en": "$2,286 + Driip-Vape"
+      }
+    },
+    {
+      "idx": 16,
+      "id": "poi_garage_janjaks",
+      "category": "keypad_door",
+      "x": 730.0,
+      "y": 255.0,
+      "storyChapter": 3,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Janjak's Garage",
+        "en": "Janjak's Garage"
+      },
+      "description": {
+        "de": "Garagen-Keypad in La Perle (Vice City). Code: 4444.",
+        "en": "Garage keypad in La Perle (Vice City). Code: 4444."
+      },
+      "hint": {
+        "de": "Zettel am Kühlschrank prüfen.",
+        "en": "Check the note on the fridge."
+      },
+      "reward": {
+        "de": "Garagen-Zugang & Beute",
+        "en": "Garage access & loot"
+      }
+    },
+    {
+      "idx": 17,
+      "id": "poi_safe_marbelle_hotel",
+      "category": "safe",
+      "x": 785.0,
+      "y": 295.0,
+      "storyChapter": 3,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Marbelle Hotel",
+        "en": "Marbelle Hotel"
+      },
+      "description": {
+        "de": "Erdgeschoss-Safe in Crosstown (Vice City). Code: 955214.",
+        "en": "Ground-floor safe in Crosstown (Vice City). Code: 955214."
+      },
+      "hint": {
+        "de": "Relevant für die geheime Trophäe „The Truth Is Out There“.",
+        "en": "Required for the secret trophy 'The Truth Is Out There'."
+      },
+      "reward": {
+        "de": "Trophäen-Fortschritt & Beute",
+        "en": "Trophy progress & loot"
+      }
+    },
+    {
+      "idx": 18,
+      "id": "poi_safe_chatfield_storage",
+      "category": "safe",
+      "x": 815.0,
+      "y": 325.0,
+      "storyChapter": 3,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Chatfield Storage",
+        "en": "Chatfield Storage"
+      },
+      "description": {
+        "de": "Container-Safe auf Waxman Island. Code: 5800.",
+        "en": "Container safe on Waxman Island. Code: 5800."
+      },
+      "hint": {
+        "de": "Container-Laptop vor Ort auslesen.",
+        "en": "Check the laptop inside the container."
+      },
+      "reward": {
+        "de": "Bargeld & Wertgegenstände",
+        "en": "Cash & valuables"
+      }
+    },
+    {
+      "idx": 19,
+      "id": "poi_safe_leonida_carrier",
+      "category": "safe",
+      "x": 675.0,
+      "y": 300.0,
+      "storyChapter": 3,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Leonida Carrier",
+        "en": "Leonida Carrier"
+      },
+      "description": {
+        "de": "Büro-Safe in Balsero (Vice City). Code: 9256.",
+        "en": "Office safe in Balsero (Vice City). Code: 9256."
+      },
+      "hint": {
+        "de": "Über die Dachluke einsteigen und den Büro-Laptop prüfen.",
+        "en": "Enter via the roof hatch and check the office laptop."
+      },
+      "reward": {
+        "de": "Bargeld & Beute",
+        "en": "Cash & loot"
+      }
+    },
+    {
+      "idx": 20,
+      "id": "poi_waink_the_vault_radio",
+      "category": "waink_scan",
+      "x": 705.0,
+      "y": 370.0,
+      "storyChapter": 3,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "WAiNK-Poster: Geheim-Radio „The Vault“",
+        "en": "WAiNK Poster: Secret Radio 'The Vault'"
+      },
+      "description": {
+        "de": "Poster südlich des Jack of Hearts mit WAiNK (Steuerkreuz Hoch + R1/RB) scannen.",
+        "en": "Scan the poster south of Jack of Hearts using WAiNK (D-Pad Up + R1/RB)."
+      },
+      "hint": {
+        "de": "Schaltet den versteckten Radiosender „The Vault“ dauerhaft frei.",
+        "en": "Permanently unlocks the hidden 'The Vault' radio station."
+      },
+      "reward": {
+        "de": "Geheim-Radiosender „The Vault“",
+        "en": "Secret radio station 'The Vault'"
+      }
+    }
+  ]
+}
