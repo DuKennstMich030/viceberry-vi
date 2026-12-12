@@ -316,7 +316,9 @@ class UserProgressDb extends _$UserProgressDb {
   // 5. 100-%-Checkliste
   // ---------------------------------------------------------------------------
 
-  Stream> watchChecklistCounts() {
+    Stream<Map<String, int>> watchChecklistCounts() {
+
+    
     return select(checklistProgressEntries).watch().map((rows) {
       return <String, int>{
         for (final row in rows) row.itemId: row.currentCount,
