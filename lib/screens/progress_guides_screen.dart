@@ -10,8 +10,7 @@ import '../providers/database_providers.dart';
 import '../providers/story_shield_provider.dart';
 
 /// Reaktiver Stream aller 100-%-Checklisten-Zählerstände.
-final checklistCountsProvider = StreamProvider<Map<String, int>>((Ref ref) {
-
+final checklistCountsProvider = StreamProvider>((Ref ref) {
   return ref.watch(userProgressDbProvider).watchChecklistCounts();
 });
 
@@ -641,10 +640,12 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   // ---------------------------------------------------------------------------
 
   Widget _buildBugsView(String lang, bool isGerman) {
-    final allBugs = ref.watch(bugWorkaroundsCatalogProvider);
+    final List<BugWorkaroundModel> allBugs =
+        ref.watch(bugWorkaroundsCatalogProvider);
     final shield = ref.watch(storyShieldProvider);
 
-    final filtered = allBugs.where((BugWorkaroundModel bug) {
+    final List<BugWorkaroundModel> filtered =
+        allBugs.where((BugWorkaroundModel bug) {
       if (_onlyActiveBugs && !bug.isActive) return false;
       if (!bug.isVisibleForChapter(shield.maxStoryChapter)) return false;
       if (_searchQuery.isNotEmpty && !bug.matchesSearch(_searchQuery)) {
@@ -692,12 +693,12 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
             itemCount: filtered.length,
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (BuildContext context, int index) {
-              final bug = filtered[index];
-              final severityColor = switch (bug.severity) {
+              final BugWorkaroundModel bug = filtered[index];
+              final Color severityColor = switch (bug.severity) {
                 BugSeverity.criticalCrash => const Color(0xFFFF5252),
                 BugSeverity.softlock => PalmGridTheme.coralAccent,
                 BugSeverity.gameplayBug => const Color(0xFFFFD54F),
-                BugSeverity.minor => PalmGridTheme.textSecondary,
+                _ => PalmGridTheme.textSecondary,
               };
 
               return Card(
