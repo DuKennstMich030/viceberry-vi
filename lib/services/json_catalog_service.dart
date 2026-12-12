@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -68,7 +69,7 @@ class CatalogBundle {
 /// Fehlerhafte oder noch fehlende JSON-Dateien werden absturzsicher abgefangen,
 /// sodass die App immer startfähig bleibt.
 class JsonCatalogService {
-  const JsonCatalogService({AssetBundle? bundle}) : _bundle = bundle;
+  JsonCatalogService({AssetBundle? bundle}) : _bundle = bundle;
 
   final AssetBundle? _bundle;
 
@@ -84,7 +85,7 @@ class JsonCatalogService {
 
   /// Lädt alle 6 Offline-Kataloge parallel beim App-Start (vor `runApp`).
   Future<CatalogBundle> loadAll() async {
-    final results = await Future.wait<Object>(<Future<Object>>[
+    final List<Object> results = await Future.wait<Object>(<Future<Object>>[
       loadPois(),
       loadSafeCodes(),
       loadMissions(),
