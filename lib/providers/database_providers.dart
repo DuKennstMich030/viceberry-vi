@@ -37,7 +37,9 @@ final poiIndexProvider = Provider<List<PoiIndexEntry>>((Ref ref) {
 });
 
 /// O(1)-Lookup für vollständige Pin-Details beim Antippen auf der Karte.
-final poiByIdProvider = Provider<PoiDetail?>((Ref ref) {
+final poiByIdProvider = Provider<Map<String, PoiDetail>>((Ref ref) {
+  
+})
 
  return ref.watch(catalogBundleProvider).poiById;
 });
