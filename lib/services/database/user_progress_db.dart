@@ -96,7 +96,7 @@ class UserProgressDb extends _$UserProgressDb {
           await customStatement('PRAGMA foreign_keys = ON');
           await customStatement('PRAGMA journal_mode = WAL');
         },
-      );
+      );Fix class statusBarIconBrightness
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
@@ -105,7 +105,7 @@ class UserProgressDb extends _$UserProgressDb {
         shareAcrossIsolates: true,
       ),
     );
-  }
+  
 
   Future<void> _seedDefaultSaveSlots() async {
     final defaults = SaveSlotModel.defaultSlots();
