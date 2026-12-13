@@ -35,9 +35,13 @@ jobs:
           cat << 'EOF' >> android/build.gradle.kts
 
           subprojects {
-              plugins.withId("com.android.library") {
-                  extensions.configure<com.android.build.gradle.LibraryExtension>("android") {
-                      compileSdk = 36
+              if (name != "app") {
+                  afterEvaluate {
+                      if (plugins.hasPlugin("com.android.library")) {
+                          extensions.configure<com.android.build.gradle.LibraryExtension>("android") {
+                              compileSdk = 36
+                          }
+                      }
                   }
               }
           }
