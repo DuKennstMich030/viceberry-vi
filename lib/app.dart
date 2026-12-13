@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'config/app_config.dart';
 import 'providers/database_providers.dart';
 import 'screens/shell_screen.dart';
 
@@ -226,7 +227,7 @@ final appLocaleProvider = NotifierProvider<AppLocaleNotifier, Locale>(
   AppLocaleNotifier.new,
 );
 
-/// Wurzel-Widget der Offline-First-Companion-App („PalmGrid“).
+/// Wurzel-Widget der Offline-First-Companion-App.
 class PalmGridApp extends ConsumerWidget {
   const PalmGridApp({super.key});
 
@@ -235,7 +236,7 @@ class PalmGridApp extends ConsumerWidget {
     final locale = ref.watch(appLocaleProvider);
 
     return MaterialApp(
-      title: 'PalmGrid – Unofficial Field Guide',
+      title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: PalmGridTheme.dark(),
       themeMode: ThemeMode.dark,

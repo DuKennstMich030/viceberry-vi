@@ -11,6 +11,7 @@ import '../app.dart';
 import '../models/poi_model.dart';
 import '../providers/database_providers.dart';
 import '../providers/map_filter_provider.dart';
+import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../widgets/map/atlas_pin_layer.dart';
 
@@ -511,6 +512,16 @@ class _MapPinCountBadgeState extends ConsumerState<_MapPinCountBadge> {
     final visibleCount = ref.watch(
       filteredPoisProvider.select((list) => list.length),
     );
+    final foundPinIds = ref.watch(
+      sessionProfileProvider.select((profile) => profile.checkedCardPins),
+    );
+    final pinIds = ref.watch(
+      poiIndexProvider.select(
+        (pois) => pois.map((poi) => poi.id).toSet(),
+      ),
+    );
+    final totalPinCount = pinIds.length;
+    final foundPinCount = foundPinIds.intersection(pinIds).length;
     final chapter = ref.watch(
       storyShieldProvider.select((s) => s.maxStoryChapter),
     );
@@ -524,8 +535,8 @@ class _MapPinCountBadgeState extends ConsumerState<_MapPinCountBadge> {
       ),
       child: Text(
         isGerman
-            ? '$visibleCount Pins sichtbar · K$chapter'
-            : '$visibleCount pins visible · Ch.$chapter',
+            ? '$foundPinCount / $totalPinCount gefunden · $visibleCount sichtbar · K$chapter'
+            : '$foundPinCount / $totalPinCount found · $visibleCount visible · Ch.$chapter',
         style: const TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
@@ -583,6 +594,11 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
     final completedIds =
         ref.watch(completedPoiIdsProvider).valueOrNull ?? <String>{};
     final isCompleted = completedIds.contains(detail.id);
+    final isSessionPinChecked = ref.watch(
+      sessionProfileProvider.select(
+        (profile) => profile.checkedCardPins.contains(detail.id),
+      ),
+    );
     final theme = Theme.of(context);
 
     return SafeArea(
@@ -682,6 +698,24 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
                 ),
               ),
             ],
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                isGerman ? 'Als gefunden markieren' : 'Mark as found',
+                style: theme.textTheme.titleMedium,
+              ),
+              subtitle: Text(
+                isGerman
+                    ? 'Session-Pin-Fortschritt in deinem Profil speichern'
+                    : 'Save this pin in your session profile progress',
+                style: theme.textTheme.bodySmall,
+              ),
+              value: isSessionPinChecked,
+              activeThumbColor: PalmGridTheme.oceanAccent,
+              onChanged: (checked) => ref
+                  .read(sessionProfileProvider.notifier)
+                  .setCardPinChecked(detail.id, checked),
+            ),
             const SizedBox(height: 16),
             FilledButton.icon(
               style: FilledButton.styleFrom(

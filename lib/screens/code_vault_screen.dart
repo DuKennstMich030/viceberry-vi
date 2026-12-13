@@ -16,7 +16,12 @@ final favoriteCodeIdsProvider = StreamProvider<Set<String>>((Ref ref) {
 /// 1-Tap Safe-, Tür-, Garagen- & Bunker-Code-Tresor mit Sofort-Suche,
 /// Stern-Favoriten, Story-Shield-Schutz und direktem Karten-Sprung.
 class CodeVaultScreen extends ConsumerStatefulWidget {
-  const CodeVaultScreen({super.key});
+  const CodeVaultScreen({
+    super.key,
+    this.initialSearchQuery = '',
+  });
+
+  final String initialSearchQuery;
 
   @override
   ConsumerState<CodeVaultScreen> createState() => _CodeVaultScreenState();
@@ -27,6 +32,22 @@ class _CodeVaultScreenState extends ConsumerState<CodeVaultScreen> {
   String _searchQuery = '';
   bool _favoritesOnly = false;
   SafeTargetType? _selectedTarget;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchQuery = widget.initialSearchQuery;
+    _searchController.text = widget.initialSearchQuery;
+  }
+
+  @override
+  void didUpdateWidget(covariant CodeVaultScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialSearchQuery != widget.initialSearchQuery) {
+      _searchQuery = widget.initialSearchQuery;
+      _searchController.text = widget.initialSearchQuery;
+    }
+  }
 
   @override
   void dispose() {

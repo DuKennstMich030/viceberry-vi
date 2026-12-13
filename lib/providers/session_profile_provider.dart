@@ -12,6 +12,7 @@ class SessionProfileState {
   const SessionProfileState({
     required this.playerName,
     required this.characterFocus,
+    required this.onboardingComplete,
     required this.clipModeEnabled,
     required this.hapticsEnabled,
     required this.soundEnabled,
@@ -23,6 +24,7 @@ class SessionProfileState {
 
   final String playerName;
   final CharacterFocus characterFocus;
+  final bool onboardingComplete;
   final bool clipModeEnabled;
   final bool hapticsEnabled;
   final bool soundEnabled;
@@ -34,6 +36,7 @@ class SessionProfileState {
   SessionProfileState copyWith({
     String? playerName,
     CharacterFocus? characterFocus,
+    bool? onboardingComplete,
     bool? clipModeEnabled,
     bool? hapticsEnabled,
     bool? soundEnabled,
@@ -45,6 +48,7 @@ class SessionProfileState {
     return SessionProfileState(
       playerName: playerName ?? this.playerName,
       characterFocus: characterFocus ?? this.characterFocus,
+      onboardingComplete: onboardingComplete ?? this.onboardingComplete,
       clipModeEnabled: clipModeEnabled ?? this.clipModeEnabled,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       soundEnabled: soundEnabled ?? this.soundEnabled,
@@ -59,6 +63,7 @@ class SessionProfileState {
 class SessionProfileNotifier extends Notifier<SessionProfileState> {
   static const String _playerNameKey = 'session_player_name';
   static const String _characterFocusKey = 'session_character_focus';
+  static const String _onboardingCompleteKey = 'session_onboarding_complete';
   static const String _clipModeKey = 'session_clip_mode';
   static const String _hapticsKey = 'session_ifruit_haptics';
   static const String _soundKey = 'session_ifruit_sound';
@@ -93,6 +98,7 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
     return SessionProfileState(
       playerName: prefs.getString(_playerNameKey) ?? '',
       characterFocus: characterFocus,
+      onboardingComplete: prefs.getBool(_onboardingCompleteKey) ?? false,
       clipModeEnabled: prefs.getBool(_clipModeKey) ?? false,
       hapticsEnabled: prefs.getBool(_hapticsKey) ?? true,
       soundEnabled: prefs.getBool(_soundKey) ?? true,
@@ -118,6 +124,24 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
     await ref
         .read(sharedPreferencesProvider)
         .setString(_characterFocusKey, focus.name);
+  }
+
+  Future<void> completeOnboarding({
+    required String playerName,
+    required CharacterFocus characterFocus,
+  }) async {
+    final normalizedName = playerName.trim();
+    if (normalizedName.isEmpty) return;
+
+    state = state.copyWith(
+      playerName: normalizedName,
+      characterFocus: characterFocus,
+      onboardingComplete: true,
+    );
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString(_playerNameKey, normalizedName);
+    await prefs.setString(_characterFocusKey, characterFocus.name);
+    await prefs.setBool(_onboardingCompleteKey, true);
   }
 
   Future<void> setClipModeEnabled(bool enabled) async {

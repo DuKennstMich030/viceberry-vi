@@ -19,12 +19,17 @@ final unlockedTrophyIdsProvider = StreamProvider<Set<String>>((ref) {
   return ref.watch(userProgressDbProvider).watchUnlockedTrophyIds();
 });
 
-enum _GuideSegment { checklist, trophies, cheats, bugs }
+enum ProgressGuideSegment { checklist, trophies, cheats, bugs }
 
 /// Tab 4: Offizielle 100-%-Checkliste (inkl. 15/18-Sammelkarten-Optimierer),
 /// Platin-Trophäen, Singleplayer-Cheats und Patch-1.003.001-Bug-Workarounds.
 class ProgressGuidesScreen extends ConsumerStatefulWidget {
-  const ProgressGuidesScreen({super.key});
+  const ProgressGuidesScreen({
+    super.key,
+    this.initialSegment = ProgressGuideSegment.checklist,
+  });
+
+  final ProgressGuideSegment initialSegment;
 
   @override
   ConsumerState<ProgressGuidesScreen> createState() =>
@@ -32,11 +37,27 @@ class ProgressGuidesScreen extends ConsumerStatefulWidget {
 }
 
 class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
-  _GuideSegment _segment = _GuideSegment.checklist;
+  late ProgressGuideSegment _segment;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   CheatCategory? _selectedCheatCategory;
   bool _onlyActiveBugs = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _segment = widget.initialSegment;
+  }
+
+  @override
+  void didUpdateWidget(covariant ProgressGuidesScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialSegment != widget.initialSegment) {
+      _segment = widget.initialSegment;
+      _searchController.clear();
+      _searchQuery = '';
+    }
+  }
 
   @override
   void dispose() {
@@ -55,28 +76,28 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
           child: SizedBox(
             width: double.infinity,
-            child: SegmentedButton<_GuideSegment>(
+            child: SegmentedButton<ProgressGuideSegment>(
               showSelectedIcon: false,
-              segments: <ButtonSegment<_GuideSegment>>[
-                const ButtonSegment<_GuideSegment>(
-                  value: _GuideSegment.checklist,
+              segments: <ButtonSegment<ProgressGuideSegment>>[
+                const ButtonSegment<ProgressGuideSegment>(
+                  value: ProgressGuideSegment.checklist,
                   label: Text('100 %'),
                 ),
-                ButtonSegment<_GuideSegment>(
-                  value: _GuideSegment.trophies,
+                ButtonSegment<ProgressGuideSegment>(
+                  value: ProgressGuideSegment.trophies,
                   label: Text(isGerman ? 'Trophäen' : 'Trophies'),
                 ),
-                const ButtonSegment<_GuideSegment>(
-                  value: _GuideSegment.cheats,
+                const ButtonSegment<ProgressGuideSegment>(
+                  value: ProgressGuideSegment.cheats,
                   label: Text('Cheats'),
                 ),
-                const ButtonSegment<_GuideSegment>(
-                  value: _GuideSegment.bugs,
+                const ButtonSegment<ProgressGuideSegment>(
+                  value: ProgressGuideSegment.bugs,
                   label: Text('Bugs'),
                 ),
               ],
-              selected: <_GuideSegment>{_segment},
-              onSelectionChanged: (Set<_GuideSegment> next) {
+              selected: <ProgressGuideSegment>{_segment},
+              onSelectionChanged: (Set<ProgressGuideSegment> next) {
                 HapticFeedback.selectionClick();
                 _searchController.clear();
                 setState(() {
@@ -89,10 +110,10 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
         ),
         Expanded(
           child: switch (_segment) {
-            _GuideSegment.checklist => _buildChecklistView(lang, isGerman),
-            _GuideSegment.trophies => _buildTrophiesView(lang, isGerman),
-            _GuideSegment.cheats => _buildCheatsView(lang, isGerman),
-            _GuideSegment.bugs => _buildBugsView(lang, isGerman),
+            ProgressGuideSegment.checklist => _buildChecklistView(lang, isGerman),
+            ProgressGuideSegment.trophies => _buildTrophiesView(lang, isGerman),
+            ProgressGuideSegment.cheats => _buildCheatsView(lang, isGerman),
+            ProgressGuideSegment.bugs => _buildBugsView(lang, isGerman),
           },
         ),
       ],

@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../config/app_config.dart';
 import '../providers/map_filter_provider.dart';
-import '../providers/story_shield_provider.dart';
+import '../providers/session_profile_provider.dart';
 import 'code_vault_screen.dart';
 import 'device_legal_screen.dart';
+import 'home_hub_screen.dart';
 import 'map_screen.dart';
+import 'onboarding_screen.dart';
 import 'progress_guides_screen.dart';
 import 'saves_story_screen.dart';
-
-typedef IntSegment = ButtonSegment<int>;
 
 class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
@@ -23,218 +22,81 @@ class ShellScreen extends ConsumerStatefulWidget {
 
 class _ShellScreenState extends ConsumerState<ShellScreen> {
   int _selectedIndex = 0;
+  String _codeSearchQuery = '';
+  ProgressGuideSegment _guideSegment = ProgressGuideSegment.checklist;
 
-  static const List<Widget> _tabs = [
-    MapScreen(),
-    CodeVaultScreen(),
-    SavesStoryScreen(),
-    ProgressGuidesScreen(),
-    DeviceLegalScreen(),
-  ];
-
-  void _openStoryShieldSheet(BuildContext context) {
-    HapticFeedback.selectionClick();
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: PalmGridTheme.surfaceBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (sheetContext) {
-        return const _StoryShieldBottomSheet();
-      },
-    );
+  void _navigateFromHub(HubAction action, {String? query}) {
+    final destination = switch (action) {
+      HubAction.map => 1,
+      HubAction.codes => 2,
+      HubAction.checklist => 3,
+      HubAction.saves => 4,
+      HubAction.cheats => 3,
+      HubAction.guides => 3,
+      HubAction.device => 5,
+      HubAction.oledHud => 0,
+    };
+    setState(() {
+      if (action == HubAction.codes) _codeSearchQuery = query ?? '';
+      if (action == HubAction.checklist) {
+        _guideSegment = ProgressGuideSegment.checklist;
+      } else if (action == HubAction.cheats) {
+        _guideSegment = ProgressGuideSegment.cheats;
+      } else if (action == HubAction.guides) {
+        _guideSegment = ProgressGuideSegment.bugs;
+      }
+      _selectedIndex = destination;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
-    final shield = ref.watch(storyShieldProvider);
+    final onboardingComplete = ref.watch(
+      sessionProfileProvider.select((profile) => profile.onboardingComplete),
+    );
 
     ref.listen<String?>(mapFocusRequestProvider, (prev, next) {
-      if (next != null && next.isNotEmpty && _selectedIndex != 0) {
-        setState(() => _selectedIndex = 0);
+      if (next != null && next.isNotEmpty && _selectedIndex != 1) {
+        setState(() => _selectedIndex = 1);
       }
     });
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(AppConfig.appNameUpper),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: ActionChip(
-              avatar: Icon(
-                Icons.shield_outlined,
-                size: 16,
-                color: shield.maxStoryChapter < 5
-                    ? PalmGridTheme.oceanAccent
-                    : PalmGridTheme.coralAccent,
+      appBar: onboardingComplete && _selectedIndex != 0
+          ? AppBar(
+              leading: IconButton(
+                tooltip: isGerman ? 'Zurück zum Hub' : 'Back to hub',
+                onPressed: () => setState(() => _selectedIndex = 0),
+                icon: const Icon(Icons.arrow_back),
               ),
-              label: Text(
-                isGerman
-                    ? 'Kap. ${shield.maxStoryChapter} · T${shield.maxSpoilerTier}'
-                    : 'Ch. ${shield.maxStoryChapter} · T${shield.maxSpoilerTier}',
+              title: Text(
+                switch (_selectedIndex) {
+                  1 => isGerman ? 'Karte' : 'Map',
+                  2 => isGerman ? 'Codex & Codes' : 'Codex & Codes',
+                  3 => isGerman ? '100 % · Cheats · Guides' : 'Progress & Guides',
+                  4 => isGerman ? 'Saves & Story' : 'Saves & Story',
+                  5 => isGerman ? 'Gerät & Backup' : 'Device & Backup',
+                  _ => AppConfig.appNameUpper,
+                },
               ),
-              onPressed: () => _openStoryShieldSheet(context),
-            ),
-          ),
-        ],
-      ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _tabs,
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          if (index == _selectedIndex) return;
-          HapticFeedback.selectionClick();
-          setState(() => _selectedIndex = index);
-        },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.map_outlined),
-            selectedIcon: const Icon(Icons.map),
-            label: isGerman ? 'Karte' : 'Map',
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.dialpad_outlined),
-            selectedIcon: const Icon(Icons.dialpad),
-            label: isGerman ? 'Codes' : 'Vault',
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.save_outlined),
-            selectedIcon: const Icon(Icons.save),
-            label: isGerman ? 'Saves' : 'Saves',
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.checklist_outlined),
-            selectedIcon: const Icon(Icons.checklist),
-            label: isGerman ? '100 %' : 'Guides',
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.tune_outlined),
-            selectedIcon: const Icon(Icons.tune),
-            label: isGerman ? 'Gerät' : 'Device',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StoryShieldBottomSheet extends ConsumerStatefulWidget {
-  const _StoryShieldBottomSheet();
-
-  @override
-  ConsumerState<_StoryShieldBottomSheet> createState() =>
-      _StoryShieldBottomSheetState();
-}
-
-class _StoryShieldBottomSheetState
-    extends ConsumerState<_StoryShieldBottomSheet> {
-  static const List<IntSegment> _chapterSegments = [
-    IntSegment(value: 1, label: Text('K1')),
-    IntSegment(value: 2, label: Text('K2')),
-    IntSegment(value: 3, label: Text('K3')),
-    IntSegment(value: 4, label: Text('K4')),
-    IntSegment(value: 5, label: Text('K5')),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
-    final shield = ref.watch(storyShieldProvider);
-    final theme = Theme.of(context);
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: PalmGridTheme.borderSubtle,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Row(
+            )
+          : null,
+      body: !onboardingComplete
+          ? OnboardingScreen(
+              onCompleted: () => setState(() => _selectedIndex = 0),
+            )
+          : IndexedStack(
+              index: _selectedIndex,
               children: [
-                const Icon(
-                  Icons.shield,
-                  size: 20,
-                  color: PalmGridTheme.oceanAccent,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    isGerman
-                        ? 'Globaler Story-Shield (Spoiler-Filter)'
-                        : 'Global Story-Shield (Spoiler Filter)',
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
+                HomeHubScreen(onNavigate: _navigateFromHub),
+                const MapScreen(),
+                CodeVaultScreen(initialSearchQuery: _codeSearchQuery),
+                ProgressGuidesScreen(initialSegment: _guideSegment),
+                const SavesStoryScreen(),
+                const DeviceLegalScreen(),
               ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              isGerman
-                  ? 'Steuert gleichzeitig Karte, Code-Tresor, Missionen, Trophäen und Bug-Hinweise.'
-                  : 'Simultaneously filters Map, Code Vault, Missions, Trophies and Bug Fixes.',
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              isGerman
-                  ? 'Aktuelles Story-Kapitel (1–5)'
-                  : 'Current Story Chapter (1–5)',
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            SegmentedButton<int>(
-              showSelectedIcon: false,
-              segments: _chapterSegments,
-              selected: {shield.maxStoryChapter},
-              onSelectionChanged: (selection) {
-                HapticFeedback.selectionClick();
-                ref.read(storyShieldProvider.notifier).setChapter(
-                      selection.first,
-                    );
-              },
-            ),
-            const SizedBox(height: 16),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                isGerman
-                    ? 'Mystery-Modus auf der Karte'
-                    : 'Mystery Mode on Map',
-                style: theme.textTheme.titleMedium,
-              ),
-              subtitle: Text(
-                isGerman
-                    ? 'Zeigt gesperrte Pins neutral statt komplett ausgeblendet.'
-                    : 'Displays locked pins neutrally instead of hiding them.',
-                style: theme.textTheme.bodySmall,
-              ),
-              value: shield.mysteryMode,
-              activeThumbColor: PalmGridTheme.oceanAccent,
-              onChanged: (enabled) {
-                HapticFeedback.selectionClick();
-                ref.read(storyShieldProvider.notifier).setMysteryMode(enabled);
-              },
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

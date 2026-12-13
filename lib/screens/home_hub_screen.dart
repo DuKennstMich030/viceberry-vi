@@ -1,0 +1,781 @@
+import 'dart:ui' show FontFeature, ImageFilter;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../app.dart';
+import '../config/app_config.dart';
+import '../models/mission_model.dart';
+import '../models/safe_code_model.dart';
+import '../providers/database_providers.dart';
+import '../providers/session_profile_provider.dart';
+import '../providers/story_shield_provider.dart';
+
+enum HubAction {
+  map,
+  codes,
+  checklist,
+  saves,
+  cheats,
+  guides,
+  device,
+  oledHud,
+}
+
+class _HubActionData {
+  const _HubActionData(this.action, this.label, this.icon);
+
+  final HubAction action;
+  final String label;
+  final IconData icon;
+}
+
+class HomeHubScreen extends ConsumerStatefulWidget {
+  const HomeHubScreen({
+    required this.onNavigate,
+    super.key,
+  });
+
+  final void Function(HubAction action, {String? query}) onNavigate;
+
+  @override
+  ConsumerState<HomeHubScreen> createState() => _HomeHubScreenState();
+}
+
+class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
+  static const List<List<_HubActionData>> _actionPages = [
+    [
+      _HubActionData(HubAction.map, 'Karte', Icons.map_outlined),
+      _HubActionData(HubAction.codes, 'Codex & Codes', Icons.dialpad),
+      _HubActionData(
+        HubAction.checklist,
+        '100 % & Trophäen',
+        Icons.checklist_outlined,
+      ),
+      _HubActionData(HubAction.saves, 'Saves & Story', Icons.save_outlined),
+    ],
+    [
+      _HubActionData(HubAction.cheats, 'Cheats', Icons.bolt_outlined),
+      _HubActionData(
+        HubAction.guides,
+        'Guides & Bugs',
+        Icons.menu_book_outlined,
+      ),
+      _HubActionData(HubAction.oledHud, 'OLED-HUD', Icons.hourglass_bottom),
+      _HubActionData(
+        HubAction.device,
+        'Gerät & Backup',
+        Icons.settings_outlined,
+      ),
+    ],
+  ];
+
+  final TextEditingController _safeSearchController = TextEditingController();
+  final PageController _gridPageController = PageController();
+  int _gridPage = 0;
+  bool _oledMode = false;
+
+  @override
+  void dispose() {
+    _safeSearchController.dispose();
+    _gridPageController.dispose();
+    super.dispose();
+  }
+
+  String _formatDuration(Duration duration) {
+    final totalSeconds = duration.inSeconds;
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+    String twoDigits(int value) => value.toString().padLeft(2, '0');
+
+    return hours > 0
+        ? '${twoDigits(hours)}:${twoDigits(minutes)}:${twoDigits(seconds)}'
+        : '${twoDigits(minutes)}:${twoDigits(seconds)}';
+  }
+
+  void _openStoryShield() {
+    HapticFeedback.selectionClick();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: PalmGridTheme.surfaceBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (context) => const _HomeStoryShieldSheet(),
+    );
+  }
+
+  void _openCodeSearch(SafeCodeModel code) {
+    widget.onNavigate(
+      HubAction.codes,
+      query: code.title.resolve(ref.read(appLocaleProvider).languageCode),
+    );
+  }
+
+  void _tapAction(HubAction action) {
+    final profile = ref.read(sessionProfileProvider);
+    if (profile.hapticsEnabled) HapticFeedback.lightImpact();
+    if (profile.soundEnabled) SystemSound.play(SystemSoundType.click);
+    if (action == HubAction.oledHud) {
+      setState(() => _oledMode = true);
+    } else {
+      widget.onNavigate(action);
+    }
+  }
+
+  Widget _buildGlassAction(_HubActionData data) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Material(
+          color: Colors.white.withValues(alpha: 0.075),
+          child: InkWell(
+            onTap: () => _tapAction(data.action),
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.20),
+                ),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Row(
+                children: [
+                  Icon(data.icon, color: const Color(0xFFFF8AD6), size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      data.label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.arrow_forward_ios,
+                    color: Colors.white60,
+                    size: 12,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPlayerProfile() {
+    final profile = ref.watch(sessionProfileProvider);
+    final focus = switch (profile.characterFocus) {
+      CharacterFocus.lucia => 'Lucia',
+      CharacterFocus.jason => 'Jason',
+      CharacterFocus.both => 'Beide',
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.42),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.person_outline, size: 19),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  profile.playerName.isEmpty ? AppConfig.appName : profile.playerName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  focus,
+                  style: const TextStyle(
+                    fontSize: 9,
+                    color: Colors.white70,
+                    height: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSessionTimer() {
+    final profile = ref.watch(sessionProfileProvider);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.42),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: profile.sessionRunning ? 'Session pausieren' : 'Session starten',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 28, height: 30),
+            padding: EdgeInsets.zero,
+            icon: Icon(
+              profile.sessionRunning ? Icons.pause : Icons.play_arrow,
+              size: 17,
+            ),
+            onPressed: () {
+              final notifier = ref.read(sessionProfileProvider.notifier);
+              if (profile.sessionRunning) {
+                notifier.pauseSessionTimer();
+              } else {
+                notifier.startSessionTimer();
+              }
+            },
+          ),
+          Text(
+            _formatDuration(profile.sessionDuration),
+            style: const TextStyle(
+              fontFeatures: [FontFeature.tabularFigures()],
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusBar(int chapter) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+      child: Row(
+        children: [
+          Expanded(child: _buildPlayerProfile()),
+          const SizedBox(width: 5),
+          _buildSessionTimer(),
+          const SizedBox(width: 4),
+          IconButton(
+            tooltip: 'OLED-Tischmodus',
+            visualDensity: VisualDensity.compact,
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.black.withValues(alpha: 0.42),
+              foregroundColor: Colors.white,
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+            ),
+            onPressed: () => setState(() => _oledMode = true),
+            icon: const Icon(Icons.dark_mode_outlined, size: 19),
+          ),
+          const SizedBox(width: 2),
+          IconButton(
+            tooltip: 'Story-Shield Kapitel $chapter',
+            visualDensity: VisualDensity.compact,
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.black.withValues(alpha: 0.42),
+              foregroundColor: const Color(0xFFFF8AD6),
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+            ),
+            onPressed: _openStoryShield,
+            icon: const Icon(Icons.shield_outlined, size: 19),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickSafeDial(
+    List<SafeCodeModel> matches,
+    String languageCode,
+    bool hasQuickSearch,
+  ) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.48),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: 42,
+                child: TextField(
+                  controller: _safeSearchController,
+                  onChanged: (_) => setState(() {}),
+                  onSubmitted: (_) {
+                    if (matches.isNotEmpty) _openCodeSearch(matches.first);
+                  },
+                  textInputAction: TextInputAction.search,
+                  style: const TextStyle(fontSize: 13, color: Colors.white),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: 'Quick-Safe-Dial · Code oder Ort',
+                    hintStyle: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.dialpad_outlined,
+                      size: 18,
+                      color: Color(0xFFFF8AD6),
+                    ),
+                    suffixIcon: _safeSearchController.text.isEmpty
+                        ? null
+                        : IconButton(
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.close, size: 16),
+                            onPressed: () {
+                              _safeSearchController.clear();
+                              setState(() {});
+                            },
+                          ),
+                  ),
+                ),
+              ),
+              if (hasQuickSearch && matches.isNotEmpty)
+                InkWell(
+                  onTap: () => _openCodeSearch(matches.first),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.lock_open_outlined,
+                          size: 16,
+                          color: Color(0xFF76F5D6),
+                        ),
+                        const SizedBox(width: 7),
+                        Expanded(
+                          child: Text(
+                            matches.first.title.resolve(languageCode),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.north_east,
+                          size: 15,
+                          color: Colors.white70,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (hasQuickSearch && matches.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 5),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Kein freigegebener Safe/Code gefunden',
+                      style: TextStyle(color: Colors.white70, fontSize: 11),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPonrBanner(
+    MissionModel? warning,
+    int chapter,
+    String languageCode,
+  ) {
+    final warningText = warning == null
+        ? 'Keine PONR-Warnung für dieses Kapitel'
+        : warning.ponrWarning.isNotEmpty
+            ? warning.ponrWarning.resolve(languageCode)
+            : warning.financialWarning.isNotEmpty
+                ? warning.financialWarning.resolve(languageCode)
+                : warning.mechanicsNote.resolve(languageCode);
+    final bannerTitle = warning == null
+        ? warningText
+        : '${warning.title.resolve(languageCode)}: $warningText';
+
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xDD1B0E23),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: const Color(0xAAFF72C8)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33FF4CB8),
+            blurRadius: 16,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(13),
+        onTap: () => widget.onNavigate(HubAction.saves),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.warning_amber_rounded,
+                color: Color(0xFFFF8AD6),
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'NEXT BEST MOVE · K$chapter',
+                      style: const TextStyle(
+                        color: Color(0xFFFFA9DC),
+                        fontSize: 9,
+                        letterSpacing: 1.1,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      bannerTitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        height: 1.15,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right,
+                size: 18,
+                color: Colors.white70,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionGrid() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: 158,
+          child: PageView.builder(
+            controller: _gridPageController,
+            itemCount: _actionPages.length,
+            onPageChanged: (page) => setState(() => _gridPage = page),
+            itemBuilder: (context, page) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 3),
+              child: GridView.count(
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 2,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 2.65,
+                children: _actionPages[page]
+                    .map(_buildGlassAction)
+                    .toList(growable: false),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List<Widget>.generate(
+            _actionPages.length,
+            (index) => AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: index == _gridPage ? 18 : 6,
+              height: 5,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(
+                color: index == _gridPage
+                    ? const Color(0xFFFF8AD6)
+                    : Colors.white54,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOledOverlay(Duration duration, int chapter) {
+    final formattedTime = _formatDuration(duration);
+    return Positioned.fill(
+      child: ColoredBox(
+        color: Colors.black,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    tooltip: 'OLED-Tischmodus schließen',
+                    onPressed: () => setState(() => _oledMode = false),
+                    icon: const Icon(Icons.close, color: Colors.white70),
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  formattedTime,
+                  style: const TextStyle(
+                    color: Color(0xFFFF4ECA),
+                    fontSize: 64,
+                    fontWeight: FontWeight.w300,
+                    letterSpacing: 5,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                    shadows: [
+                      Shadow(color: Color(0xAAFF19BA), blurRadius: 34),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '${AppConfig.appNameUpper}  ·  STORY-SHIELD K$chapter',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFF86F5E0),
+                    letterSpacing: 2,
+                    fontSize: 12,
+                    shadows: [
+                      Shadow(color: Color(0xAA38FFD9), blurRadius: 18),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () {
+                          setState(() => _oledMode = false);
+                          widget.onNavigate(HubAction.map);
+                        },
+                        icon: const Icon(Icons.map_outlined),
+                        label: const Text('Karte'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () {
+                          setState(() => _oledMode = false);
+                          widget.onNavigate(HubAction.codes);
+                        },
+                        icon: const Icon(Icons.dialpad),
+                        label: const Text('Codes'),
+                      ),
+                    ),
+                  ],
+                ),
+                TextButton.icon(
+                  onPressed: () =>
+                      ref.read(sessionProfileProvider.notifier).resetSessionTimer(),
+                  icon: const Icon(Icons.restart_alt, size: 17),
+                  label: const Text('Session zurücksetzen'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white60,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = ref.watch(sessionProfileProvider);
+    final chapter = ref.watch(
+      storyShieldProvider.select((shield) => shield.maxStoryChapter),
+    );
+    final languageCode = ref.watch(appLocaleProvider).languageCode;
+    final storyShield = ref.watch(storyShieldProvider);
+    final query = _safeSearchController.text.trim();
+    final hasQuickSearch =
+        query.isNotEmpty && (query.length >= 2 || RegExp(r'\D').hasMatch(query));
+    final unlocks = ref.watch(sessionSpoilerUnlocksProvider);
+    final matches = !hasQuickSearch
+        ? const <SafeCodeModel>[]
+        : ref
+            .watch(safeCodesCatalogProvider)
+            .where(
+              (code) =>
+                  code.matchesSearch(query) &&
+                  (storyShield.isVisible(
+                        storyChapter: code.storyChapter,
+                        spoilerTier: code.spoilerTier,
+                      ) ||
+                      unlocks.contains(code.id)),
+            )
+            .take(3)
+            .toList(growable: false);
+    final missions = ref.watch(missionsCatalogProvider);
+    final chapterWarnings = missions
+        .where(
+          (mission) =>
+              mission.chapter == chapter &&
+              (mission.isPointOfNoReturn ||
+                  mission.ponrWarning.isNotEmpty ||
+                  mission.financialWarning.isNotEmpty),
+        )
+        .toList()
+      ..sort((a, b) {
+        if (a.isPointOfNoReturn != b.isPointOfNoReturn) {
+          return a.isPointOfNoReturn ? -1 : 1;
+        }
+        return a.globalOrder.compareTo(b.globalOrder);
+      });
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/images/vice_beach_bg.jpg',
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => const ColoredBox(
+            color: Color(0xFF160B28),
+          ),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xAA10071C),
+                Color(0x160A0710),
+                Color(0xAA0A0710),
+                Color(0xE6080710),
+              ],
+              stops: [0, 0.34, 0.7, 1],
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Column(
+            children: [
+              _buildStatusBar(chapter),
+              const Expanded(child: SizedBox.expand()),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildQuickSafeDial(matches, languageCode, hasQuickSearch),
+                    const SizedBox(height: 8),
+                    _buildPonrBanner(
+                      chapterWarnings.isEmpty ? null : chapterWarnings.first,
+                      chapter,
+                      languageCode,
+                    ),
+                    const SizedBox(height: 4),
+                    _buildActionGrid(),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_oledMode) _buildOledOverlay(profile.sessionDuration, chapter),
+      ],
+    );
+  }
+}
+
+class _HomeStoryShieldSheet extends ConsumerStatefulWidget {
+  const _HomeStoryShieldSheet();
+
+  @override
+  ConsumerState<_HomeStoryShieldSheet> createState() =>
+      _HomeStoryShieldSheetState();
+}
+
+class _HomeStoryShieldSheetState
+    extends ConsumerState<_HomeStoryShieldSheet> {
+  @override
+  Widget build(BuildContext context) {
+    final shield = ref.watch(storyShieldProvider);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Story-Shield · Kapitel ${shield.maxStoryChapter}',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 14),
+            SegmentedButton<int>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: 1, label: Text('K1')),
+                ButtonSegment(value: 2, label: Text('K2')),
+                ButtonSegment(value: 3, label: Text('K3')),
+                ButtonSegment(value: 4, label: Text('K4')),
+                ButtonSegment(value: 5, label: Text('K5')),
+              ],
+              selected: {shield.maxStoryChapter},
+              onSelectionChanged: (selection) {
+                ref
+                    .read(storyShieldProvider.notifier)
+                    .setChapter(selection.first);
+              },
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Mystery-Modus auf der Karte'),
+              value: shield.mysteryMode,
+              onChanged: (enabled) => ref
+                  .read(storyShieldProvider.notifier)
+                  .setMysteryMode(enabled),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +9,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app.dart';
+import '../config/app_config.dart';
 import '../providers/database_providers.dart';
+import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 
 /// Tab 5: Geräte-Einstellungen (DE/EN-Sprache, Story-Shield-Reset,
@@ -21,9 +26,44 @@ class DeviceLegalScreen extends ConsumerStatefulWidget {
 
 class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
   bool _isExportingBackup = false;
+  bool _isImportingBackup = false;
+  late final TextEditingController _fieldNotesController;
+
+  static const List<int> _sqliteHeader = <int>[
+    0x53,
+    0x51,
+    0x4c,
+    0x69,
+    0x74,
+    0x65,
+    0x20,
+    0x66,
+    0x6f,
+    0x72,
+    0x6d,
+    0x61,
+    0x74,
+    0x20,
+    0x33,
+    0x00,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _fieldNotesController = TextEditingController(
+      text: ref.read(sessionProfileProvider).fieldNotes,
+    );
+  }
+
+  @override
+  void dispose() {
+    _fieldNotesController.dispose();
+    super.dispose();
+  }
 
   Future<void> _exportSqliteBackup(bool isGerman) async {
-    if (_isExportingBackup) return;
+    if (_isExportingBackup || _isImportingBackup) return;
     setState(() => _isExportingBackup = true);
 
     try {
@@ -37,7 +77,7 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
           .first;
       final backupPath = p.join(
         tempDir.path,
-        'palmgrid_user_progress_$stamp.sqlite',
+        '${AppConfig.backupFilePrefix}_$stamp.sqlite',
       );
 
       final exportedFile =
@@ -46,8 +86,8 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
       await Share.shareXFiles(
         <XFile>[XFile(exportedFile.path)],
         subject: isGerman
-            ? 'PalmGrid Offline-Fortschritt-Backup'
-            : 'PalmGrid Offline Progress Backup',
+            ? '${AppConfig.appName} Offline-Fortschritt-Backup'
+            : '${AppConfig.appName} Offline Progress Backup',
       );
     } catch (error) {
       if (!mounted) return;
@@ -66,6 +106,79 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
     } finally {
       if (mounted) {
         setState(() => _isExportingBackup = false);
+      }
+    }
+  }
+
+  Future<void> _importSqliteBackup(bool isGerman) async {
+    if (_isImportingBackup || _isExportingBackup) return;
+    setState(() => _isImportingBackup = true);
+    File? temporaryCopy;
+
+    try {
+      HapticFeedback.mediumImpact();
+      final selection = await FilePicker.platform.pickFiles(
+        type: FileType.any,
+        withData: true,
+      );
+      if (selection == null || selection.files.isEmpty) return;
+
+      final bytes = selection.files.single.bytes;
+      if (bytes == null ||
+          bytes.length < _sqliteHeader.length ||
+          !_sqliteHeader.asMap().entries.every(
+            (entry) => bytes[entry.key] == entry.value,
+          )) {
+        throw const FormatException('Datei besitzt keinen SQLite-Format-3-Header.');
+      }
+
+      final tempDir = await getTemporaryDirectory();
+      final stamp = DateTime.now().toUtc().millisecondsSinceEpoch;
+      temporaryCopy = File(
+        p.join(
+          tempDir.path,
+          '${AppConfig.backupFilePrefix}_import_$stamp.sqlite',
+        ),
+      );
+      await temporaryCopy.writeAsBytes(bytes, flush: true);
+      await ref
+          .read(userProgressDbProvider)
+          .importBackupFile(temporaryCopy.path);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              isGerman
+                  ? 'SQLite-Fortschritt erfolgreich importiert.'
+                  : 'SQLite progress imported successfully.',
+            ),
+          ),
+        );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              isGerman
+                  ? 'Backup-Import fehlgeschlagen: $error'
+                  : 'Backup import failed: $error',
+            ),
+          ),
+        );
+    } finally {
+      try {
+        if (temporaryCopy != null && await temporaryCopy.exists()) {
+          await temporaryCopy.delete();
+        }
+      } finally {
+        if (mounted) setState(() => _isImportingBackup = false);
       }
     }
   }
@@ -93,6 +206,7 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
     final locale = ref.watch(appLocaleProvider);
     final isGerman = locale.languageCode == 'de';
     final shield = ref.watch(storyShieldProvider);
+    final sessionProfile = ref.watch(sessionProfileProvider);
     final theme = Theme.of(context);
 
     return ListView(
@@ -133,6 +247,31 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
                         .read(appLocaleProvider.notifier)
                         .setLanguageCode(next.first);
                   },
+                ),
+                const Divider(height: 24),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(isGerman ? 'Clip-Mode' : 'Clip Mode'),
+                  value: sessionProfile.clipModeEnabled,
+                  onChanged: ref
+                      .read(sessionProfileProvider.notifier)
+                      .setClipModeEnabled,
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('iFruit-Haptik'),
+                  value: sessionProfile.hapticsEnabled,
+                  onChanged: ref
+                      .read(sessionProfileProvider.notifier)
+                      .setHapticsEnabled,
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('iFruit-Sound'),
+                  value: sessionProfile.soundEnabled,
+                  onChanged: ref
+                      .read(sessionProfileProvider.notifier)
+                      .setSoundEnabled,
                 ),
               ],
             ),
@@ -201,7 +340,61 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
                 ),
                 onTap: () => _exportSqliteBackup(isGerman),
               ),
+              const Divider(),
+              ListTile(
+                leading: _isImportingBackup
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(
+                        Icons.file_download_outlined,
+                        color: PalmGridTheme.oceanAccent,
+                      ),
+                title: Text(
+                  isGerman
+                      ? 'SQLite-Backup importieren'
+                      : 'Import SQLite Backup',
+                  style: theme.textTheme.titleMedium,
+                ),
+                subtitle: Text(
+                  isGerman
+                      ? 'Prüft den SQLite-Header und stellt den lokalen Fortschritt wieder her.'
+                      : 'Checks the SQLite header and restores local progress.',
+                  style: theme.textTheme.bodySmall,
+                ),
+                onTap: () => _importSqliteBackup(isGerman),
+              ),
             ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SectionHeader(
+          title: isGerman ? 'PS5 Field Notes' : 'PS5 Field Notes',
+        ),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: TextField(
+              controller: _fieldNotesController,
+              minLines: 4,
+              maxLines: 8,
+              textCapitalization: TextCapitalization.sentences,
+              onChanged: (notes) {
+                ref.read(sessionProfileProvider.notifier).setFieldNotes(notes);
+              },
+              decoration: InputDecoration(
+                hintText: isGerman
+                    ? 'Notizen für deine PS5-Session …'
+                    : 'Notes for your PS5 session …',
+                alignLabelWithHint: true,
+                prefixIcon: const Padding(
+                  padding: EdgeInsets.only(bottom: 62),
+                  child: Icon(Icons.edit_note),
+                ),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -280,7 +473,7 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
         const SizedBox(height: 16),
         Center(
           child: Text(
-            'PalmGrid · Unofficial Offline Field Guide · v1.0.0',
+            '${AppConfig.appName} · ${AppConfig.tagline} · v${AppConfig.appVersion}',
             style: theme.textTheme.bodySmall,
           ),
         ),
@@ -365,7 +558,7 @@ class _LegalTextBottomSheet extends StatelessWidget {
 const String _germanDisclaimerText = '''
 HAFTUNGSAUSSCHLUSS & MARKENRECHTLICHER HINWEIS (INOFFIZIELLE FAN-APP)
 
-PalmGrid ist eine unabhängige, inoffizielle Begleit- und Informations-App von Fans für Spieler von Grand Theft Auto VI. Diese App steht in keinerlei Verbindung zu Rockstar Games, Take-Two Interactive Software, Inc. oder deren Tochtergesellschaften und wird von diesen weder unterstützt, gesponsert noch genehmigt.
+${AppConfig.appName} ist eine unabhängige, inoffizielle Begleit- und Informations-App von ${AppConfig.creatorHandle} für Spieler von Grand Theft Auto VI. Diese App steht in keinerlei Verbindung zu Rockstar Games, Take-Two Interactive Software, Inc. oder deren Tochtergesellschaften und wird von diesen weder unterstützt, gesponsert noch genehmigt.
 
 „Grand Theft Auto“, „Grand Theft Auto VI“, „GTA“, „GTA VI“, „Vice City“, „Leonida“ sowie alle zugehörigen Namen, Begriffe und Marken sind eingetragene oder geschützte Marken der Take-Two Interactive Software, Inc. Alle Nennungen in dieser App erfolgen ausschließlich beschreibend zur sachlichen Identifikation des Spiels (§ 23 Abs. 1 Nr. 3 MarkenG / Art. 14 Abs. 1 lit. c UMV).
 
@@ -377,7 +570,7 @@ Urheberrechts- oder Markenhinweise (Notice & Takedown) richten Sie bitte direkt 
 const String _englishDisclaimerText = '''
 DISCLAIMER & INTELLECTUAL PROPERTY NOTICE (UNOFFICIAL FAN APP)
 
-PalmGrid is an independent, unofficial fan-made companion and reference app created for players of Grand Theft Auto VI. This app is not affiliated with, endorsed, sponsored, or approved by Rockstar Games, Take-Two Interactive Software, Inc., or any of their subsidiaries.
+${AppConfig.appName} is an independent, unofficial companion and reference app created by ${AppConfig.creatorHandle} for players of Grand Theft Auto VI. This app is not affiliated with, endorsed, sponsored, or approved by Rockstar Games, Take-Two Interactive Software, Inc., or any of their subsidiaries.
 
 "Grand Theft Auto," "Grand Theft Auto VI," "GTA," "GTA VI," "Vice City," "Leonida," and all related titles, names, and indicia are trademarks or registered trademarks of Take-Two Interactive Software, Inc. All references to third-party trademarks are made strictly for nominative, informational, and descriptive identification purposes.
 
