@@ -1,0 +1,16 @@
+{
+  "name": "ViceBerry VI",
+  "short_name": "ViceBerry VI",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#160B28",
+  "theme_color": "#FF4D8D",
+  "icons": [
+    {
+      "src": "assets/assets/icon/app_icon.jpg",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

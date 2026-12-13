@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,10 +16,13 @@ import '../providers/database_providers.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../services/json_catalog_service.dart';
+import '../utils/backup_download_stub.dart'
+    if (dart.library.html) '../utils/backup_download_web.dart'
+    as backup_download;
 
 /// Tab 5: Geräte-Einstellungen (DE/EN-Sprache, Story-Shield-Reset,
-/// SQLite-Offline-Backup via `VACUUM INTO`) sowie 100 % offline lesbares
-/// Impressum (§ 5 DDG / § 18 Abs. 2 MStV), Pflicht-Disclaimer & Lizenz-Credits.
+/// Offline-Fortschritts-Backups (SQLite nativ, JSON im Web) sowie 100 % offline
+/// lesbares Impressum (§ 5 DDG / § 18 Abs. 2 MStV), Pflicht-Disclaimer & Credits.
 class DeviceLegalScreen extends ConsumerStatefulWidget {
   const DeviceLegalScreen({super.key});
 
@@ -75,6 +79,20 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
 
     try {
       HapticFeedback.mediumImpact();
+      if (kIsWeb) {
+        final backup = await ref
+            .read(userProgressDbProvider)
+            .exportProgressBackupJson();
+        final backupName =
+            '${AppConfig.backupFilePrefix}_${DateTime.now().toUtc().millisecondsSinceEpoch}.json';
+        backup_download.downloadBytes(
+          utf8.encode(backup),
+          backupName,
+          'application/json',
+        );
+        return;
+      }
+
       final tempDir = await getTemporaryDirectory();
       final stamp = DateTime.now()
           .toUtc()
@@ -135,26 +153,39 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
       if (selection == null || selection.files.isEmpty) return;
 
       final bytes = selection.files.single.bytes;
-      if (bytes == null ||
-          bytes.length < _sqliteHeader.length ||
-          !_sqliteHeader.asMap().entries.every(
-            (entry) => bytes[entry.key] == entry.value,
-          )) {
-        throw const FormatException('Datei besitzt keinen SQLite-Format-3-Header.');
-      }
+      if (kIsWeb) {
+        if (bytes == null) {
+          throw const FormatException(
+            'Die gewählte Datei konnte nicht gelesen werden.',
+          );
+        }
+        await ref
+            .read(userProgressDbProvider)
+            .importProgressBackupJson(utf8.decode(bytes));
+      } else {
+        if (bytes == null ||
+            bytes.length < _sqliteHeader.length ||
+            !_sqliteHeader.asMap().entries.every(
+              (entry) => bytes[entry.key] == entry.value,
+            )) {
+          throw const FormatException(
+            'Datei besitzt keinen SQLite-Format-3-Header.',
+          );
+        }
 
-      final tempDir = await getTemporaryDirectory();
-      final stamp = DateTime.now().toUtc().millisecondsSinceEpoch;
-      temporaryCopy = File(
-        p.join(
-          tempDir.path,
-          '${AppConfig.backupFilePrefix}_import_$stamp.sqlite',
-        ),
-      );
-      await temporaryCopy.writeAsBytes(bytes, flush: true);
-      await ref
-          .read(userProgressDbProvider)
-          .importBackupFile(temporaryCopy.path);
+        final tempDir = await getTemporaryDirectory();
+        final stamp = DateTime.now().toUtc().millisecondsSinceEpoch;
+        temporaryCopy = File(
+          p.join(
+            tempDir.path,
+            '${AppConfig.backupFilePrefix}_import_$stamp.sqlite',
+          ),
+        );
+        await temporaryCopy.writeAsBytes(bytes, flush: true);
+        await ref
+            .read(userProgressDbProvider)
+            .importBackupFile(temporaryCopy.path);
+      }
 
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -164,8 +195,8 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
             behavior: SnackBarBehavior.floating,
             content: Text(
               isGerman
-                  ? 'SQLite-Fortschritt erfolgreich importiert.'
-                  : 'SQLite progress imported successfully.',
+                  ? 'Fortschritts-Backup erfolgreich importiert.'
+                  : 'Progress backup imported successfully.',
             ),
           ),
         );
@@ -185,7 +216,9 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
         );
     } finally {
       try {
-        if (temporaryCopy != null && await temporaryCopy.exists()) {
+        if (!kIsWeb &&
+            temporaryCopy != null &&
+            await temporaryCopy.exists()) {
           await temporaryCopy.delete();
         }
       } finally {
@@ -401,15 +434,23 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
                         color: PalmGridTheme.coralAccent,
                       ),
                 title: Text(
-                  isGerman
-                      ? 'Fortschritt als SQLite-Backup exportieren'
-                      : 'Export Progress as SQLite Backup',
+                  kIsWeb
+                      ? (isGerman
+                          ? 'Fortschritts-Backup herunterladen'
+                          : 'Download Progress Backup')
+                      : (isGerman
+                          ? 'Fortschritt als SQLite-Backup exportieren'
+                          : 'Export Progress as SQLite Backup'),
                   style: theme.textTheme.titleMedium,
                 ),
                 subtitle: Text(
-                  isGerman
-                      ? 'Transaktionssicherer Offline-Export (VACUUM INTO) deiner abgehakten Pins, Favoriten & Save-Slots.'
-                      : 'Transaction-safe offline export (VACUUM INTO) of your checked pins, favorites & save slots.',
+                  kIsWeb
+                      ? (isGerman
+                          ? 'Speichert deine Pins, Favoriten & Save-Slots als JSON-Datei.'
+                          : 'Downloads your pins, favorites & save slots as a JSON file.')
+                      : (isGerman
+                          ? 'Transaktionssicherer Offline-Export (VACUUM INTO) deiner abgehakten Pins, Favoriten & Save-Slots.'
+                          : 'Transaction-safe offline export (VACUUM INTO) of your checked pins, favorites & save slots.'),
                   style: theme.textTheme.bodySmall,
                 ),
                 onTap: () => _exportSqliteBackup(isGerman),
@@ -427,15 +468,23 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
                         color: PalmGridTheme.oceanAccent,
                       ),
                 title: Text(
-                  isGerman
-                      ? 'SQLite-Backup importieren'
-                      : 'Import SQLite Backup',
+                  kIsWeb
+                      ? (isGerman
+                          ? 'Fortschritts-Backup importieren'
+                          : 'Import Progress Backup')
+                      : (isGerman
+                          ? 'SQLite-Backup importieren'
+                          : 'Import SQLite Backup'),
                   style: theme.textTheme.titleMedium,
                 ),
                 subtitle: Text(
-                  isGerman
-                      ? 'Prüft den SQLite-Header und stellt den lokalen Fortschritt wieder her.'
-                      : 'Checks the SQLite header and restores local progress.',
+                  kIsWeb
+                      ? (isGerman
+                          ? 'Stellt den lokalen Fortschritt aus einer JSON-Datei wieder her.'
+                          : 'Restores local progress from a JSON file.')
+                      : (isGerman
+                          ? 'Prüft den SQLite-Header und stellt den lokalen Fortschritt wieder her.'
+                          : 'Checks the SQLite header and restores local progress.'),
                   style: theme.textTheme.bodySmall,
                 ),
                 onTap: () => _importSqliteBackup(isGerman),

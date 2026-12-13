@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../models/save_slot_model.dart';
 
@@ -94,13 +96,21 @@ class UserProgressDb extends _$UserProgressDb {
         },
         beforeOpen: (OpeningDetails details) async {
           await customStatement('PRAGMA foreign_keys = ON');
-          await customStatement('PRAGMA journal_mode = WAL');
+          if (!kIsWeb) {
+            await customStatement('PRAGMA journal_mode = WAL');
+          }
         },
       );
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
       name: 'user_progress',
+      web: kIsWeb
+          ? DriftWebOptions(
+              sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+              driftWorker: Uri.parse('drift_worker.js'),
+            )
+          : null,
       native: const DriftNativeOptions(
         shareAcrossIsolates: true,
       ),
@@ -399,9 +409,193 @@ class UserProgressDb extends _$UserProgressDb {
   // 7. Backup (VACUUM INTO), Restore & Voll-Reset
   // ---------------------------------------------------------------------------
 
+  /// Web backups are JSON because browser databases cannot be addressed as files.
+  Future<String> exportProgressBackupJson() async {
+    final poiRows = await select(poiProgressEntries).get();
+    final favoriteRows = await select(favoriteCodeEntries).get();
+    final saveRows = await select(saveSlotEntries).get();
+    final missionRows = await select(completedMissionEntries).get();
+    final checklistRows = await select(checklistProgressEntries).get();
+    final trophyRows = await select(unlockedTrophyEntries).get();
+
+    return jsonEncode(<String, Object>{
+      'format': 'viceberry-progress',
+      'version': 1,
+      'poiProgress': poiRows
+          .map((row) => <String, Object>{
+                'poiId': row.poiId,
+                'completedAt': row.completedAt,
+                'note': row.note,
+              })
+          .toList(growable: false),
+      'favoriteCodes': favoriteRows
+          .map((row) => <String, Object>{
+                'codeId': row.codeId,
+                'pinnedAt': row.pinnedAt,
+              })
+          .toList(growable: false),
+      'saveSlots': saveRows
+          .map((row) => <String, Object?>{
+                'slotNumber': row.slotNumber,
+                'roleKey': row.roleKey,
+                'chapter': row.chapter,
+                'isOccupied': row.isOccupied,
+                'isLocked': row.isLocked,
+                'customTitle': row.customTitle,
+                'note': row.note,
+                'updatedAt': row.updatedAt,
+              })
+          .toList(growable: false),
+      'completedMissions': missionRows
+          .map((row) => <String, Object>{
+                'missionId': row.missionId,
+                'completedAt': row.completedAt,
+              })
+          .toList(growable: false),
+      'checklistProgress': checklistRows
+          .map((row) => <String, Object>{
+                'itemId': row.itemId,
+                'currentCount': row.currentCount,
+                'updatedAt': row.updatedAt,
+              })
+          .toList(growable: false),
+      'unlockedTrophies': trophyRows
+          .map((row) => <String, Object>{
+                'trophyId': row.trophyId,
+                'unlockedAt': row.unlockedAt,
+              })
+          .toList(growable: false),
+    });
+  }
+
+  /// Restores a JSON backup downloaded from the web app.
+  Future<void> importProgressBackupJson(String source) async {
+    final decoded = jsonDecode(source);
+    if (decoded is! Map<String, dynamic> ||
+        decoded['format'] != 'viceberry-progress' ||
+        decoded['version'] != 1) {
+      throw const FormatException('Ungültiges ViceBerry-Fortschritts-Backup.');
+    }
+
+    List<Map<String, dynamic>> rows(String key) {
+      final value = decoded[key];
+      if (value is! List || value.any((row) => row is! Map<String, dynamic>)) {
+        throw FormatException('Ungültige Backup-Daten: $key');
+      }
+      return value.cast<Map<String, dynamic>>();
+    }
+
+    String stringValue(Map<String, dynamic> row, String key) {
+      final value = row[key];
+      if (value is! String) throw FormatException('Ungültiger Wert: $key');
+      return value;
+    }
+
+    int intValue(Map<String, dynamic> row, String key) {
+      final value = row[key];
+      if (value is! int) throw FormatException('Ungültiger Wert: $key');
+      return value;
+    }
+
+    bool boolValue(Map<String, dynamic> row, String key) {
+      final value = row[key];
+      if (value is! bool) throw FormatException('Ungültiger Wert: $key');
+      return value;
+    }
+
+    final poiRows = rows('poiProgress');
+    final favoriteRows = rows('favoriteCodes');
+    final saveRows = rows('saveSlots');
+    final missionRows = rows('completedMissions');
+    final checklistRows = rows('checklistProgress');
+    final trophyRows = rows('unlockedTrophies');
+
+    await transaction(() async {
+      await delete(poiProgressEntries).go();
+      await delete(favoriteCodeEntries).go();
+      await delete(saveSlotEntries).go();
+      await delete(completedMissionEntries).go();
+      await delete(checklistProgressEntries).go();
+      await delete(unlockedTrophyEntries).go();
+
+      for (final row in poiRows) {
+        await into(poiProgressEntries).insert(
+          PoiProgressEntriesCompanion.insert(
+            poiId: stringValue(row, 'poiId'),
+            completedAt: intValue(row, 'completedAt'),
+            note: Value(stringValue(row, 'note')),
+          ),
+        );
+      }
+      for (final row in favoriteRows) {
+        await into(favoriteCodeEntries).insert(
+          FavoriteCodeEntriesCompanion.insert(
+            codeId: stringValue(row, 'codeId'),
+            pinnedAt: intValue(row, 'pinnedAt'),
+          ),
+        );
+      }
+      for (final row in saveRows) {
+        final updatedAt = row['updatedAt'];
+        if (updatedAt != null && updatedAt is! int) {
+          throw const FormatException('Ungültiger Wert: updatedAt');
+        }
+        await into(saveSlotEntries).insert(
+          SaveSlotEntriesCompanion.insert(
+            slotNumber: Value(intValue(row, 'slotNumber')),
+            roleKey: stringValue(row, 'roleKey'),
+            chapter: Value(intValue(row, 'chapter')),
+            isOccupied: Value(boolValue(row, 'isOccupied')),
+            isLocked: Value(boolValue(row, 'isLocked')),
+            customTitle: Value(stringValue(row, 'customTitle')),
+            note: Value(stringValue(row, 'note')),
+            updatedAt: Value(updatedAt as int?),
+          ),
+        );
+      }
+      for (final row in missionRows) {
+        await into(completedMissionEntries).insert(
+          CompletedMissionEntriesCompanion.insert(
+            missionId: stringValue(row, 'missionId'),
+            completedAt: intValue(row, 'completedAt'),
+          ),
+        );
+      }
+      for (final row in checklistRows) {
+        await into(checklistProgressEntries).insert(
+          ChecklistProgressEntriesCompanion.insert(
+            itemId: stringValue(row, 'itemId'),
+            currentCount: Value(intValue(row, 'currentCount')),
+            updatedAt: intValue(row, 'updatedAt'),
+          ),
+        );
+      }
+      for (final row in trophyRows) {
+        await into(unlockedTrophyEntries).insert(
+          UnlockedTrophyEntriesCompanion.insert(
+            trophyId: stringValue(row, 'trophyId'),
+            unlockedAt: intValue(row, 'unlockedAt'),
+          ),
+        );
+      }
+    });
+
+    notifyUpdates({
+      TableUpdate.onTable(poiProgressEntries),
+      TableUpdate.onTable(favoriteCodeEntries),
+      TableUpdate.onTable(saveSlotEntries),
+      TableUpdate.onTable(completedMissionEntries),
+      TableUpdate.onTable(checklistProgressEntries),
+      TableUpdate.onTable(unlockedTrophyEntries),
+    });
+  }
+
   /// Exportiert `user_progress.sqlite` inklusive WAL-Daten in eine eigenständige
   /// Backup-Datei (für `share_plus` in Tab 5).
   Future<File> exportBackupToFile(String destinationPath) async {
+    if (kIsWeb) {
+      throw UnsupportedError('Web-Backups werden als JSON exportiert.');
+    }
     final targetFile = File(destinationPath);
     if (await targetFile.exists()) {
       await targetFile.delete();
@@ -417,6 +611,9 @@ class UserProgressDb extends _$UserProgressDb {
   /// Spielt ein exportiertes `user_progress.sqlite`-Backup transaktionssicher
   /// in die laufende Datenbank ein, ohne aktive Riverpod-Streams zu trennen.
   Future<void> importBackupFile(String sourcePath) async {
+    if (kIsWeb) {
+      throw UnsupportedError('Web-Backups werden als JSON importiert.');
+    }
     final sourceFile = File(sourcePath);
     if (!await sourceFile.exists()) {
       throw FileSystemException('Backup-Datei nicht gefunden', sourcePath);
