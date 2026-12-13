@@ -12,6 +12,7 @@ import '../providers/database_providers.dart';
 import '../providers/overall_progress_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
+import '../widgets/vice_id_card.dart';
 
 enum HubAction {
   map,
@@ -22,6 +23,7 @@ enum HubAction {
   guides,
   device,
   oledHud,
+  viceCustoms,
 }
 
 class _HubActionData {
@@ -68,6 +70,11 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         HubAction.device,
         'Gerät & Backup',
         Icons.settings_outlined,
+      ),
+      _HubActionData(
+        HubAction.viceCustoms,
+        'Vice Customs',
+        Icons.directions_car_filled_outlined,
       ),
     ],
   ];
@@ -140,6 +147,9 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
   }
 
   Widget _buildGlassAction(_HubActionData data) {
+    final accent = Color(
+      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
+    );
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
       child: BackdropFilter(
@@ -159,7 +169,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               child: Row(
                 children: [
-                  Icon(data.icon, color: const Color(0xFFFF8AD6), size: 20),
+                  Icon(data.icon, color: accent, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -190,6 +200,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
   Widget _buildPlayerProfile() {
     final profile = ref.watch(sessionProfileProvider);
     final progress = ref.watch(overallProgressProvider);
+    final accent = Color(profile.hubAccentTheme.colorValue);
     final focus = switch (profile.characterFocus) {
       CharacterFocus.lucia => 'Lucia',
       CharacterFocus.jason => 'Jason',
@@ -200,7 +211,8 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
       color: Colors.black.withValues(alpha: 0.42),
       borderRadius: BorderRadius.circular(13),
       child: InkWell(
-        onTap: _openPlayerCockpit,
+        onTap: () => ViceIdCard.show(context),
+        onLongPress: _openPlayerCockpit,
         borderRadius: BorderRadius.circular(13),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
@@ -230,13 +242,13 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF76F5D6).withValues(alpha: 0.16),
+                    color: accent.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     '${progress.percentage}%',
-                    style: const TextStyle(
-                      color: Color(0xFF76F5D6),
+                    style: TextStyle(
+                      color: accent,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                     ),
@@ -295,6 +307,9 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
   }
 
   Widget _buildStatusBar(int chapter) {
+    final accent = Color(
+      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
       child: Row(
@@ -320,7 +335,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
             visualDensity: VisualDensity.compact,
             style: IconButton.styleFrom(
               backgroundColor: Colors.black.withValues(alpha: 0.42),
-              foregroundColor: const Color(0xFFFF8AD6),
+              foregroundColor: accent,
               side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
             ),
             onPressed: _openStoryShield,
@@ -336,6 +351,9 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     String languageCode,
     bool hasQuickSearch,
   ) {
+    final accent = Color(
+      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
+    );
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
       child: BackdropFilter(
@@ -367,10 +385,10 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                       color: Colors.white70,
                       fontSize: 12,
                     ),
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.dialpad_outlined,
                       size: 18,
-                      color: Color(0xFFFF8AD6),
+                      color: accent,
                     ),
                     suffixIcon: _safeSearchController.text.isEmpty
                         ? null
@@ -392,10 +410,10 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                     padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.lock_open_outlined,
                           size: 16,
-                          color: Color(0xFF76F5D6),
+                          color: accent,
                         ),
                         const SizedBox(width: 7),
                         Expanded(
@@ -442,6 +460,9 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     int chapter,
     String languageCode,
   ) {
+    final accent = Color(
+      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
+    );
     final warningText = warning == null
         ? 'Keine PONR-Warnung für dieses Kapitel'
         : warning.ponrWarning.isNotEmpty
@@ -457,10 +478,10 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
       decoration: BoxDecoration(
         color: const Color(0xDD1B0E23),
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xAAFF72C8)),
-        boxShadow: const [
+        border: Border.all(color: accent.withValues(alpha: 0.65)),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x33FF4CB8),
+            color: accent.withValues(alpha: 0.2),
             blurRadius: 16,
             spreadRadius: 1,
           ),
@@ -473,9 +494,9 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.warning_amber_rounded,
-                color: Color(0xFFFF8AD6),
+                color: accent,
                 size: 20,
               ),
               const SizedBox(width: 8),
@@ -485,8 +506,8 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                   children: [
                     Text(
                       'NEXT BEST MOVE · K$chapter',
-                      style: const TextStyle(
-                        color: Color(0xFFFFA9DC),
+                      style: TextStyle(
+                        color: accent,
                         fontSize: 9,
                         letterSpacing: 1.1,
                         fontWeight: FontWeight.w800,
@@ -519,11 +540,14 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
   }
 
   Widget _buildActionGrid() {
+    final accent = Color(
+      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 158,
+          height: 202,
           child: PageView.builder(
             controller: _gridPageController,
             itemCount: _actionPages.length,
@@ -535,7 +559,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: 8,
                 crossAxisSpacing: 8,
-                childAspectRatio: 2.65,
+                childAspectRatio: 3.05,
                 children: _actionPages[page]
                     .map(_buildGlassAction)
                     .toList(growable: false),
@@ -555,7 +579,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 3),
               decoration: BoxDecoration(
                 color: index == _gridPage
-                    ? const Color(0xFFFF8AD6)
+                    ? accent
                     : Colors.white54,
                 borderRadius: BorderRadius.circular(4),
               ),
@@ -566,7 +590,11 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     );
   }
 
-  Widget _buildOledOverlay(Duration duration, int chapter) {
+  Widget _buildOledOverlay(
+    Duration duration,
+    int chapter,
+    Color accent,
+  ) {
     final formattedTime = _formatDuration(duration);
     return Positioned.fill(
       child: ColoredBox(
@@ -587,14 +615,17 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                 const Spacer(),
                 Text(
                   formattedTime,
-                  style: const TextStyle(
-                    color: Color(0xFFFF4ECA),
+                  style: TextStyle(
+                    color: accent,
                     fontSize: 64,
                     fontWeight: FontWeight.w300,
                     letterSpacing: 5,
                     fontFeatures: [FontFeature.tabularFigures()],
                     shadows: [
-                      Shadow(color: Color(0xAAFF19BA), blurRadius: 34),
+                      Shadow(
+                        color: accent.withValues(alpha: 0.67),
+                        blurRadius: 34,
+                      ),
                     ],
                   ),
                 ),
@@ -602,12 +633,15 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                 Text(
                   '${AppConfig.appNameUpper}  ·  STORY-SHIELD K$chapter',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFF86F5E0),
+                  style: TextStyle(
+                    color: accent,
                     letterSpacing: 2,
                     fontSize: 12,
                     shadows: [
-                      Shadow(color: Color(0xAA38FFD9), blurRadius: 18),
+                      Shadow(
+                        color: accent.withValues(alpha: 0.58),
+                        blurRadius: 18,
+                      ),
                     ],
                   ),
                 ),
@@ -657,6 +691,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(sessionProfileProvider);
+    final accent = Color(profile.hubAccentTheme.colorValue);
     final chapter = ref.watch(
       storyShieldProvider.select((shield) => shield.maxStoryChapter),
     );
@@ -759,11 +794,11 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                   color: const Color(0xCC160B28),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: const Color(0xFFFF8AD6).withValues(alpha: 0.7),
+                    color: accent.withValues(alpha: 0.7),
                   ),
-                  boxShadow: const <BoxShadow>[
+                  boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: Color(0x66510041),
+                      color: accent.withValues(alpha: 0.28),
                       blurRadius: 12,
                       spreadRadius: 1,
                     ),
@@ -781,7 +816,12 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
               ),
             ),
           ),
-        if (_oledMode) _buildOledOverlay(profile.sessionDuration, chapter),
+        if (_oledMode)
+          _buildOledOverlay(
+            profile.sessionDuration,
+            chapter,
+            Color(profile.hubAccentTheme.colorValue),
+          ),
       ],
     );
   }
@@ -882,6 +922,7 @@ class _PlayerCockpitSheetState extends ConsumerState<_PlayerCockpitSheet> {
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(sessionProfileProvider);
+    final accent = Color(profile.hubAccentTheme.colorValue);
     final lang = ref.watch(appLocaleProvider).languageCode;
     final isGerman = lang == 'de';
     final pins = ref.watch(poiByIdProvider);
@@ -956,7 +997,7 @@ class _PlayerCockpitSheetState extends ConsumerState<_PlayerCockpitSheet> {
             const Divider(height: 20),
             Row(
               children: [
-                const Icon(Icons.timer_outlined, color: Color(0xFF76F5D6)),
+                Icon(Icons.timer_outlined, color: accent),
                 const SizedBox(width: 8),
                 Text(
                   isGerman ? 'Session-Zeit' : 'Session time',
@@ -992,9 +1033,9 @@ class _PlayerCockpitSheetState extends ConsumerState<_PlayerCockpitSheet> {
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
                   dense: true,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.check_circle_outline,
-                    color: Color(0xFF76F5D6),
+                    color: accent,
                   ),
                   title: Text(
                     poi.title.resolve(lang),

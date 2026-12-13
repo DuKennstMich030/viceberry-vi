@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -7,7 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 
 import '../app.dart';
+import '../models/custom_map_pin.dart';
 import '../models/poi_model.dart';
+import '../providers/custom_map_pins_provider.dart';
 import '../providers/database_providers.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/session_profile_provider.dart';
@@ -186,6 +189,109 @@ class _MapScreenState extends ConsumerState<MapScreen>
     });
   }
 
+  Future<void> _promptCustomMapPin(LatLng point) async {
+    final controller = TextEditingController();
+    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(isGerman ? 'Eigenen Pin setzen' : 'Add custom pin'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 32,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(
+            labelText: isGerman ? 'Name des Pins' : 'Pin name',
+          ),
+          onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(isGerman ? 'Abbrechen' : 'Cancel'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text),
+            child: Text(isGerman ? 'Pin speichern' : 'Save pin'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.trim().isEmpty || !mounted) return;
+
+    await ref.read(customMapPinsProvider.notifier).addPin(
+          name: name,
+          x: point.longitude / AtlasPinLayer.crsScale,
+          y: -point.latitude / AtlasPinLayer.crsScale,
+        );
+    if (!mounted) return;
+    HapticFeedback.lightImpact();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isGerman ? 'Eigener Pin gespeichert.' : 'Custom pin saved.',
+        ),
+      ),
+    );
+  }
+
+  void _showCustomPinDetailSheet(CustomMapPin pin) {
+    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: PalmGridTheme.surfaceBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.push_pin, color: PalmGridTheme.coralAccent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      pin.name,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFFFF8A80),
+                ),
+                onPressed: () async {
+                  HapticFeedback.mediumImpact();
+                  await ref
+                      .read(customMapPinsProvider.notifier)
+                      .removePin(pin.id);
+                  if (sheetContext.mounted) {
+                    Navigator.of(sheetContext).pop();
+                  }
+                },
+                icon: const Icon(Icons.delete_outline),
+                label: Text(
+                  isGerman ? 'Eigenen Pin löschen' : 'Delete custom pin',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openFilterSheet() {
     HapticFeedback.selectionClick();
     showModalBottomSheet<void>(
@@ -299,40 +405,125 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
   }
 
-  void _showMapLegend(bool isGerman) {
-    showDialog<void>(
+  String _districtName(String regionId) {
+    return switch (regionId) {
+      'vice_beach' => 'Vice Beach',
+      'ocean_drive' => 'Ocean Drive',
+      'downtown_vice' => 'Downtown Vice',
+      'port_vice' => 'Port Vice',
+      'starfish_island' => 'Starfish Island',
+      'grassrivers' => 'Grassrivers',
+      'ambrosia' => 'Ambrosia',
+      'leonida_keys' => 'Leonida Keys',
+      _ => regionId
+          .split('_')
+          .map((part) => part.isEmpty
+              ? part
+              : '${part[0].toUpperCase()}${part.substring(1)}')
+          .join(' '),
+    };
+  }
+
+  void _showDistrictProgress(bool isGerman) {
+    final pois = ref.read(poiIndexProvider);
+    final foundIds = <String>{
+      ...?ref.read(completedPoiIdsProvider).valueOrNull,
+      ...ref.read(sessionProfileProvider).checkedCardPins,
+    };
+    final districtPins = <String, List<PoiIndexEntry>>{};
+    for (final poi in pois) {
+      districtPins.putIfAbsent(poi.regionId, () => <PoiIndexEntry>[]).add(poi);
+    }
+    final districts = districtPins.keys.toList()
+      ..sort((a, b) => _districtName(a).compareTo(_districtName(b)));
+
+    showModalBottomSheet<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(isGerman ? 'Karten-Legende' : 'Map legend'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _legendEntry(Icons.lock_outline, const Color(0xFFFFD54F),
-                isGerman ? 'Safe / Tresor' : 'Safe / vault'),
-            _legendEntry(Icons.build_outlined, PalmGridTheme.oceanAccent,
-                isGerman ? 'Ausrüstung / Tür' : 'Equipment / keypad'),
-            _legendEntry(Icons.star_outline, PalmGridTheme.coralAccent,
-                isGerman ? 'Sammelobjekt' : 'Collectible'),
-            _legendEntry(Icons.help_outline, const Color(0xFFBA68C8),
-                isGerman ? 'Geheimnis / Easter Egg' : 'Secret / Easter egg'),
-            _legendEntry(Icons.check_circle, const Color(0xFF66D19E),
-                isGerman ? 'Als gefunden markiert' : 'Marked as found'),
-            const Divider(height: 20),
-            Text(
-              isGerman
-                  ? 'Linien zeigen Autobahnen und Hauptstraßen; Höhenlinien und Schattierungen markieren Relief und Meerestiefen.'
-                  : 'Lines show highways and main roads; contours and shading mark terrain and sea depth.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(isGerman ? 'Schließen' : 'Close'),
+      backgroundColor: PalmGridTheme.surfaceBg,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.78,
           ),
-        ],
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  isGerman ? 'Bezirksfortschritt' : 'District progress',
+                  style: Theme.of(sheetContext).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  isGerman
+                      ? 'Gefundene Pins im Verhältnis zu allen Karten-Pins.'
+                      : 'Found pins compared with all map pins.',
+                  style: Theme.of(sheetContext).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 10),
+                ...districts.map((district) {
+                  final districtPois = districtPins[district]!;
+                  final foundCount = districtPois
+                      .where((poi) => foundIds.contains(poi.id))
+                      .length;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _districtName(district),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          '$foundCount / ${districtPois.length}',
+                          style: const TextStyle(
+                            color: PalmGridTheme.textSecondary,
+                            fontFeatures: [ui.FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+                const Divider(height: 22),
+                Text(
+                  isGerman ? 'Karten-Legende' : 'Map legend',
+                  style: Theme.of(sheetContext).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 4),
+                _legendEntry(Icons.lock_outline, const Color(0xFFFFD54F),
+                    isGerman ? 'Safe / Tresor' : 'Safe / vault'),
+                _legendEntry(Icons.build_outlined, PalmGridTheme.oceanAccent,
+                    isGerman ? 'Ausrüstung / Tür' : 'Equipment / keypad'),
+                _legendEntry(Icons.star_outline, PalmGridTheme.coralAccent,
+                    isGerman ? 'Sammelobjekt' : 'Collectible'),
+                _legendEntry(Icons.help_outline, const Color(0xFFBA68C8),
+                    isGerman ? 'Geheimnis / Easter Egg' : 'Secret / Easter egg'),
+                _legendEntry(Icons.check_circle, const Color(0xFF66D19E),
+                    isGerman ? 'Als gefunden markiert' : 'Marked as found'),
+                const SizedBox(height: 8),
+                Text(
+                  isGerman
+                      ? 'Linien zeigen Autobahnen und Hauptstraßen; Höhenlinien und Schattierungen markieren Relief und Meerestiefen.'
+                      : 'Lines show highways and main roads; contours and shading mark terrain and sea depth.',
+                  style: Theme.of(sheetContext).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -372,6 +563,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   @override
   Widget build(BuildContext context) {
     final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
+    final customPins = ref.watch(customMapPinsProvider);
     final maxStoryChapter = ref.watch(
       storyShieldProvider.select((s) => s.maxStoryChapter),
     );
@@ -438,6 +630,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
               }
             },
             onTap: _handleMapTap,
+            onLongPress: (_, point) =>
+                unawaited(_promptCustomMapPin(point)),
           ),
           children: [
             if (activeTileProvider != null)
@@ -467,6 +661,30 @@ class _MapScreenState extends ConsumerState<MapScreen>
               controller: _pinController,
               spriteAtlas: _spriteAtlas,
               pinSize: 28.0,
+            ),
+            MarkerLayer(
+              markers: customPins.map((pin) {
+                return Marker(
+                  point: AtlasPinLayer.toLatLng(pin.x, pin.y),
+                  width: 42,
+                  height: 46,
+                  alignment: Alignment.topCenter,
+                  child: Tooltip(
+                    message: pin.name,
+                    child: GestureDetector(
+                      onTap: () => _showCustomPinDetailSheet(pin),
+                      child: const Icon(
+                        Icons.push_pin,
+                        color: PalmGridTheme.coralAccent,
+                        size: 31,
+                        shadows: [
+                          Shadow(color: Colors.black87, blurRadius: 5),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(growable: false),
             ),
           ],
         ),
@@ -604,9 +822,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     ),
                   ),
                   IconButton(
-                    tooltip: isGerman ? 'Legende' : 'Legend',
+                    tooltip: isGerman
+                        ? 'Bezirksfortschritt und Legende'
+                        : 'District progress and legend',
                     visualDensity: VisualDensity.compact,
-                    onPressed: () => _showMapLegend(isGerman),
+                    onPressed: () => _showDistrictProgress(isGerman),
                     icon: const Icon(Icons.info_outline, size: 20),
                   ),
                 ],

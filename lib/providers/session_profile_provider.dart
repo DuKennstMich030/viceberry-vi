@@ -7,11 +7,30 @@ import 'database_providers.dart';
 
 enum CharacterFocus { lucia, jason, both }
 
+enum HubAccentTheme {
+  viceSunsetPink,
+  midnightCyan,
+  classicIfruitLime;
+
+  String get label => switch (this) {
+        HubAccentTheme.viceSunsetPink => 'Vice Sunset Pink',
+        HubAccentTheme.midnightCyan => 'Midnight Cyan',
+        HubAccentTheme.classicIfruitLime => 'Classic iFruit Lime',
+      };
+
+  int get colorValue => switch (this) {
+        HubAccentTheme.viceSunsetPink => 0xFFFF8AD6,
+        HubAccentTheme.midnightCyan => 0xFF53E5F2,
+        HubAccentTheme.classicIfruitLime => 0xFFB8F34A,
+      };
+}
+
 @immutable
 class SessionProfileState {
   const SessionProfileState({
     required this.playerName,
     required this.characterFocus,
+    required this.hubAccentTheme,
     required this.onboardingComplete,
     required this.clipModeEnabled,
     required this.hapticsEnabled,
@@ -25,6 +44,7 @@ class SessionProfileState {
 
   final String playerName;
   final CharacterFocus characterFocus;
+  final HubAccentTheme hubAccentTheme;
   final bool onboardingComplete;
   final bool clipModeEnabled;
   final bool hapticsEnabled;
@@ -38,6 +58,7 @@ class SessionProfileState {
   SessionProfileState copyWith({
     String? playerName,
     CharacterFocus? characterFocus,
+    HubAccentTheme? hubAccentTheme,
     bool? onboardingComplete,
     bool? clipModeEnabled,
     bool? hapticsEnabled,
@@ -51,6 +72,7 @@ class SessionProfileState {
     return SessionProfileState(
       playerName: playerName ?? this.playerName,
       characterFocus: characterFocus ?? this.characterFocus,
+      hubAccentTheme: hubAccentTheme ?? this.hubAccentTheme,
       onboardingComplete: onboardingComplete ?? this.onboardingComplete,
       clipModeEnabled: clipModeEnabled ?? this.clipModeEnabled,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
@@ -67,6 +89,7 @@ class SessionProfileState {
 class SessionProfileNotifier extends Notifier<SessionProfileState> {
   static const String _playerNameKey = 'session_player_name';
   static const String _characterFocusKey = 'session_character_focus';
+  static const String _hubAccentThemeKey = 'session_hub_accent_theme';
   static const String _onboardingCompleteKey = 'session_onboarding_complete';
   static const String _clipModeKey = 'session_clip_mode';
   static const String _hapticsKey = 'session_ifruit_haptics';
@@ -89,6 +112,11 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
       (focus) => focus.name == savedCharacterFocus,
       orElse: () => CharacterFocus.both,
     );
+    final savedAccentTheme = prefs.getString(_hubAccentThemeKey);
+    final accentTheme = HubAccentTheme.values.firstWhere(
+      (theme) => theme.name == savedAccentTheme,
+      orElse: () => HubAccentTheme.viceSunsetPink,
+    );
     final savedDuration = prefs.getInt(_sessionDurationKey) ?? 0;
     final startedAt = prefs.getInt(_sessionStartedAtKey);
     final sessionRunning = startedAt != null;
@@ -103,6 +131,7 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
     return SessionProfileState(
       playerName: prefs.getString(_playerNameKey) ?? '',
       characterFocus: characterFocus,
+      hubAccentTheme: accentTheme,
       onboardingComplete: prefs.getBool(_onboardingCompleteKey) ?? false,
       clipModeEnabled: prefs.getBool(_clipModeKey) ?? false,
       hapticsEnabled: prefs.getBool(_hapticsKey) ?? true,
@@ -132,6 +161,13 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
     await ref
         .read(sharedPreferencesProvider)
         .setString(_characterFocusKey, focus.name);
+  }
+
+  Future<void> setHubAccentTheme(HubAccentTheme theme) async {
+    state = state.copyWith(hubAccentTheme: theme);
+    await ref
+        .read(sharedPreferencesProvider)
+        .setString(_hubAccentThemeKey, theme.name);
   }
 
   Future<void> completeOnboarding({

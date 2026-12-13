@@ -279,9 +279,9 @@ class LeonidaAtlasPainter extends CustomPainter {
     _label(canvas, 'Downtown Vice', const Offset(700, 435), size: 12, major: true);
     _label(canvas, 'Port Vice', const Offset(815, 535), size: 12, major: true);
     _label(canvas, 'Grassrivers', const Offset(435, 675), size: 12, major: true);
-    _label(canvas, 'Ambrosia', const Offset(315, 435), size: 12, major: true);
-    _label(canvas, 'Leonida Keys', const Offset(875, 930), size: 11, major: true);
-    _label(canvas, 'STARFISH ISLAND', const Offset(840, 405), size: 8);
+    _label(canvas, 'Ambrosia', const Offset(255, 435), size: 12, major: true);
+    _label(canvas, 'Leonida Keys', const Offset(785, 970), size: 11, major: true);
+    _label(canvas, 'STARFISH ISLAND', const Offset(900, 430), size: 8);
 
     final waterLabel = Paint()
       ..color = const Color(0xFF8EB6B8).withValues(alpha: 0.45);

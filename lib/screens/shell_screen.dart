@@ -12,6 +12,7 @@ import 'map_screen.dart';
 import 'onboarding_screen.dart';
 import 'progress_guides_screen.dart';
 import 'saves_story_screen.dart';
+import 'vice_customs_screen.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
@@ -35,6 +36,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       HubAction.guides => 3,
       HubAction.device => 5,
       HubAction.oledHud => 0,
+      HubAction.viceCustoms => 6,
     };
     setState(() {
       if (action == HubAction.codes) _codeSearchQuery = query ?? '';
@@ -77,6 +79,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                   3 => isGerman ? '100 % · Cheats · Guides' : 'Progress & Guides',
                   4 => isGerman ? 'Saves & Story' : 'Saves & Story',
                   5 => isGerman ? 'Gerät & Backup' : 'Device & Backup',
+                  6 => 'Vice Customs',
                   _ => AppConfig.appNameUpper,
                 },
               ),
@@ -95,6 +98,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 ProgressGuidesScreen(initialSegment: _guideSegment),
                 const SavesStoryScreen(),
                 const DeviceLegalScreen(),
+                const ViceCustomsScreen(),
               ],
             ),
     );
