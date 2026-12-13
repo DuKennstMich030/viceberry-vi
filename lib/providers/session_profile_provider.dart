@@ -102,7 +102,7 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
       clipModeEnabled: prefs.getBool(_clipModeKey) ?? false,
       hapticsEnabled: prefs.getBool(_hapticsKey) ?? true,
       soundEnabled: prefs.getBool(_soundKey) ?? true,
-      sessionDuration: Duration(milliseconds: elapsed),
+      sessionDuration: elapsed,
       sessionRunning: sessionRunning,
       fieldNotes: prefs.getString(_fieldNotesKey) ?? '',
       checkedCardPins: Set<String>.unmodifiable(
