@@ -30,9 +30,12 @@ jobs:
       - name: Download app fonts
         run: |
           mkdir -p assets/fonts
-          curl -fsSL -o assets/fonts/Inter-Regular.ttf "https://github.com/google/fonts/raw/main/ofl/inter/static/Inter_18pt-Regular.ttf"
-          curl -fsSL -o assets/fonts/Inter-SemiBold.ttf "https://github.com/google/fonts/raw/main/ofl/inter/static/Inter_18pt-SemiBold.ttf"
-          curl -fsSL -o assets/fonts/Inter-Bold.ttf "https://github.com/google/fonts/raw/main/ofl/inter/static/Inter_18pt-Bold.ttf"
+          inter_archive="$(mktemp)"
+          trap 'rm -f "$inter_archive"' EXIT
+          curl -fsSL -o "$inter_archive" "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"
+          unzip -p "$inter_archive" extras/ttf/Inter-Regular.ttf > assets/fonts/Inter-Regular.ttf
+          unzip -p "$inter_archive" extras/ttf/Inter-SemiBold.ttf > assets/fonts/Inter-SemiBold.ttf
+          unzip -p "$inter_archive" extras/ttf/Inter-Bold.ttf > assets/fonts/Inter-Bold.ttf
           curl -fsSL -o assets/fonts/Anton-Regular.ttf "https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf"
 
       - name: Install packages and generate Drift database
