@@ -97,7 +97,10 @@ class LeonidaAtlasPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, const Paint()..color = const Color(0xFF071724));
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFF071724),
+    );
 
     final seaBands = <List<Offset>>[
       <Offset>[

@@ -30,25 +30,25 @@ final overallProgressProvider = Provider<OverallProgress>((ref) {
   if (completedPoisAsync.hasError) {
     Error.throwWithStackTrace(
       completedPoisAsync.error!,
-      completedPoisAsync.stackTrace,
+      completedPoisAsync.stackTrace ?? StackTrace.current,
     );
   }
   if (completedMissionsAsync.hasError) {
     Error.throwWithStackTrace(
       completedMissionsAsync.error!,
-      completedMissionsAsync.stackTrace,
+      completedMissionsAsync.stackTrace ?? StackTrace.current,
     );
   }
   if (checklistCountsAsync.hasError) {
     Error.throwWithStackTrace(
       checklistCountsAsync.error!,
-      checklistCountsAsync.stackTrace,
+      checklistCountsAsync.stackTrace ?? StackTrace.current,
     );
   }
   if (unlockedTrophiesAsync.hasError) {
     Error.throwWithStackTrace(
       unlockedTrophiesAsync.error!,
-      unlockedTrophiesAsync.stackTrace,
+      unlockedTrophiesAsync.stackTrace ?? StackTrace.current,
     );
   }
 
