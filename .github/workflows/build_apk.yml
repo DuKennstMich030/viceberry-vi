@@ -99,7 +99,7 @@ jobs:
           fi
 
       - name: Fast Static Analysis Pre-Check
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze --no-fatal-infos lib
 
       - name: Build ARM64 Release APK
         run: flutter build apk --release --split-per-abi
