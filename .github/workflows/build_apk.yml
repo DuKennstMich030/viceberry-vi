@@ -1,4 +1,4 @@
-name: Build Montana361 RedMagic APK
+name: Build ViceBerry VI RedMagic APK
 
 on:
   push:
@@ -28,8 +28,8 @@ jobs:
       - name: Initialize Android Runner & Fonts
         run: |
           mkdir -p assets/fonts assets/sprites assets/icon
-          flutter create --platforms=android --org de.montana361 --project-name fieldguide .
-          sed -i 's/android:label="[^"]*"/android:label="Montana361"/' android/app/src/main/AndroidManifest.xml
+          flutter create --platforms=android --org de.dukennstmich030 --project-name viceberry .
+          sed -i 's/android:label="[^"]*"/android:label="ViceBerry VI"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
           sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 36/' android/app/build.gradle.kts
           cat << 'EOF' >> android/build.gradle.kts
@@ -108,18 +108,16 @@ jobs:
         run: |
           flutter pub get
           dart run build_runner build --delete-conflicting-outputs
-          if [ -f "assets/icon/app_icon.png" ] && grep -q "flutter_launcher_icons" pubspec.yaml; then
-            dart run flutter_launcher_icons
-          fi
+          dart run flutter_launcher_icons
 
-      - name: Fast Static Analysis Pre-Check
-        run: flutter analyze --no-fatal-infos lib
+      - name: Analyze
+        run: flutter analyze
 
-      - name: Build ARM64 Release APK
+      - name: Build ViceBerry VI ARM64 Release APK
         run: flutter build apk --release --split-per-abi
 
-      - name: Upload RedMagic APK
+      - name: Upload ViceBerry VI RedMagic APK
         uses: actions/upload-artifact@v4
         with:
-          name: Montana361-RedMagic-ARM64-APK
+          name: ViceBerry-VI-RedMagic-ARM64-APK
           path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
