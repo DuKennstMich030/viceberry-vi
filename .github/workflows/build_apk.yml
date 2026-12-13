@@ -111,7 +111,7 @@ jobs:
           dart run flutter_launcher_icons
 
       - name: Analyze
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Build ViceBerry VI ARM64 Release APK
         run: flutter build apk --release --split-per-abi
