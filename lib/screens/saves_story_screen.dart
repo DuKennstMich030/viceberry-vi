@@ -10,12 +10,12 @@ import '../providers/map_filter_provider.dart';
 import '../providers/story_shield_provider.dart';
 
 /// Reaktiver Stream aller 15 gespiegelten Konsolen-Speicherplätze.
-final saveSlotsProvider = StreamProvider<List<SaveSlotModel>>((Ref ref) {
+final saveSlotsProvider = StreamProvider<List<SaveSlotModel>>((ref) {
   return ref.watch(userProgressDbProvider).watchSaveSlots();
 });
 
 /// Reaktiver Stream aller abgehakten Missions-IDs.
-final completedMissionIdsProvider = StreamProvider<Set<String>>((Ref ref) {
+final completedMissionIdsProvider = StreamProvider<Set<String>>((ref) {
   return ref.watch(userProgressDbProvider).watchCompletedMissionIds();
 });
 
@@ -99,14 +99,12 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
           child: _segment == _SavesStorySegment.saves
               ? _buildSaveSlotsView(
                   context: context,
-                  widgetRef: ref,
                   lang: lang,
                   isGerman: isGerman,
                   currentChapter: shield.maxStoryChapter,
                 )
               : _buildMissionsView(
                   context: context,
-                  widgetRef: ref,
                   lang: lang,
                   isGerman: isGerman,
                 ),
@@ -117,13 +115,12 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
 
   Widget _buildSaveSlotsView({
     required BuildContext context,
-    required WidgetRef widgetRef,
     required String lang,
     required bool isGerman,
     required int currentChapter,
   }) {
     final AsyncValue<List<SaveSlotModel>> slotsAsync =
-        widgetRef.watch(saveSlotsProvider);
+        ref.watch(saveSlotsProvider);
     final List<SaveSlotModel> slots =
         slotsAsync.valueOrNull ?? SaveSlotModel.defaultSlots();
     final int occupiedCount =
@@ -168,7 +165,7 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
               onTap: () => _openSlotEditor(slot),
               onToggleLock: () async {
                 HapticFeedback.selectionClick();
-                await widgetRef.read(userProgressDbProvider).upsertSaveSlot(
+                await ref.read(userProgressDbProvider).upsertSaveSlot(
                       slot.copyWith(isLocked: !slot.isLocked),
                     );
               },
@@ -181,18 +178,14 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
 
   Widget _buildMissionsView({
     required BuildContext context,
-    required WidgetRef widgetRef,
     required String lang,
     required bool isGerman,
   }) {
-    final List<MissionModel> missions =
-        widgetRef.watch(missionsCatalogProvider);
+    final List<MissionModel> missions = ref.watch(missionsCatalogProvider);
     final Set<String> completedIds =
-        widgetRef.watch(completedMissionIdsProvider).valueOrNull ??
-            const <String>{};
-    final shield = widgetRef.watch(storyShieldProvider);
-    final Set<String> sessionUnlocks =
-        widgetRef.watch(sessionSpoilerUnlocksProvider);
+        ref.watch(completedMissionIdsProvider).valueOrNull ?? const <String>{};
+    final shield = ref.watch(storyShieldProvider);
+    final Set<String> sessionUnlocks = ref.watch(sessionSpoilerUnlocksProvider);
 
     final List<MissionModel> filtered = missions.where((MissionModel m) {
       if (_selectedChapterFilter != null &&
@@ -298,7 +291,7 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
                         isGerman: isGerman,
                         onUnlock: () {
                           HapticFeedback.mediumImpact();
-                          widgetRef
+                          ref
                               .read(sessionSpoilerUnlocksProvider.notifier)
                               .unlockItem(mission.id);
                         },
@@ -313,7 +306,7 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
                       isCompleted: isCompleted,
                       onToggleCompleted: () async {
                         HapticFeedback.selectionClick();
-                        await widgetRef
+                        await ref
                             .read(userProgressDbProvider)
                             .setMissionCompleted(
                               missionId: mission.id,
@@ -324,7 +317,7 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
                               mission.linkedPoiId!.isNotEmpty
                           ? () {
                               HapticFeedback.selectionClick();
-                              widgetRef
+                              ref
                                   .read(mapFocusRequestProvider.notifier)
                                   .focusPoi(mission.linkedPoiId!);
                             }

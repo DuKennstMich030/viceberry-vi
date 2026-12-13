@@ -10,12 +10,12 @@ import '../providers/database_providers.dart';
 import '../providers/story_shield_provider.dart';
 
 /// Reaktiver Stream aller 100-%-Checklisten-Zählerstände.
-final checklistCountsProvider = StreamProvider>((Ref ref) {
+final checklistCountsProvider = StreamProvider>((ref) {
   return ref.watch(userProgressDbProvider).watchChecklistCounts();
 });
 
 /// Reaktiver Stream aller freigeschalteten Trophäen-IDs.
-final unlockedTrophyIdsProvider = StreamProvider<Set<String>>((Ref ref) {
+final unlockedTrophyIdsProvider = StreamProvider<Set<String>>((ref) {
   return ref.watch(userProgressDbProvider).watchUnlockedTrophyIds();
 });
 
@@ -89,14 +89,10 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
         ),
         Expanded(
           child: switch (_segment) {
-            _GuideSegment.checklist =>
-              _buildChecklistView(widgetRef: ref, lang: lang, isGerman: isGerman),
-            _GuideSegment.trophies =>
-              _buildTrophiesView(widgetRef: ref, lang: lang, isGerman: isGerman),
-            _GuideSegment.cheats =>
-              _buildCheatsView(widgetRef: ref, lang: lang, isGerman: isGerman),
-            _GuideSegment.bugs =>
-              _buildBugsView(widgetRef: ref, lang: lang, isGerman: isGerman),
+            _GuideSegment.checklist => _buildChecklistView(lang, isGerman),
+            _GuideSegment.trophies => _buildTrophiesView(lang, isGerman),
+            _GuideSegment.cheats => _buildCheatsView(lang, isGerman),
+            _GuideSegment.bugs => _buildBugsView(lang, isGerman),
           },
         ),
       ],
@@ -107,15 +103,10 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   // 1. Offizielle 100-%-Checkliste & 15/18-Sammelkarten-Optimierer
   // ---------------------------------------------------------------------------
 
-  Widget _buildChecklistView({
-    required WidgetRef widgetRef,
-    required String lang,
-    required bool isGerman,
-  }) {
-    final catalog = widgetRef.watch(checklistCatalogProvider);
+  Widget _buildChecklistView(String lang, bool isGerman) {
+    final catalog = ref.watch(checklistCatalogProvider);
     final Map<String, int> counts =
-        widgetRef.watch(checklistCountsProvider).valueOrNull ??
-            const <String, int>{};
+        ref.watch(checklistCountsProvider).valueOrNull ?? const <String, int>{};
 
     final int totalTasks = catalog.items.length;
     int fulfilledTasks = 0;
@@ -173,7 +164,6 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
         const SizedBox(height: 12),
         for (final ChecklistGroup group in ChecklistGroup.values) ...<Widget>[
           ..._buildChecklistGroupSection(
-            widgetRef: widgetRef,
             group: group,
             items: catalog.items
                 .where((ChecklistItemModel i) => i.group == group)
@@ -230,7 +220,6 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   }
 
   List<Widget> _buildChecklistGroupSection({
-    required WidgetRef widgetRef,
     required ChecklistGroup group,
     required List<ChecklistItemModel> items,
     required Map<String, int> counts,
@@ -336,7 +325,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
                             ? null
                             : () async {
                                 HapticFeedback.selectionClick();
-                                await widgetRef
+                                await ref
                                     .read(userProgressDbProvider)
                                     .setChecklistCount(
                                       itemId: item.id,
@@ -354,7 +343,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
                             ? null
                             : () async {
                                 HapticFeedback.selectionClick();
-                                await widgetRef
+                                await ref
                                     .read(userProgressDbProvider)
                                     .setChecklistCount(
                                       itemId: item.id,
@@ -380,19 +369,13 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   // 2. Platin-Trophäen (55 Trophäen, 0 verpassbar)
   // ---------------------------------------------------------------------------
 
-  Widget _buildTrophiesView({
-    required WidgetRef widgetRef,
-    required String lang,
-    required bool isGerman,
-  }) {
+  Widget _buildTrophiesView(String lang, bool isGerman) {
     final List<TrophyModel> trophies =
-        widgetRef.watch(checklistCatalogProvider).trophies;
+        ref.watch(checklistCatalogProvider).trophies;
     final Set<String> unlockedIds =
-        widgetRef.watch(unlockedTrophyIdsProvider).valueOrNull ??
-            const <String>{};
-    final shield = widgetRef.watch(storyShieldProvider);
-    final Set<String> sessionUnlocks =
-        widgetRef.watch(sessionSpoilerUnlocksProvider);
+        ref.watch(unlockedTrophyIdsProvider).valueOrNull ?? const <String>{};
+    final shield = ref.watch(storyShieldProvider);
+    final Set<String> sessionUnlocks = ref.watch(sessionSpoilerUnlocksProvider);
 
     if (trophies.isEmpty) {
       return Center(
@@ -417,7 +400,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
           return GestureDetector(
             onLongPress: () {
               HapticFeedback.mediumImpact();
-              widgetRef
+              ref
                   .read(sessionSpoilerUnlocksProvider.notifier)
                   .unlockItem(trophy.id);
             },
@@ -465,7 +448,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
             ),
             onChanged: (bool? _) async {
               HapticFeedback.selectionClick();
-              await widgetRef.read(userProgressDbProvider).setTrophyUnlocked(
+              await ref.read(userProgressDbProvider).setTrophyUnlocked(
                     trophyId: trophy.id,
                     isUnlocked: !isUnlocked,
                   );
@@ -493,12 +476,8 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   // 3. Singleplayer-Cheats (61 Cheats, *-Badge für Unbestätigt)
   // ---------------------------------------------------------------------------
 
-  Widget _buildCheatsView({
-    required WidgetRef widgetRef,
-    required String lang,
-    required bool isGerman,
-  }) {
-    final List<CheatModel> cheats = widgetRef.watch(cheatsCatalogProvider);
+  Widget _buildCheatsView(String lang, bool isGerman) {
+    final List<CheatModel> cheats = ref.watch(cheatsCatalogProvider);
     final List<CheatModel> filtered = cheats.where((CheatModel c) {
       if (_selectedCheatCategory != null &&
           c.category != _selectedCheatCategory) {
@@ -664,14 +643,10 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   // 4. Patch-1.003.001-Bug-Workarounds
   // ---------------------------------------------------------------------------
 
-  Widget _buildBugsView({
-    required WidgetRef widgetRef,
-    required String lang,
-    required bool isGerman,
-  }) {
+  Widget _buildBugsView(String lang, bool isGerman) {
     final List<BugWorkaroundModel> allBugs =
-        widgetRef.watch(bugWorkaroundsCatalogProvider);
-    final shield = widgetRef.watch(storyShieldProvider);
+        ref.watch(bugWorkaroundsCatalogProvider);
+    final shield = ref.watch(storyShieldProvider);
 
     final List<BugWorkaroundModel> filtered =
         allBugs.where((BugWorkaroundModel bug) {
