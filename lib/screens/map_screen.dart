@@ -755,11 +755,6 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
     final completedIds =
         ref.watch(completedPoiIdsProvider).valueOrNull ?? <String>{};
     final isCompleted = completedIds.contains(detail.id);
-    final isSessionPinChecked = ref.watch(
-      sessionProfileProvider.select(
-        (profile) => profile.checkedCardPins.contains(detail.id),
-      ),
-    );
     final theme = Theme.of(context);
 
     return SafeArea(
@@ -796,7 +791,8 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
                   ),
                   visualDensity: VisualDensity.compact,
                 ),
-                if (detail.isMissable)
+                if (detail.isMissable &&
+                    detail.category != PoiCategory.missable)
                   Chip(
                     backgroundColor:
                         const Color(0xFFFF5252).withValues(alpha: 0.18),
@@ -810,7 +806,7 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
             ),
             const SizedBox(height: 10),
             Text(
-              detail.title.bilingual(lang),
+              detail.title.resolve(lang),
               style: theme.textTheme.titleLarge,
             ),
             if (detail.description.isNotEmpty) ...[
@@ -859,25 +855,7 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
                 ),
               ),
             ],
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                isGerman ? 'Als gefunden markieren' : 'Mark as found',
-                style: theme.textTheme.titleMedium,
-              ),
-              subtitle: Text(
-                isGerman
-                    ? 'Session-Pin-Fortschritt in deinem Profil speichern'
-                    : 'Save this pin in your session profile progress',
-                style: theme.textTheme.bodySmall,
-              ),
-              value: isSessionPinChecked,
-              activeThumbColor: PalmGridTheme.oceanAccent,
-              onChanged: (checked) => ref
-                  .read(sessionProfileProvider.notifier)
-                  .setCardPinChecked(detail.id, checked),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             FilledButton.icon(
               style: FilledButton.styleFrom(
                 backgroundColor: isCompleted

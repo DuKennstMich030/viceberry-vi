@@ -558,12 +558,12 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Vice Beach: Safe 01",
-        "en": "Vice Beach: Safe 01"
+        "de": "Vice Beach: Tresor im Versteck",
+        "en": "Vice Beach: Hidden Safe"
       },
       "description": {
-        "de": "Safe im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Safe in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den windgegerbten Strandhütten und schmalen Holzstegen ist ein unauffälliger Zugang leicht zu übersehen. Prüfe Seitenräume, Schreibtische und Türen abseits des direkten Blickfelds.",
+        "en": "Amid weather-beaten beach huts and narrow boardwalks, an inconspicuous entrance is easy to miss. Check side rooms, desks, and doors away from the main view."
       },
       "hint": {
         "de": "Notiz am Fundort prüfen.",
@@ -586,12 +586,12 @@
       "spoilerTier": 1,
       "isMissable": true,
       "title": {
-        "de": "Vice Beach: Verpassbarer Vorrat 02",
-        "en": "Vice Beach: Missable cache 02"
+        "de": "Vice Beach: Versteckter Schmuggel-Vorrat",
+        "en": "Vice Beach: Hidden Smuggler's Stash"
       },
       "description": {
-        "de": "Verpassbarer Vorrat im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Missable cache in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den windgegerbten Strandhütten und schmalen Holzstegen kann ein kleiner Schmuggelvorrat im Trubel verschwinden. Sichere den Fund, bevor du die Geschichte ins nächste Kapitel führst.",
+        "en": "Amid weather-beaten beach huts and narrow boardwalks, a small smuggler stash can disappear into the bustle. Secure it before advancing the story to the next chapter."
       },
       "hint": {
         "de": "Vor dem Kapitelwechsel sichern.",
@@ -614,12 +614,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Vice Beach: Sammelobjekt 03",
-        "en": "Vice Beach: Collectible 03"
+        "de": "Vice Beach: Versteckte Sammelkarte",
+        "en": "Vice Beach: Hidden Collectible Card"
       },
       "description": {
-        "de": "Sammelobjekt im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Collectible in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+        "de": "Zwischen den windgegerbten Strandhütten und schmalen Holzstegen lohnt sich ein Blick auf Aushänge, Sitzgelegenheiten und schmale Ablagen – eine Sammelkarte kann beinahe mit der Kulisse verschmelzen.",
+        "en": "Around weather-beaten beach huts and narrow boardwalks, check noticeboards, benches, and narrow ledges; a collectible card can almost blend into the scenery."
       },
       "hint": {
         "de": "Um den markierten Bereich absuchen.",
@@ -642,12 +642,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Vice Beach: Waffenversteck 04",
-        "en": "Vice Beach: Weapon stash 04"
+        "de": "Vice Beach: Waffenversteck abseits der Straße",
+        "en": "Vice Beach: Off-Street Weapon Cache"
       },
       "description": {
-        "de": "Waffenversteck im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Weapon stash in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+        "de": "Abseits der Hauptwege nahe den windgegerbten Strandhütten und schmalen Holzstegen verbergen Kisten und abgeschirmte Nischen manchmal ein Waffenlager. Schau auch hinter die nächste Ecke.",
+        "en": "Off the main routes around weather-beaten beach huts and narrow boardwalks, crates and screened alcoves can hide a weapon cache. Check around the next corner, too."
       },
       "hint": {
         "de": "Hinter dem auffälligen Objekt nachsehen.",
@@ -670,12 +670,12 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Vice Beach: Unterwasser-Fund 05",
-        "en": "Vice Beach: Underwater cache 05"
+        "de": "Vice Beach: Fund unter der Wasserlinie",
+        "en": "Vice Beach: Underwater Find"
       },
       "description": {
-        "de": "Unterwasser-Fund im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Underwater cache in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+        "de": "Im Wasser bei den Pierpfählen und flachen Brandungsrinnen wird die Sicht schnell trüb. Folge Pfählen und Kanten langsam bis zum Grund und halte Ausschau nach einem verlorenen Fund.",
+        "en": "Below the pier pilings and shallow surf channels, visibility quickly fades. Follow pilings and edges down to the bottom, watching for something left behind."
       },
       "hint": {
         "de": "Unter der Wasseroberfläche nachsehen.",
@@ -698,12 +698,12 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Vice Beach: Easter-Egg-Scan 06",
-        "en": "Vice Beach: Easter egg scan 06"
+        "de": "Vice Beach: WAiNK-Scanmotiv",
+        "en": "Vice Beach: WAiNK Scan Motif"
       },
       "description": {
-        "de": "Easter-Egg-Scan im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Easter egg scan in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den windgegerbten Strandhütten und schmalen Holzstegen könnten verwitterte Schilder oder Wandmotive einen zweiten Blick verdienen. Richte WAiNK auf auffällige Grafiken in Augenhöhe.",
+        "en": "Around weather-beaten beach huts and narrow boardwalks, weathered signs and wall art deserve a second look. Point WAiNK at distinctive graphics at eye level."
       },
       "hint": {
         "de": "Das Motiv mit dem Smartphone scannen.",
@@ -726,12 +726,12 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Vice Beach: Verstecktes Easter Egg 07",
-        "en": "Vice Beach: Hidden Easter egg 07"
+        "de": "Vice Beach: Verstecktes Easter Egg",
+        "en": "Vice Beach: Hidden Easter Egg"
       },
       "description": {
-        "de": "Verstecktes Easter Egg im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Hidden Easter egg in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den windgegerbten Strandhütten und schmalen Holzstegen steckt das Easter Egg vielleicht nicht auf Augenhöhe: Wirf einen Blick auf Dächer, Mauerkanten und ungewöhnliche Details.",
+        "en": "Around weather-beaten beach huts and narrow boardwalks, the Easter egg may be hiding above eye level. Scan rooftops, wall edges, and details that seem out of place."
       },
       "hint": {
         "de": "Umgebung und nahegelegene Hinweise prüfen.",
@@ -754,12 +754,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Vice Beach: Verschlossener Zugang 08",
-        "en": "Vice Beach: Locked access 08"
+        "de": "Vice Beach: Seiteneingang mit Keypad",
+        "en": "Vice Beach: Keypad Side Entrance"
       },
       "description": {
-        "de": "Verschlossener Zugang im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Locked access in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+        "de": "An den windgegerbten Strandhütten und schmalen Holzstegen gehen Serviceeingänge und Seitentüren leicht im Alltagstrubel unter. Suche am Gebäude nach einem Keypad und einem passenden Zugangshinweis.",
+        "en": "Around weather-beaten beach huts and narrow boardwalks, service entrances and side doors can disappear into the bustle. Look for a keypad and an access clue on the building."
       },
       "hint": {
         "de": "Zugangshinweis in der Nähe suchen.",
@@ -782,12 +782,12 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Ocean Drive: Safe 01",
-        "en": "Ocean Drive: Safe 01"
+        "de": "Ocean Drive: Tresor im Versteck",
+        "en": "Ocean Drive: Hidden Safe"
       },
       "description": {
-        "de": "Safe im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Safe in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den neonhellen Art-déco-Fassaden und schattigen Seitengassen ist ein unauffälliger Zugang leicht zu übersehen. Prüfe Seitenräume, Schreibtische und Türen abseits des direkten Blickfelds.",
+        "en": "Amid neon-lit Art Deco facades and shaded side streets, an inconspicuous entrance is easy to miss. Check side rooms, desks, and doors away from the main view."
       },
       "hint": {
         "de": "Notiz am Fundort prüfen.",
@@ -810,12 +810,12 @@
       "spoilerTier": 2,
       "isMissable": true,
       "title": {
-        "de": "Ocean Drive: Verpassbarer Vorrat 02",
-        "en": "Ocean Drive: Missable cache 02"
+        "de": "Ocean Drive: Versteckter Schmuggel-Vorrat",
+        "en": "Ocean Drive: Hidden Smuggler's Stash"
       },
       "description": {
-        "de": "Verpassbarer Vorrat im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Missable cache in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den neonhellen Art-déco-Fassaden und schattigen Seitengassen kann ein kleiner Schmuggelvorrat im Trubel verschwinden. Sichere den Fund, bevor du die Geschichte ins nächste Kapitel führst.",
+        "en": "Amid neon-lit Art Deco facades and shaded side streets, a small smuggler stash can disappear into the bustle. Secure it before advancing the story to the next chapter."
       },
       "hint": {
         "de": "Vor dem Kapitelwechsel sichern.",
@@ -838,12 +838,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Ocean Drive: Sammelobjekt 03",
-        "en": "Ocean Drive: Collectible 03"
+        "de": "Ocean Drive: Versteckte Sammelkarte",
+        "en": "Ocean Drive: Hidden Collectible Card"
       },
       "description": {
-        "de": "Sammelobjekt im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Collectible in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+        "de": "Zwischen den neonhellen Art-déco-Fassaden und schattigen Seitengassen lohnt sich ein Blick auf Aushänge, Sitzgelegenheiten und schmale Ablagen – eine Sammelkarte kann beinahe mit der Kulisse verschmelzen.",
+        "en": "Around neon-lit Art Deco facades and shaded side streets, check noticeboards, benches, and narrow ledges; a collectible card can almost blend into the scenery."
       },
       "hint": {
         "de": "Um den markierten Bereich absuchen.",
@@ -866,12 +866,12 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Ocean Drive: Waffenversteck 04",
-        "en": "Ocean Drive: Weapon stash 04"
+        "de": "Ocean Drive: Waffenversteck abseits der Straße",
+        "en": "Ocean Drive: Off-Street Weapon Cache"
       },
       "description": {
-        "de": "Waffenversteck im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Weapon stash in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+        "de": "Abseits der Hauptwege nahe den neonhellen Art-déco-Fassaden und schattigen Seitengassen verbergen Kisten und abgeschirmte Nischen manchmal ein Waffenlager. Schau auch hinter die nächste Ecke.",
+        "en": "Off the main routes around neon-lit Art Deco facades and shaded side streets, crates and screened alcoves can hide a weapon cache. Check around the next corner, too."
       },
       "hint": {
         "de": "Hinter dem auffälligen Objekt nachsehen.",
@@ -894,12 +894,12 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Ocean Drive: Unterwasser-Fund 05",
-        "en": "Ocean Drive: Underwater cache 05"
+        "de": "Ocean Drive: Fund unter der Wasserlinie",
+        "en": "Ocean Drive: Underwater Find"
       },
       "description": {
-        "de": "Unterwasser-Fund im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Underwater cache in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+        "de": "Im Wasser bei der Marina und den steinernen Kaimauern wird die Sicht schnell trüb. Folge Pfählen und Kanten langsam bis zum Grund und halte Ausschau nach einem verlorenen Fund.",
+        "en": "Below the marina and stone seawalls, visibility quickly fades. Follow pilings and edges down to the bottom, watching for something left behind."
       },
       "hint": {
         "de": "Unter der Wasseroberfläche nachsehen.",
@@ -922,12 +922,12 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Ocean Drive: Easter-Egg-Scan 06",
-        "en": "Ocean Drive: Easter egg scan 06"
+        "de": "Ocean Drive: WAiNK-Scanmotiv",
+        "en": "Ocean Drive: WAiNK Scan Motif"
       },
       "description": {
-        "de": "Easter-Egg-Scan im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Easter egg scan in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den neonhellen Art-déco-Fassaden und schattigen Seitengassen könnten verwitterte Schilder oder Wandmotive einen zweiten Blick verdienen. Richte WAiNK auf auffällige Grafiken in Augenhöhe.",
+        "en": "Around neon-lit Art Deco facades and shaded side streets, weathered signs and wall art deserve a second look. Point WAiNK at distinctive graphics at eye level."
       },
       "hint": {
         "de": "Das Motiv mit dem Smartphone scannen.",
@@ -950,12 +950,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Ocean Drive: Verstecktes Easter Egg 07",
-        "en": "Ocean Drive: Hidden Easter egg 07"
+        "de": "Ocean Drive: Verstecktes Easter Egg",
+        "en": "Ocean Drive: Hidden Easter Egg"
       },
       "description": {
-        "de": "Verstecktes Easter Egg im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Hidden Easter egg in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den neonhellen Art-déco-Fassaden und schattigen Seitengassen steckt das Easter Egg vielleicht nicht auf Augenhöhe: Wirf einen Blick auf Dächer, Mauerkanten und ungewöhnliche Details.",
+        "en": "Around neon-lit Art Deco facades and shaded side streets, the Easter egg may be hiding above eye level. Scan rooftops, wall edges, and details that seem out of place."
       },
       "hint": {
         "de": "Umgebung und nahegelegene Hinweise prüfen.",
@@ -978,12 +978,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Ocean Drive: Verschlossener Zugang 08",
-        "en": "Ocean Drive: Locked access 08"
+        "de": "Ocean Drive: Seiteneingang mit Keypad",
+        "en": "Ocean Drive: Keypad Side Entrance"
       },
       "description": {
-        "de": "Verschlossener Zugang im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Locked access in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+        "de": "An den neonhellen Art-déco-Fassaden und schattigen Seitengassen gehen Serviceeingänge und Seitentüren leicht im Alltagstrubel unter. Suche am Gebäude nach einem Keypad und einem passenden Zugangshinweis.",
+        "en": "Around neon-lit Art Deco facades and shaded side streets, service entrances and side doors can disappear into the bustle. Look for a keypad and an access clue on the building."
       },
       "hint": {
         "de": "Zugangshinweis in der Nähe suchen.",
@@ -1006,12 +1006,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Downtown Vice: Safe 01",
-        "en": "Downtown Vice: Safe 01"
+        "de": "Downtown Vice: Tresor im Versteck",
+        "en": "Downtown Vice: Hidden Safe"
       },
       "description": {
-        "de": "Safe im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Safe in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den Hochhausschluchten, Dachterrassen und schmalen Hinterhöfen ist ein unauffälliger Zugang leicht zu übersehen. Prüfe Seitenräume, Schreibtische und Türen abseits des direkten Blickfelds.",
+        "en": "Amid high-rise canyons, rooftop terraces, and narrow courtyards, an inconspicuous entrance is easy to miss. Check side rooms, desks, and doors away from the main view."
       },
       "hint": {
         "de": "Notiz am Fundort prüfen.",
@@ -1034,12 +1034,12 @@
       "spoilerTier": 2,
       "isMissable": true,
       "title": {
-        "de": "Downtown Vice: Verpassbarer Vorrat 02",
-        "en": "Downtown Vice: Missable cache 02"
+        "de": "Downtown Vice: Versteckter Schmuggel-Vorrat",
+        "en": "Downtown Vice: Hidden Smuggler's Stash"
       },
       "description": {
-        "de": "Verpassbarer Vorrat im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Missable cache in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den Hochhausschluchten, Dachterrassen und schmalen Hinterhöfen kann ein kleiner Schmuggelvorrat im Trubel verschwinden. Sichere den Fund, bevor du die Geschichte ins nächste Kapitel führst.",
+        "en": "Amid high-rise canyons, rooftop terraces, and narrow courtyards, a small smuggler stash can disappear into the bustle. Secure it before advancing the story to the next chapter."
       },
       "hint": {
         "de": "Vor dem Kapitelwechsel sichern.",
@@ -1062,12 +1062,12 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Downtown Vice: Sammelobjekt 03",
-        "en": "Downtown Vice: Collectible 03"
+        "de": "Downtown Vice: Versteckte Sammelkarte",
+        "en": "Downtown Vice: Hidden Collectible Card"
       },
       "description": {
-        "de": "Sammelobjekt im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Collectible in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "Zwischen den Hochhausschluchten, Dachterrassen und schmalen Hinterhöfen lohnt sich ein Blick auf Aushänge, Sitzgelegenheiten und schmale Ablagen – eine Sammelkarte kann beinahe mit der Kulisse verschmelzen.",
+        "en": "Around high-rise canyons, rooftop terraces, and narrow courtyards, check noticeboards, benches, and narrow ledges; a collectible card can almost blend into the scenery."
       },
       "hint": {
         "de": "Um den markierten Bereich absuchen.",
@@ -1090,12 +1090,12 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Downtown Vice: Waffenversteck 04",
-        "en": "Downtown Vice: Weapon stash 04"
+        "de": "Downtown Vice: Waffenversteck abseits der Straße",
+        "en": "Downtown Vice: Off-Street Weapon Cache"
       },
       "description": {
-        "de": "Waffenversteck im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Weapon stash in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "Abseits der Hauptwege nahe den Hochhausschluchten, Dachterrassen und schmalen Hinterhöfen verbergen Kisten und abgeschirmte Nischen manchmal ein Waffenlager. Schau auch hinter die nächste Ecke.",
+        "en": "Off the main routes around high-rise canyons, rooftop terraces, and narrow courtyards, crates and screened alcoves can hide a weapon cache. Check around the next corner, too."
       },
       "hint": {
         "de": "Hinter dem auffälligen Objekt nachsehen.",
@@ -1118,12 +1118,12 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Downtown Vice: Unterwasser-Fund 05",
-        "en": "Downtown Vice: Underwater cache 05"
+        "de": "Downtown Vice: Fund unter der Wasserlinie",
+        "en": "Downtown Vice: Underwater Find"
       },
       "description": {
-        "de": "Unterwasser-Fund im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Underwater cache in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "Im Wasser bei den Kanalufern und dunklen Brückenpfeilern wird die Sicht schnell trüb. Folge Pfählen und Kanten langsam bis zum Grund und halte Ausschau nach einem verlorenen Fund.",
+        "en": "Below the canal edges and shadowed bridge supports, visibility quickly fades. Follow pilings and edges down to the bottom, watching for something left behind."
       },
       "hint": {
         "de": "Unter der Wasseroberfläche nachsehen.",
@@ -1146,12 +1146,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Downtown Vice: Easter-Egg-Scan 06",
-        "en": "Downtown Vice: Easter egg scan 06"
+        "de": "Downtown Vice: WAiNK-Scanmotiv",
+        "en": "Downtown Vice: WAiNK Scan Motif"
       },
       "description": {
-        "de": "Easter-Egg-Scan im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Easter egg scan in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den Hochhausschluchten, Dachterrassen und schmalen Hinterhöfen könnten verwitterte Schilder oder Wandmotive einen zweiten Blick verdienen. Richte WAiNK auf auffällige Grafiken in Augenhöhe.",
+        "en": "Around high-rise canyons, rooftop terraces, and narrow courtyards, weathered signs and wall art deserve a second look. Point WAiNK at distinctive graphics at eye level."
       },
       "hint": {
         "de": "Das Motiv mit dem Smartphone scannen.",
@@ -1174,12 +1174,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Downtown Vice: Verstecktes Easter Egg 07",
-        "en": "Downtown Vice: Hidden Easter egg 07"
+        "de": "Downtown Vice: Verstecktes Easter Egg",
+        "en": "Downtown Vice: Hidden Easter Egg"
       },
       "description": {
-        "de": "Verstecktes Easter Egg im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Hidden Easter egg in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den Hochhausschluchten, Dachterrassen und schmalen Hinterhöfen steckt das Easter Egg vielleicht nicht auf Augenhöhe: Wirf einen Blick auf Dächer, Mauerkanten und ungewöhnliche Details.",
+        "en": "Around high-rise canyons, rooftop terraces, and narrow courtyards, the Easter egg may be hiding above eye level. Scan rooftops, wall edges, and details that seem out of place."
       },
       "hint": {
         "de": "Umgebung und nahegelegene Hinweise prüfen.",
@@ -1202,12 +1202,12 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Downtown Vice: Verschlossener Zugang 08",
-        "en": "Downtown Vice: Locked access 08"
+        "de": "Downtown Vice: Seiteneingang mit Keypad",
+        "en": "Downtown Vice: Keypad Side Entrance"
       },
       "description": {
-        "de": "Verschlossener Zugang im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Locked access in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "An den Hochhausschluchten, Dachterrassen und schmalen Hinterhöfen gehen Serviceeingänge und Seitentüren leicht im Alltagstrubel unter. Suche am Gebäude nach einem Keypad und einem passenden Zugangshinweis.",
+        "en": "Around high-rise canyons, rooftop terraces, and narrow courtyards, service entrances and side doors can disappear into the bustle. Look for a keypad and an access clue on the building."
       },
       "hint": {
         "de": "Zugangshinweis in der Nähe suchen.",
@@ -1230,12 +1230,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Safe 01",
-        "en": "Port Vice: Safe 01"
+        "de": "Port Vice: Tresor im Versteck",
+        "en": "Port Vice: Hidden Safe"
       },
       "description": {
-        "de": "Safe im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Safe in Port Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den Lagerhallen, Containerreihen und alten Docks ist ein unauffälliger Zugang leicht zu übersehen. Prüfe Seitenräume, Schreibtische und Türen abseits des direkten Blickfelds.",
+        "en": "Amid warehouses, container rows, and old docks, an inconspicuous entrance is easy to miss. Check side rooms, desks, and doors away from the main view."
       },
       "hint": {
         "de": "Notiz am Fundort prüfen.",
@@ -1258,12 +1258,12 @@
       "spoilerTier": 3,
       "isMissable": true,
       "title": {
-        "de": "Port Vice: Verpassbarer Vorrat 02",
-        "en": "Port Vice: Missable cache 02"
+        "de": "Port Vice: Versteckter Schmuggel-Vorrat",
+        "en": "Port Vice: Hidden Smuggler's Stash"
       },
       "description": {
-        "de": "Verpassbarer Vorrat im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Missable cache in Port Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den Lagerhallen, Containerreihen und alten Docks kann ein kleiner Schmuggelvorrat im Trubel verschwinden. Sichere den Fund, bevor du die Geschichte ins nächste Kapitel führst.",
+        "en": "Amid warehouses, container rows, and old docks, a small smuggler stash can disappear into the bustle. Secure it before advancing the story to the next chapter."
       },
       "hint": {
         "de": "Vor dem Kapitelwechsel sichern.",
@@ -1286,12 +1286,12 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Sammelobjekt 03",
-        "en": "Port Vice: Collectible 03"
+        "de": "Port Vice: Versteckte Sammelkarte",
+        "en": "Port Vice: Hidden Collectible Card"
       },
       "description": {
-        "de": "Sammelobjekt im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Collectible in Port Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "Zwischen den Lagerhallen, Containerreihen und alten Docks lohnt sich ein Blick auf Aushänge, Sitzgelegenheiten und schmale Ablagen – eine Sammelkarte kann beinahe mit der Kulisse verschmelzen.",
+        "en": "Around warehouses, container rows, and old docks, check noticeboards, benches, and narrow ledges; a collectible card can almost blend into the scenery."
       },
       "hint": {
         "de": "Um den markierten Bereich absuchen.",
@@ -1314,12 +1314,12 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Waffenversteck 04",
-        "en": "Port Vice: Weapon stash 04"
+        "de": "Port Vice: Waffenversteck abseits der Straße",
+        "en": "Port Vice: Off-Street Weapon Cache"
       },
       "description": {
-        "de": "Waffenversteck im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Weapon stash in Port Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "Abseits der Hauptwege nahe den Lagerhallen, Containerreihen und alten Docks verbergen Kisten und abgeschirmte Nischen manchmal ein Waffenlager. Schau auch hinter die nächste Ecke.",
+        "en": "Off the main routes around warehouses, container rows, and old docks, crates and screened alcoves can hide a weapon cache. Check around the next corner, too."
       },
       "hint": {
         "de": "Hinter dem auffälligen Objekt nachsehen.",
@@ -1342,12 +1342,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Unterwasser-Fund 05",
-        "en": "Port Vice: Underwater cache 05"
+        "de": "Port Vice: Fund unter der Wasserlinie",
+        "en": "Port Vice: Underwater Find"
       },
       "description": {
-        "de": "Unterwasser-Fund im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Underwater cache in Port Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "Im Wasser bei den Frachtdocks und dunklen Pfahlreihen wird die Sicht schnell trüb. Folge Pfählen und Kanten langsam bis zum Grund und halte Ausschau nach einem verlorenen Fund.",
+        "en": "Below the cargo docks and dark rows of pilings, visibility quickly fades. Follow pilings and edges down to the bottom, watching for something left behind."
       },
       "hint": {
         "de": "Unter der Wasseroberfläche nachsehen.",
@@ -1370,12 +1370,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Easter-Egg-Scan 06",
-        "en": "Port Vice: Easter egg scan 06"
+        "de": "Port Vice: WAiNK-Scanmotiv",
+        "en": "Port Vice: WAiNK Scan Motif"
       },
       "description": {
-        "de": "Easter-Egg-Scan im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Easter egg scan in Port Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den Lagerhallen, Containerreihen und alten Docks könnten verwitterte Schilder oder Wandmotive einen zweiten Blick verdienen. Richte WAiNK auf auffällige Grafiken in Augenhöhe.",
+        "en": "Around warehouses, container rows, and old docks, weathered signs and wall art deserve a second look. Point WAiNK at distinctive graphics at eye level."
       },
       "hint": {
         "de": "Das Motiv mit dem Smartphone scannen.",
@@ -1398,12 +1398,12 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Verstecktes Easter Egg 07",
-        "en": "Port Vice: Hidden Easter egg 07"
+        "de": "Port Vice: Verstecktes Easter Egg",
+        "en": "Port Vice: Hidden Easter Egg"
       },
       "description": {
-        "de": "Verstecktes Easter Egg im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Hidden Easter egg in Port Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den Lagerhallen, Containerreihen und alten Docks steckt das Easter Egg vielleicht nicht auf Augenhöhe: Wirf einen Blick auf Dächer, Mauerkanten und ungewöhnliche Details.",
+        "en": "Around warehouses, container rows, and old docks, the Easter egg may be hiding above eye level. Scan rooftops, wall edges, and details that seem out of place."
       },
       "hint": {
         "de": "Umgebung und nahegelegene Hinweise prüfen.",
@@ -1426,12 +1426,12 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Verschlossener Zugang 08",
-        "en": "Port Vice: Locked access 08"
+        "de": "Port Vice: Seiteneingang mit Keypad",
+        "en": "Port Vice: Keypad Side Entrance"
       },
       "description": {
-        "de": "Verschlossener Zugang im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Locked access in Port Vice. The pin marks the search area; verify the exact spot in-game."
+        "de": "An den Lagerhallen, Containerreihen und alten Docks gehen Serviceeingänge und Seitentüren leicht im Alltagstrubel unter. Suche am Gebäude nach einem Keypad und einem passenden Zugangshinweis.",
+        "en": "Around warehouses, container rows, and old docks, service entrances and side doors can disappear into the bustle. Look for a keypad and an access clue on the building."
       },
       "hint": {
         "de": "Zugangshinweis in der Nähe suchen.",
@@ -1454,12 +1454,12 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Starfish Island: Safe 01",
-        "en": "Starfish Island: Safe 01"
+        "de": "Starfish Island: Tresor im Versteck",
+        "en": "Starfish Island: Hidden Safe"
       },
       "description": {
-        "de": "Safe im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Safe in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den abgeschirmten Villen, privaten Zufahrten und kleinen Bootsstegen ist ein unauffälliger Zugang leicht zu übersehen. Prüfe Seitenräume, Schreibtische und Türen abseits des direkten Blickfelds.",
+        "en": "Amid secluded villas, private drives, and small boat piers, an inconspicuous entrance is easy to miss. Check side rooms, desks, and doors away from the main view."
       },
       "hint": {
         "de": "Notiz am Fundort prüfen.",
@@ -1482,12 +1482,12 @@
       "spoilerTier": 0,
       "isMissable": true,
       "title": {
-        "de": "Starfish Island: Verpassbarer Vorrat 02",
-        "en": "Starfish Island: Missable cache 02"
+        "de": "Starfish Island: Versteckter Schmuggel-Vorrat",
+        "en": "Starfish Island: Hidden Smuggler's Stash"
       },
       "description": {
-        "de": "Verpassbarer Vorrat im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Missable cache in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den abgeschirmten Villen, privaten Zufahrten und kleinen Bootsstegen kann ein kleiner Schmuggelvorrat im Trubel verschwinden. Sichere den Fund, bevor du die Geschichte ins nächste Kapitel führst.",
+        "en": "Amid secluded villas, private drives, and small boat piers, a small smuggler stash can disappear into the bustle. Secure it before advancing the story to the next chapter."
       },
       "hint": {
         "de": "Vor dem Kapitelwechsel sichern.",
@@ -1510,12 +1510,12 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Starfish Island: Sammelobjekt 03",
-        "en": "Starfish Island: Collectible 03"
+        "de": "Starfish Island: Versteckte Sammelkarte",
+        "en": "Starfish Island: Hidden Collectible Card"
       },
       "description": {
-        "de": "Sammelobjekt im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Collectible in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+        "de": "Zwischen den abgeschirmten Villen, privaten Zufahrten und kleinen Bootsstegen lohnt sich ein Blick auf Aushänge, Sitzgelegenheiten und schmale Ablagen – eine Sammelkarte kann beinahe mit der Kulisse verschmelzen.",
+        "en": "Around secluded villas, private drives, and small boat piers, check noticeboards, benches, and narrow ledges; a collectible card can almost blend into the scenery."
       },
       "hint": {
         "de": "Um den markierten Bereich absuchen.",
@@ -1538,12 +1538,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Starfish Island: Waffenversteck 04",
-        "en": "Starfish Island: Weapon stash 04"
+        "de": "Starfish Island: Waffenversteck abseits der Straße",
+        "en": "Starfish Island: Off-Street Weapon Cache"
       },
       "description": {
-        "de": "Waffenversteck im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Weapon stash in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+        "de": "Abseits der Hauptwege nahe den abgeschirmten Villen, privaten Zufahrten und kleinen Bootsstegen verbergen Kisten und abgeschirmte Nischen manchmal ein Waffenlager. Schau auch hinter die nächste Ecke.",
+        "en": "Off the main routes around secluded villas, private drives, and small boat piers, crates and screened alcoves can hide a weapon cache. Check around the next corner, too."
       },
       "hint": {
         "de": "Hinter dem auffälligen Objekt nachsehen.",
@@ -1566,12 +1566,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Starfish Island: Unterwasser-Fund 05",
-        "en": "Starfish Island: Underwater cache 05"
+        "de": "Starfish Island: Fund unter der Wasserlinie",
+        "en": "Starfish Island: Underwater Find"
       },
       "description": {
-        "de": "Unterwasser-Fund im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Underwater cache in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+        "de": "Im Wasser bei den privaten Stegen und felsigen Uferkanten wird die Sicht schnell trüb. Folge Pfählen und Kanten langsam bis zum Grund und halte Ausschau nach einem verlorenen Fund.",
+        "en": "Below the private piers and rocky shoreline, visibility quickly fades. Follow pilings and edges down to the bottom, watching for something left behind."
       },
       "hint": {
         "de": "Unter der Wasseroberfläche nachsehen.",
@@ -1594,12 +1594,12 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Starfish Island: Easter-Egg-Scan 06",
-        "en": "Starfish Island: Easter egg scan 06"
+        "de": "Starfish Island: WAiNK-Scanmotiv",
+        "en": "Starfish Island: WAiNK Scan Motif"
       },
       "description": {
-        "de": "Easter-Egg-Scan im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Easter egg scan in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den abgeschirmten Villen, privaten Zufahrten und kleinen Bootsstegen könnten verwitterte Schilder oder Wandmotive einen zweiten Blick verdienen. Richte WAiNK auf auffällige Grafiken in Augenhöhe.",
+        "en": "Around secluded villas, private drives, and small boat piers, weathered signs and wall art deserve a second look. Point WAiNK at distinctive graphics at eye level."
       },
       "hint": {
         "de": "Das Motiv mit dem Smartphone scannen.",
@@ -1622,12 +1622,12 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Starfish Island: Verstecktes Easter Egg 07",
-        "en": "Starfish Island: Hidden Easter egg 07"
+        "de": "Starfish Island: Verstecktes Easter Egg",
+        "en": "Starfish Island: Hidden Easter Egg"
       },
       "description": {
-        "de": "Verstecktes Easter Egg im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Hidden Easter egg in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den abgeschirmten Villen, privaten Zufahrten und kleinen Bootsstegen steckt das Easter Egg vielleicht nicht auf Augenhöhe: Wirf einen Blick auf Dächer, Mauerkanten und ungewöhnliche Details.",
+        "en": "Around secluded villas, private drives, and small boat piers, the Easter egg may be hiding above eye level. Scan rooftops, wall edges, and details that seem out of place."
       },
       "hint": {
         "de": "Umgebung und nahegelegene Hinweise prüfen.",
@@ -1650,12 +1650,12 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Starfish Island: Verschlossener Zugang 08",
-        "en": "Starfish Island: Locked access 08"
+        "de": "Starfish Island: Seiteneingang mit Keypad",
+        "en": "Starfish Island: Keypad Side Entrance"
       },
       "description": {
-        "de": "Verschlossener Zugang im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Locked access in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+        "de": "An den abgeschirmten Villen, privaten Zufahrten und kleinen Bootsstegen gehen Serviceeingänge und Seitentüren leicht im Alltagstrubel unter. Suche am Gebäude nach einem Keypad und einem passenden Zugangshinweis.",
+        "en": "Around secluded villas, private drives, and small boat piers, service entrances and side doors can disappear into the bustle. Look for a keypad and an access clue on the building."
       },
       "hint": {
         "de": "Zugangshinweis in der Nähe suchen.",
@@ -1678,12 +1678,12 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Grassrivers: Safe 01",
-        "en": "Grassrivers: Safe 01"
+        "de": "Grassrivers: Tresor im Versteck",
+        "en": "Grassrivers: Hidden Safe"
       },
       "description": {
-        "de": "Safe im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Safe in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den staubigen Farmwegen, alten Scheunen und stillen Kanälen ist ein unauffälliger Zugang leicht zu übersehen. Prüfe Seitenräume, Schreibtische und Türen abseits des direkten Blickfelds.",
+        "en": "Amid dusty farm tracks, old barns, and quiet canals, an inconspicuous entrance is easy to miss. Check side rooms, desks, and doors away from the main view."
       },
       "hint": {
         "de": "Notiz am Fundort prüfen.",
@@ -1706,12 +1706,12 @@
       "spoilerTier": 1,
       "isMissable": true,
       "title": {
-        "de": "Grassrivers: Verpassbarer Vorrat 02",
-        "en": "Grassrivers: Missable cache 02"
+        "de": "Grassrivers: Versteckter Schmuggel-Vorrat",
+        "en": "Grassrivers: Hidden Smuggler's Stash"
       },
       "description": {
-        "de": "Verpassbarer Vorrat im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Missable cache in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den staubigen Farmwegen, alten Scheunen und stillen Kanälen kann ein kleiner Schmuggelvorrat im Trubel verschwinden. Sichere den Fund, bevor du die Geschichte ins nächste Kapitel führst.",
+        "en": "Amid dusty farm tracks, old barns, and quiet canals, a small smuggler stash can disappear into the bustle. Secure it before advancing the story to the next chapter."
       },
       "hint": {
         "de": "Vor dem Kapitelwechsel sichern.",
@@ -1734,12 +1734,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Grassrivers: Sammelobjekt 03",
-        "en": "Grassrivers: Collectible 03"
+        "de": "Grassrivers: Versteckte Sammelkarte",
+        "en": "Grassrivers: Hidden Collectible Card"
       },
       "description": {
-        "de": "Sammelobjekt im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Collectible in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+        "de": "Zwischen den staubigen Farmwegen, alten Scheunen und stillen Kanälen lohnt sich ein Blick auf Aushänge, Sitzgelegenheiten und schmale Ablagen – eine Sammelkarte kann beinahe mit der Kulisse verschmelzen.",
+        "en": "Around dusty farm tracks, old barns, and quiet canals, check noticeboards, benches, and narrow ledges; a collectible card can almost blend into the scenery."
       },
       "hint": {
         "de": "Um den markierten Bereich absuchen.",
@@ -1762,12 +1762,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Grassrivers: Waffenversteck 04",
-        "en": "Grassrivers: Weapon stash 04"
+        "de": "Grassrivers: Waffenversteck abseits der Straße",
+        "en": "Grassrivers: Off-Street Weapon Cache"
       },
       "description": {
-        "de": "Waffenversteck im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Weapon stash in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+        "de": "Abseits der Hauptwege nahe den staubigen Farmwegen, alten Scheunen und stillen Kanälen verbergen Kisten und abgeschirmte Nischen manchmal ein Waffenlager. Schau auch hinter die nächste Ecke.",
+        "en": "Off the main routes around dusty farm tracks, old barns, and quiet canals, crates and screened alcoves can hide a weapon cache. Check around the next corner, too."
       },
       "hint": {
         "de": "Hinter dem auffälligen Objekt nachsehen.",
@@ -1790,12 +1790,12 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Grassrivers: Unterwasser-Fund 05",
-        "en": "Grassrivers: Underwater cache 05"
+        "de": "Grassrivers: Fund unter der Wasserlinie",
+        "en": "Grassrivers: Underwater Find"
       },
       "description": {
-        "de": "Unterwasser-Fund im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Underwater cache in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+        "de": "Im Wasser bei den Schilfkanälen und flachen Ufern unter den Weiden wird die Sicht schnell trüb. Folge Pfählen und Kanten langsam bis zum Grund und halte Ausschau nach einem verlorenen Fund.",
+        "en": "Below the reed-lined canals and shallow banks beneath the willows, visibility quickly fades. Follow pilings and edges down to the bottom, watching for something left behind."
       },
       "hint": {
         "de": "Unter der Wasseroberfläche nachsehen.",
@@ -1818,12 +1818,12 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Grassrivers: Easter-Egg-Scan 06",
-        "en": "Grassrivers: Easter egg scan 06"
+        "de": "Grassrivers: WAiNK-Scanmotiv",
+        "en": "Grassrivers: WAiNK Scan Motif"
       },
       "description": {
-        "de": "Easter-Egg-Scan im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Easter egg scan in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den staubigen Farmwegen, alten Scheunen und stillen Kanälen könnten verwitterte Schilder oder Wandmotive einen zweiten Blick verdienen. Richte WAiNK auf auffällige Grafiken in Augenhöhe.",
+        "en": "Around dusty farm tracks, old barns, and quiet canals, weathered signs and wall art deserve a second look. Point WAiNK at distinctive graphics at eye level."
       },
       "hint": {
         "de": "Das Motiv mit dem Smartphone scannen.",
@@ -1846,12 +1846,12 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Grassrivers: Verstecktes Easter Egg 07",
-        "en": "Grassrivers: Hidden Easter egg 07"
+        "de": "Grassrivers: Verstecktes Easter Egg",
+        "en": "Grassrivers: Hidden Easter Egg"
       },
       "description": {
-        "de": "Verstecktes Easter Egg im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Hidden Easter egg in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den staubigen Farmwegen, alten Scheunen und stillen Kanälen steckt das Easter Egg vielleicht nicht auf Augenhöhe: Wirf einen Blick auf Dächer, Mauerkanten und ungewöhnliche Details.",
+        "en": "Around dusty farm tracks, old barns, and quiet canals, the Easter egg may be hiding above eye level. Scan rooftops, wall edges, and details that seem out of place."
       },
       "hint": {
         "de": "Umgebung und nahegelegene Hinweise prüfen.",
@@ -1874,12 +1874,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Grassrivers: Verschlossener Zugang 08",
-        "en": "Grassrivers: Locked access 08"
+        "de": "Grassrivers: Seiteneingang mit Keypad",
+        "en": "Grassrivers: Keypad Side Entrance"
       },
       "description": {
-        "de": "Verschlossener Zugang im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Locked access in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+        "de": "An den staubigen Farmwegen, alten Scheunen und stillen Kanälen gehen Serviceeingänge und Seitentüren leicht im Alltagstrubel unter. Suche am Gebäude nach einem Keypad und einem passenden Zugangshinweis.",
+        "en": "Around dusty farm tracks, old barns, and quiet canals, service entrances and side doors can disappear into the bustle. Look for a keypad and an access clue on the building."
       },
       "hint": {
         "de": "Zugangshinweis in der Nähe suchen.",
@@ -1902,12 +1902,12 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Ambrosia: Safe 01",
-        "en": "Ambrosia: Safe 01"
+        "de": "Ambrosia: Tresor im Versteck",
+        "en": "Ambrosia: Hidden Safe"
       },
       "description": {
-        "de": "Safe im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Safe in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den Werkstatthöfen, rostigen Zäunen und stillgelegten Hallen ist ein unauffälliger Zugang leicht zu übersehen. Prüfe Seitenräume, Schreibtische und Türen abseits des direkten Blickfelds.",
+        "en": "Amid workshop yards, rusted fences, and shuttered industrial buildings, an inconspicuous entrance is easy to miss. Check side rooms, desks, and doors away from the main view."
       },
       "hint": {
         "de": "Notiz am Fundort prüfen.",
@@ -1930,12 +1930,12 @@
       "spoilerTier": 2,
       "isMissable": true,
       "title": {
-        "de": "Ambrosia: Verpassbarer Vorrat 02",
-        "en": "Ambrosia: Missable cache 02"
+        "de": "Ambrosia: Versteckter Schmuggel-Vorrat",
+        "en": "Ambrosia: Hidden Smuggler's Stash"
       },
       "description": {
-        "de": "Verpassbarer Vorrat im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Missable cache in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den Werkstatthöfen, rostigen Zäunen und stillgelegten Hallen kann ein kleiner Schmuggelvorrat im Trubel verschwinden. Sichere den Fund, bevor du die Geschichte ins nächste Kapitel führst.",
+        "en": "Amid workshop yards, rusted fences, and shuttered industrial buildings, a small smuggler stash can disappear into the bustle. Secure it before advancing the story to the next chapter."
       },
       "hint": {
         "de": "Vor dem Kapitelwechsel sichern.",
@@ -1958,12 +1958,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Ambrosia: Sammelobjekt 03",
-        "en": "Ambrosia: Collectible 03"
+        "de": "Ambrosia: Versteckte Sammelkarte",
+        "en": "Ambrosia: Hidden Collectible Card"
       },
       "description": {
-        "de": "Sammelobjekt im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Collectible in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+        "de": "Zwischen den Werkstatthöfen, rostigen Zäunen und stillgelegten Hallen lohnt sich ein Blick auf Aushänge, Sitzgelegenheiten und schmale Ablagen – eine Sammelkarte kann beinahe mit der Kulisse verschmelzen.",
+        "en": "Around workshop yards, rusted fences, and shuttered industrial buildings, check noticeboards, benches, and narrow ledges; a collectible card can almost blend into the scenery."
       },
       "hint": {
         "de": "Um den markierten Bereich absuchen.",
@@ -1986,12 +1986,12 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Ambrosia: Waffenversteck 04",
-        "en": "Ambrosia: Weapon stash 04"
+        "de": "Ambrosia: Waffenversteck abseits der Straße",
+        "en": "Ambrosia: Off-Street Weapon Cache"
       },
       "description": {
-        "de": "Waffenversteck im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Weapon stash in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+        "de": "Abseits der Hauptwege nahe den Werkstatthöfen, rostigen Zäunen und stillgelegten Hallen verbergen Kisten und abgeschirmte Nischen manchmal ein Waffenlager. Schau auch hinter die nächste Ecke.",
+        "en": "Off the main routes around workshop yards, rusted fences, and shuttered industrial buildings, crates and screened alcoves can hide a weapon cache. Check around the next corner, too."
       },
       "hint": {
         "de": "Hinter dem auffälligen Objekt nachsehen.",
@@ -2014,12 +2014,12 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Ambrosia: Unterwasser-Fund 05",
-        "en": "Ambrosia: Underwater cache 05"
+        "de": "Ambrosia: Fund unter der Wasserlinie",
+        "en": "Ambrosia: Underwater Find"
       },
       "description": {
-        "de": "Unterwasser-Fund im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Underwater cache in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+        "de": "Im Wasser bei den Entwässerungsgräben und dem alten Industrieanleger wird die Sicht schnell trüb. Folge Pfählen und Kanten langsam bis zum Grund und halte Ausschau nach einem verlorenen Fund.",
+        "en": "Below the drainage channels and the old industrial landing, visibility quickly fades. Follow pilings and edges down to the bottom, watching for something left behind."
       },
       "hint": {
         "de": "Unter der Wasseroberfläche nachsehen.",
@@ -2042,12 +2042,12 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Ambrosia: Easter-Egg-Scan 06",
-        "en": "Ambrosia: Easter egg scan 06"
+        "de": "Ambrosia: WAiNK-Scanmotiv",
+        "en": "Ambrosia: WAiNK Scan Motif"
       },
       "description": {
-        "de": "Easter-Egg-Scan im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Easter egg scan in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den Werkstatthöfen, rostigen Zäunen und stillgelegten Hallen könnten verwitterte Schilder oder Wandmotive einen zweiten Blick verdienen. Richte WAiNK auf auffällige Grafiken in Augenhöhe.",
+        "en": "Around workshop yards, rusted fences, and shuttered industrial buildings, weathered signs and wall art deserve a second look. Point WAiNK at distinctive graphics at eye level."
       },
       "hint": {
         "de": "Das Motiv mit dem Smartphone scannen.",
@@ -2070,12 +2070,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Ambrosia: Verstecktes Easter Egg 07",
-        "en": "Ambrosia: Hidden Easter egg 07"
+        "de": "Ambrosia: Verstecktes Easter Egg",
+        "en": "Ambrosia: Hidden Easter Egg"
       },
       "description": {
-        "de": "Verstecktes Easter Egg im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Hidden Easter egg in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den Werkstatthöfen, rostigen Zäunen und stillgelegten Hallen steckt das Easter Egg vielleicht nicht auf Augenhöhe: Wirf einen Blick auf Dächer, Mauerkanten und ungewöhnliche Details.",
+        "en": "Around workshop yards, rusted fences, and shuttered industrial buildings, the Easter egg may be hiding above eye level. Scan rooftops, wall edges, and details that seem out of place."
       },
       "hint": {
         "de": "Umgebung und nahegelegene Hinweise prüfen.",
@@ -2098,12 +2098,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Ambrosia: Verschlossener Zugang 08",
-        "en": "Ambrosia: Locked access 08"
+        "de": "Ambrosia: Seiteneingang mit Keypad",
+        "en": "Ambrosia: Keypad Side Entrance"
       },
       "description": {
-        "de": "Verschlossener Zugang im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Locked access in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+        "de": "An den Werkstatthöfen, rostigen Zäunen und stillgelegten Hallen gehen Serviceeingänge und Seitentüren leicht im Alltagstrubel unter. Suche am Gebäude nach einem Keypad und einem passenden Zugangshinweis.",
+        "en": "Around workshop yards, rusted fences, and shuttered industrial buildings, service entrances and side doors can disappear into the bustle. Look for a keypad and an access clue on the building."
       },
       "hint": {
         "de": "Zugangshinweis in der Nähe suchen.",
@@ -2126,12 +2126,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Leonida Keys: Safe 01",
-        "en": "Leonida Keys: Safe 01"
+        "de": "Leonida Keys: Tresor im Versteck",
+        "en": "Leonida Keys: Hidden Safe"
       },
       "description": {
-        "de": "Safe im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Safe in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den Mangrovenpfaden, niedrigen Inselstegen und salzigen Buchten ist ein unauffälliger Zugang leicht zu übersehen. Prüfe Seitenräume, Schreibtische und Türen abseits des direkten Blickfelds.",
+        "en": "Amid mangrove paths, low island piers, and saltwater coves, an inconspicuous entrance is easy to miss. Check side rooms, desks, and doors away from the main view."
       },
       "hint": {
         "de": "Notiz am Fundort prüfen.",
@@ -2154,12 +2154,12 @@
       "spoilerTier": 2,
       "isMissable": true,
       "title": {
-        "de": "Leonida Keys: Verpassbarer Vorrat 02",
-        "en": "Leonida Keys: Missable cache 02"
+        "de": "Leonida Keys: Versteckter Schmuggel-Vorrat",
+        "en": "Leonida Keys: Hidden Smuggler's Stash"
       },
       "description": {
-        "de": "Verpassbarer Vorrat im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Missable cache in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den Mangrovenpfaden, niedrigen Inselstegen und salzigen Buchten kann ein kleiner Schmuggelvorrat im Trubel verschwinden. Sichere den Fund, bevor du die Geschichte ins nächste Kapitel führst.",
+        "en": "Amid mangrove paths, low island piers, and saltwater coves, a small smuggler stash can disappear into the bustle. Secure it before advancing the story to the next chapter."
       },
       "hint": {
         "de": "Vor dem Kapitelwechsel sichern.",
@@ -2182,12 +2182,12 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Leonida Keys: Sammelobjekt 03",
-        "en": "Leonida Keys: Collectible 03"
+        "de": "Leonida Keys: Versteckte Sammelkarte",
+        "en": "Leonida Keys: Hidden Collectible Card"
       },
       "description": {
-        "de": "Sammelobjekt im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Collectible in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+        "de": "Zwischen den Mangrovenpfaden, niedrigen Inselstegen und salzigen Buchten lohnt sich ein Blick auf Aushänge, Sitzgelegenheiten und schmale Ablagen – eine Sammelkarte kann beinahe mit der Kulisse verschmelzen.",
+        "en": "Around mangrove paths, low island piers, and saltwater coves, check noticeboards, benches, and narrow ledges; a collectible card can almost blend into the scenery."
       },
       "hint": {
         "de": "Um den markierten Bereich absuchen.",
@@ -2210,12 +2210,12 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Leonida Keys: Waffenversteck 04",
-        "en": "Leonida Keys: Weapon stash 04"
+        "de": "Leonida Keys: Waffenversteck abseits der Straße",
+        "en": "Leonida Keys: Off-Street Weapon Cache"
       },
       "description": {
-        "de": "Waffenversteck im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Weapon stash in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+        "de": "Abseits der Hauptwege nahe den Mangrovenpfaden, niedrigen Inselstegen und salzigen Buchten verbergen Kisten und abgeschirmte Nischen manchmal ein Waffenlager. Schau auch hinter die nächste Ecke.",
+        "en": "Off the main routes around mangrove paths, low island piers, and saltwater coves, crates and screened alcoves can hide a weapon cache. Check around the next corner, too."
       },
       "hint": {
         "de": "Hinter dem auffälligen Objekt nachsehen.",
@@ -2238,12 +2238,12 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Leonida Keys: Unterwasser-Fund 05",
-        "en": "Leonida Keys: Underwater cache 05"
+        "de": "Leonida Keys: Fund unter der Wasserlinie",
+        "en": "Leonida Keys: Underwater Find"
       },
       "description": {
-        "de": "Unterwasser-Fund im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Underwater cache in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+        "de": "Im Wasser bei den Mangrovenarmen und flachen Riffkanten wird die Sicht schnell trüb. Folge Pfählen und Kanten langsam bis zum Grund und halte Ausschau nach einem verlorenen Fund.",
+        "en": "Below the mangrove channels and shallow reef edges, visibility quickly fades. Follow pilings and edges down to the bottom, watching for something left behind."
       },
       "hint": {
         "de": "Unter der Wasseroberfläche nachsehen.",
@@ -2266,12 +2266,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Leonida Keys: Easter-Egg-Scan 06",
-        "en": "Leonida Keys: Easter egg scan 06"
+        "de": "Leonida Keys: WAiNK-Scanmotiv",
+        "en": "Leonida Keys: WAiNK Scan Motif"
       },
       "description": {
-        "de": "Easter-Egg-Scan im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Easter egg scan in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+        "de": "Bei den Mangrovenpfaden, niedrigen Inselstegen und salzigen Buchten könnten verwitterte Schilder oder Wandmotive einen zweiten Blick verdienen. Richte WAiNK auf auffällige Grafiken in Augenhöhe.",
+        "en": "Around mangrove paths, low island piers, and saltwater coves, weathered signs and wall art deserve a second look. Point WAiNK at distinctive graphics at eye level."
       },
       "hint": {
         "de": "Das Motiv mit dem Smartphone scannen.",
@@ -2294,12 +2294,12 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Leonida Keys: Verstecktes Easter Egg 07",
-        "en": "Leonida Keys: Hidden Easter egg 07"
+        "de": "Leonida Keys: Verstecktes Easter Egg",
+        "en": "Leonida Keys: Hidden Easter Egg"
       },
       "description": {
-        "de": "Verstecktes Easter Egg im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Hidden Easter egg in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+        "de": "In den Mangrovenpfaden, niedrigen Inselstegen und salzigen Buchten steckt das Easter Egg vielleicht nicht auf Augenhöhe: Wirf einen Blick auf Dächer, Mauerkanten und ungewöhnliche Details.",
+        "en": "Around mangrove paths, low island piers, and saltwater coves, the Easter egg may be hiding above eye level. Scan rooftops, wall edges, and details that seem out of place."
       },
       "hint": {
         "de": "Umgebung und nahegelegene Hinweise prüfen.",
@@ -2322,12 +2322,12 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Leonida Keys: Verschlossener Zugang 08",
-        "en": "Leonida Keys: Locked access 08"
+        "de": "Leonida Keys: Seiteneingang mit Keypad",
+        "en": "Leonida Keys: Keypad Side Entrance"
       },
       "description": {
-        "de": "Verschlossener Zugang im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
-        "en": "Locked access in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+        "de": "An den Mangrovenpfaden, niedrigen Inselstegen und salzigen Buchten gehen Serviceeingänge und Seitentüren leicht im Alltagstrubel unter. Suche am Gebäude nach einem Keypad und einem passenden Zugangshinweis.",
+        "en": "Around mangrove paths, low island piers, and saltwater coves, service entrances and side doors can disappear into the bustle. Look for a keypad and an access clue on the building."
       },
       "hint": {
         "de": "Zugangshinweis in der Nähe suchen.",
