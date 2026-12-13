@@ -99,12 +99,14 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
           child: _segment == _SavesStorySegment.saves
               ? _buildSaveSlotsView(
                   context: context,
+                  ref: ref,
                   lang: lang,
                   isGerman: isGerman,
                   currentChapter: shield.maxStoryChapter,
                 )
               : _buildMissionsView(
                   context: context,
+                  ref: ref,
                   lang: lang,
                   isGerman: isGerman,
                 ),
@@ -115,6 +117,7 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
 
   Widget _buildSaveSlotsView({
     required BuildContext context,
+    required WidgetRef ref,
     required String lang,
     required bool isGerman,
     required int currentChapter,
@@ -178,6 +181,7 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
 
   Widget _buildMissionsView({
     required BuildContext context,
+    required WidgetRef ref,
     required String lang,
     required bool isGerman,
   }) {
