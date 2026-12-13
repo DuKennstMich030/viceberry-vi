@@ -1,10 +1,11 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:latlong2/latlong.dart' hide Path;
 
 import '../app.dart';
 import '../models/poi_model.dart';
@@ -14,10 +15,15 @@ import '../providers/story_shield_provider.dart';
 import '../widgets/map/atlas_pin_layer.dart';
 
 /// Interaktive Offline-Spielkarte auf Basis von `flutter_map` (`CrsSimple`)
-/// mit GPU-Canvas-Pin-Layer (`AtlasPinLayer`), 64-Bit-Filterung, 1-Tap-Abhaken
-/// und vulkan-sicherem HUD (bewusst ohne `BackdropFilter`).
+/// mit automatischer Start-Einpassung (`CameraFit.bounds`), entkoppeltem
+/// GPU-Canvas-Pin-Layer und vulkan-sicherem HUD ohne `BackdropFilter`.
 class MapScreen extends ConsumerStatefulWidget {
-  const MapScreen({super.key});
+  const MapScreen({
+    super.key,
+    this.tileProvider,
+  });
+
+  final TileProvider? tileProvider;
 
   @override
   ConsumerState<MapScreen> createState() => _MapScreenState();
@@ -25,11 +31,26 @@ class MapScreen extends ConsumerStatefulWidget {
 
 class _MapScreenState extends ConsumerState<MapScreen> {
   static const String _atlasAssetPath = 'assets/sprites/pin_atlas_512.png';
+  static const double _minZoom = -10.0;
+  static const double _maxZoom = 7.0;
 
   static final LatLngBounds _mapBounds = LatLngBounds(
-    const LatLng(-1000.0, 0.0),
-    const LatLng(0.0, 1000.0),
+    AtlasPinLayer.toLatLng(0.0, 1000.0),
+    AtlasPinLayer.toLatLng(1000.0, 0.0),
   );
+
+  static final CameraFit _initialCameraFit = CameraFit.bounds(
+    bounds: _mapBounds,
+    minZoom: _minZoom,
+    maxZoom: _maxZoom,
+    padding: const EdgeInsets.fromLTRB(16, 128, 16, 24),
+  );
+
+  static final List<Polyline> _staticGridLines = _createGridLines();
+  static final List<Polygon> _basePolygonsUnlocked =
+      _createBaseGridPolygons(includeNorthFog: false);
+  static final List<Polygon> _basePolygonsWithFog =
+      _createBaseGridPolygons(includeNorthFog: true);
 
   final MapController _mapController = MapController();
   final PinLayerController _pinController = PinLayerController();
@@ -38,10 +59,109 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   ui.Image? _spriteAtlas;
   bool _mapReady = false;
 
+  static List<Polygon> _createBaseGridPolygons({
+    required bool includeNorthFog,
+  }) {
+    final polygons = <Polygon>[
+      // Eigenständige schematische Leonida-Küstenlinie (Legal-by-Design)
+      Polygon(
+        points: [
+          AtlasPinLayer.toLatLng(120, 920),
+          AtlasPinLayer.toLatLng(740, 880),
+          AtlasPinLayer.toLatLng(860, 760),
+          AtlasPinLayer.toLatLng(910, 520),
+          AtlasPinLayer.toLatLng(860, 260),
+          AtlasPinLayer.toLatLng(620, 110),
+          AtlasPinLayer.toLatLng(290, 160),
+          AtlasPinLayer.toLatLng(120, 340),
+          AtlasPinLayer.toLatLng(90, 680),
+        ],
+        color: const Color(0xFF1A2A3A),
+        borderColor: PalmGridTheme.oceanAccent.withValues(alpha: 0.72),
+        borderStrokeWidth: 2.5,
+      ),
+      // Lake Leonida (schematisches Binnengewässer)
+      Polygon(
+        points: [
+          AtlasPinLayer.toLatLng(420, 470),
+          AtlasPinLayer.toLatLng(560, 440),
+          AtlasPinLayer.toLatLng(590, 560),
+          AtlasPinLayer.toLatLng(470, 610),
+        ],
+        color: const Color(0xFF0A1624),
+        borderColor: PalmGridTheme.oceanAccent.withValues(alpha: 0.55),
+        borderStrokeWidth: 1.8,
+      ),
+    ];
+
+    // Leichtgewichtiger Fog-of-War für Kapitel-3+ Nord-/Vice-City-Sektoren
+    if (includeNorthFog) {
+      polygons.add(
+        Polygon(
+          points: [
+            AtlasPinLayer.toLatLng(50, 50),
+            AtlasPinLayer.toLatLng(950, 50),
+            AtlasPinLayer.toLatLng(950, 420),
+            AtlasPinLayer.toLatLng(50, 420),
+          ],
+          color: PalmGridTheme.scaffoldBg.withValues(alpha: 0.56),
+          borderColor: PalmGridTheme.coralAccent.withValues(alpha: 0.65),
+          borderStrokeWidth: 1.8,
+        ),
+      );
+    }
+
+    return List<Polygon>.unmodifiable(polygons);
+  }
+
+  static List<Polyline> _createGridLines() {
+    final lines = <Polyline>[];
+    final gridColor = PalmGridTheme.borderSubtle.withValues(alpha: 0.35);
+
+    for (double coord = 100.0; coord < 1000.0; coord += 100.0) {
+      lines.add(
+        Polyline(
+          points: [
+            AtlasPinLayer.toLatLng(0, coord),
+            AtlasPinLayer.toLatLng(1000, coord),
+          ],
+          color: gridColor,
+          strokeWidth: 1.0,
+        ),
+      );
+      lines.add(
+        Polyline(
+          points: [
+            AtlasPinLayer.toLatLng(coord, 0),
+            AtlasPinLayer.toLatLng(coord, 1000),
+          ],
+          color: gridColor,
+          strokeWidth: 1.0,
+        ),
+      );
+    }
+    return List<Polyline>.unmodifiable(lines);
+  }
+
   @override
   void initState() {
     super.initState();
+    _syncPinLayer(
+      visiblePois: ref.read(filteredPoisProvider),
+      completedBitset: ref.read(completedPoiBitsetProvider),
+    );
     _loadSpriteAtlasIfPresent();
+  }
+
+  void _syncPinLayer({
+    required List<PoiIndexEntry> visiblePois,
+    required Uint8List completedBitset,
+  }) {
+    _pinController.update(
+      visiblePois: visiblePois,
+      completedBitset: completedBitset,
+      selectedPoiId: _pinController.selectedPoiId,
+    );
   }
 
   Future<void> _loadSpriteAtlasIfPresent() async {
@@ -76,7 +196,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       camera: _mapController.camera,
       tapScreenOffset: offset,
       visiblePois: _pinController.visiblePois,
-      hitRadiusPx: 26.0,
+      hitRadiusPx: 28.0,
     );
 
     if (hit == null) {
@@ -95,7 +215,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
     final target = AtlasPinLayer.defaultPoiToLatLng(detail);
     if (_mapReady) {
-      _mapController.move(target, 1.4);
+      final targetZoom =
+          (_mapController.camera.zoom + 1.2).clamp(_minZoom, _maxZoom);
+      _mapController.move(target, targetZoom);
     }
     _pinController.setSelectedPoi(detail.id);
     _showPoiDetailSheet(detail.id);
@@ -112,7 +234,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (BuildContext sheetContext) {
+      builder: (sheetContext) {
         return _PoiDetailBottomSheet(detail: detail);
       },
     ).whenComplete(() {
@@ -131,7 +253,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (BuildContext sheetContext) {
+      builder: (sheetContext) {
         return const _MapFilterBottomSheet();
       },
     );
@@ -140,107 +262,44 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   void _zoomBy(double delta) {
     if (!_mapReady) return;
     final cam = _mapController.camera;
-    final nextZoom = (cam.zoom + delta).clamp(-1.0, 4.0);
+    final nextZoom = (cam.zoom + delta).clamp(_minZoom, _maxZoom);
     _mapController.move(cam.center, nextZoom);
   }
 
   void _resetCamera() {
     if (!_mapReady) return;
     HapticFeedback.selectionClick();
-    _mapController.move(const LatLng(-500.0, 500.0), -0.35);
-  }
-
-  List<Polygon> _buildBaseGridPolygons(int maxStoryChapter) {
-    final polygons = <Polygon>[
-      // Eigenständige schematische Leonida-Basiskarte (Legal-by-Design)
-      Polygon(
-        points: const <LatLng>[
-          LatLng(-920, 120),
-          LatLng(-880, 740),
-          LatLng(-760, 860),
-          LatLng(-520, 910),
-          LatLng(-260, 860),
-          LatLng(-110, 620),
-          LatLng(-160, 290),
-          LatLng(-340, 120),
-          LatLng(-680, 90),
-        ],
-        color: const Color(0xFF192734),
-        borderColor: PalmGridTheme.oceanAccent.withValues(alpha: 0.35),
-        borderStrokeWidth: 2.0,
-      ),
-      // Lake Leonida (schematisches Binnengewässer)
-      Polygon(
-        points: const <LatLng>[
-          LatLng(-470, 420),
-          LatLng(-440, 560),
-          LatLng(-560, 590),
-          LatLng(-610, 470),
-        ],
-        color: const Color(0xFF0E1D2B),
-        borderColor: PalmGridTheme.oceanAccent.withValues(alpha: 0.28),
-        borderStrokeWidth: 1.5,
-      ),
-    ];
-
-    // Leichtgewichtiger Fog-of-War für Kapitel-3+ Nord-/Vice-City-Sektoren (ohne Blur)
-    if (maxStoryChapter < 3) {
-      polygons.add(
-        Polygon(
-          points: const <LatLng>[
-            LatLng(-50, 50),
-            LatLng(-50, 950),
-            LatLng(-420, 950),
-            LatLng(-420, 50),
-          ],
-          color: PalmGridTheme.scaffoldBg.withValues(alpha: 0.52),
-          borderColor: PalmGridTheme.coralAccent.withValues(alpha: 0.4),
-          borderStrokeWidth: 1.5,
-        ),
-      );
-    }
-
-    return polygons;
-  }
-
-  List<Polyline> _buildGridLines() {
-    final lines = <Polyline>[];
-    final gridColor = PalmGridTheme.borderSubtle.withValues(alpha: 0.35);
-
-    for (var coord = 100.0; coord < 1000.0; coord += 100.0) {
-      lines.add(
-        Polyline(
-          points: <LatLng>[LatLng(-coord, 0), LatLng(-coord, 1000)],
-          color: gridColor,
-          strokeWidth: 1.0,
-        ),
-      );
-      lines.add(
-        Polyline(
-          points: <LatLng>[LatLng(0, coord), LatLng(-1000, coord)],
-          color: gridColor,
-          strokeWidth: 1.0,
-        ),
-      );
-    }
-    return lines;
+    _mapController.fitCamera(_initialCameraFit);
   }
 
   @override
   Widget build(BuildContext context) {
     final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
-    final filter = ref.watch(mapFilterProvider);
-    final shield = ref.watch(storyShieldProvider);
-    final visiblePois = ref.watch(filteredPoisProvider);
-    final completedBitset = ref.watch(completedPoiBitsetProvider);
-
-    _pinController.update(
-      visiblePois: visiblePois,
-      completedBitset: completedBitset,
-      selectedPoiId: _pinController.selectedPoiId,
+    final maxStoryChapter = ref.watch(
+      storyShieldProvider.select((s) => s.maxStoryChapter),
+    );
+    final hideCompleted = ref.watch(
+      mapFilterProvider.select((f) => f.hideCompleted),
+    );
+    final hasSearchQuery = ref.watch(
+      mapFilterProvider.select((f) => f.searchQuery.isNotEmpty),
     );
 
-    ref.listen<String?>(mapFocusRequestProvider, (String? prev, String? next) {
+    ref.listen(filteredPoisProvider, (prev, next) {
+      _syncPinLayer(
+        visiblePois: next,
+        completedBitset: ref.read(completedPoiBitsetProvider),
+      );
+    });
+
+    ref.listen(completedPoiBitsetProvider, (prev, next) {
+      _syncPinLayer(
+        visiblePois: ref.read(filteredPoisProvider),
+        completedBitset: next,
+      );
+    });
+
+    ref.listen(mapFocusRequestProvider, (prev, next) {
       if (next != null && next.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
@@ -250,18 +309,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       }
     });
 
+    final activeTileProvider = widget.tileProvider;
+
     return Stack(
-      children: <Widget>[
+      children: [
         FlutterMap(
           mapController: _mapController,
           options: MapOptions(
             crs: const CrsSimple(),
-            initialCenter: const LatLng(-500.0, 500.0),
-            initialZoom: -0.35,
-            minZoom: -1.0,
-            maxZoom: 4.0,
+            initialCameraFit: _initialCameraFit,
+            minZoom: _minZoom,
+            maxZoom: _maxZoom,
             backgroundColor: const Color(0xFF0A141F),
-            cameraConstraint: CameraConstraint.contain(bounds: _mapBounds),
+            cameraConstraint: CameraConstraint.containCenter(
+              bounds: _mapBounds,
+            ),
             interactionOptions: const InteractionOptions(
               flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
             ),
@@ -275,17 +337,33 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             },
             onTap: _handleMapTap,
           ),
-          children: <Widget>[
-            PolygonLayer(
-              polygons: _buildBaseGridPolygons(shield.maxStoryChapter),
-            ),
-            PolylineLayer(
-              polylines: _buildGridLines(),
-            ),
+          children: [
+            if (activeTileProvider != null)
+              TileLayer(
+                tileProvider: activeTileProvider,
+                tileDimension: 512,
+                zoomOffset: -1,
+                maxNativeZoom: 5,
+                panBuffer: 0,
+                keepBuffer: 1,
+                tileUpdateTransformer: TileUpdateTransformers.debounce(
+                  const Duration(milliseconds: 120),
+                ),
+              )
+            else ...[
+              PolygonLayer(
+                polygons: maxStoryChapter < 3
+                    ? _basePolygonsWithFog
+                    : _basePolygonsUnlocked,
+              ),
+              PolylineLayer(
+                polylines: _staticGridLines,
+              ),
+            ],
             AtlasPinLayer(
               controller: _pinController,
               spriteAtlas: _spriteAtlas,
-              pinSize: 26.0,
+              pinSize: 28.0,
             ),
           ],
         ),
@@ -297,7 +375,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           right: 12,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
+            children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
@@ -306,11 +384,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   border: Border.all(color: PalmGridTheme.borderSubtle),
                 ),
                 child: Row(
-                  children: <Widget>[
+                  children: [
                     Expanded(
                       child: TextField(
                         controller: _searchController,
-                        onChanged: (String value) {
+                        onChanged: (value) {
                           ref
                               .read(mapFilterProvider.notifier)
                               .setSearchQuery(value);
@@ -326,7 +404,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           hintText: isGerman
                               ? 'Pins suchen (DE / EN)...'
                               : 'Search pins (DE / EN)...',
-                          suffixIcon: filter.searchQuery.isNotEmpty
+                          suffixIcon: hasSearchQuery
                               ? IconButton(
                                   icon: const Icon(Icons.close, size: 16),
                                   onPressed: () {
@@ -346,15 +424,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           ? 'Abgehakte ausblenden'
                           : 'Hide completed',
                       style: IconButton.styleFrom(
-                        backgroundColor: filter.hideCompleted
+                        backgroundColor: hideCompleted
                             ? PalmGridTheme.oceanAccent.withValues(alpha: 0.24)
                             : PalmGridTheme.surfaceElevated,
-                        foregroundColor: filter.hideCompleted
+                        foregroundColor: hideCompleted
                             ? PalmGridTheme.oceanAccent
                             : PalmGridTheme.textSecondary,
                       ),
                       icon: Icon(
-                        filter.hideCompleted
+                        hideCompleted
                             ? Icons.visibility_off
                             : Icons.visibility_outlined,
                         size: 20,
@@ -380,29 +458,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Align(
+              const Align(
                 alignment: Alignment.centerLeft,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: PalmGridTheme.surfaceBg.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: PalmGridTheme.borderSubtle),
-                  ),
-                  child: Text(
-                    isGerman
-                        ? '${visiblePois.length} Pins sichtbar · K${shield.maxStoryChapter}'
-                        : '${visiblePois.length} pins visible · Ch.${shield.maxStoryChapter}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: PalmGridTheme.textSecondary,
-                    ),
-                  ),
-                ),
+                child: _MapPinCountBadge(),
               ),
             ],
           ),
@@ -413,7 +471,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           right: 12,
           bottom: 16,
           child: Column(
-            children: <Widget>[
+            children: [
               _MapControlButton(
                 icon: Icons.add,
                 tooltip: isGerman ? 'Hineinzoomen' : 'Zoom in',
@@ -435,6 +493,45 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _MapPinCountBadge extends ConsumerStatefulWidget {
+  const _MapPinCountBadge();
+
+  @override
+  ConsumerState<_MapPinCountBadge> createState() => _MapPinCountBadgeState();
+}
+
+class _MapPinCountBadgeState extends ConsumerState<_MapPinCountBadge> {
+  @override
+  Widget build(BuildContext context) {
+    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
+    final visibleCount = ref.watch(
+      filteredPoisProvider.select((list) => list.length),
+    );
+    final chapter = ref.watch(
+      storyShieldProvider.select((s) => s.maxStoryChapter),
+    );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: PalmGridTheme.surfaceBg.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: PalmGridTheme.borderSubtle),
+      ),
+      child: Text(
+        isGerman
+            ? '$visibleCount Pins sichtbar · K$chapter'
+            : '$visibleCount pins visible · Ch.$chapter',
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: PalmGridTheme.textSecondary,
+        ),
+      ),
     );
   }
 }
@@ -467,17 +564,24 @@ class _MapControlButton extends StatelessWidget {
   }
 }
 
-class _PoiDetailBottomSheet extends ConsumerWidget {
+class _PoiDetailBottomSheet extends ConsumerStatefulWidget {
   const _PoiDetailBottomSheet({required this.detail});
 
   final PoiDetail detail;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_PoiDetailBottomSheet> createState() =>
+      _PoiDetailBottomSheetState();
+}
+
+class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
+  @override
+  Widget build(BuildContext context) {
+    final detail = widget.detail;
     final lang = ref.watch(appLocaleProvider).languageCode;
     final isGerman = lang == 'de';
     final completedIds =
-        ref.watch(completedPoiIdsProvider).valueOrNull ?? const <String>{};
+        ref.watch(completedPoiIdsProvider).valueOrNull ?? <String>{};
     final isCompleted = completedIds.contains(detail.id);
     final theme = Theme.of(context);
 
@@ -487,7 +591,7 @@ class _PoiDetailBottomSheet extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
+          children: [
             Center(
               child: Container(
                 width: 36,
@@ -502,7 +606,7 @@ class _PoiDetailBottomSheet extends ConsumerWidget {
             Wrap(
               spacing: 8,
               runSpacing: 6,
-              children: <Widget>[
+              children: [
                 Chip(
                   label: Text(detail.category.label.resolve(lang)),
                   visualDensity: VisualDensity.compact,
@@ -532,14 +636,14 @@ class _PoiDetailBottomSheet extends ConsumerWidget {
               detail.title.bilingual(lang),
               style: theme.textTheme.titleLarge,
             ),
-            if (detail.description.isNotEmpty) ...<Widget>[
+            if (detail.description.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
                 detail.description.resolve(lang),
                 style: theme.textTheme.bodyMedium,
               ),
             ],
-            if (detail.hint.isNotEmpty) ...<Widget>[
+            if (detail.hint.isNotEmpty) ...[
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(10),
@@ -550,7 +654,7 @@ class _PoiDetailBottomSheet extends ConsumerWidget {
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
+                  children: [
                     const Icon(
                       Icons.lightbulb_outline,
                       size: 16,
@@ -567,7 +671,7 @@ class _PoiDetailBottomSheet extends ConsumerWidget {
                 ),
               ),
             ],
-            if (detail.reward.isNotEmpty) ...<Widget>[
+            if (detail.reward.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
                 '${isGerman ? 'Belohnung' : 'Reward'}: ${detail.reward.resolve(lang)}',
@@ -594,12 +698,8 @@ class _PoiDetailBottomSheet extends ConsumerWidget {
               ),
               label: Text(
                 isCompleted
-                    ? (isGerman
-                        ? 'Als offen markieren'
-                        : 'Mark as incomplete')
-                    : (isGerman
-                        ? 'Als gefunden abhaken'
-                        : 'Mark as found'),
+                    ? (isGerman ? 'Als offen markieren' : 'Mark as incomplete')
+                    : (isGerman ? 'Als gefunden abhaken' : 'Mark as found'),
               ),
               onPressed: () async {
                 HapticFeedback.mediumImpact();
@@ -616,11 +716,17 @@ class _PoiDetailBottomSheet extends ConsumerWidget {
   }
 }
 
-class _MapFilterBottomSheet extends ConsumerWidget {
+class _MapFilterBottomSheet extends ConsumerStatefulWidget {
   const _MapFilterBottomSheet();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MapFilterBottomSheet> createState() =>
+      _MapFilterBottomSheetState();
+}
+
+class _MapFilterBottomSheetState extends ConsumerState<_MapFilterBottomSheet> {
+  @override
+  Widget build(BuildContext context) {
     final lang = ref.watch(appLocaleProvider).languageCode;
     final isGerman = lang == 'de';
     final filter = ref.watch(mapFilterProvider);
@@ -629,14 +735,14 @@ class _MapFilterBottomSheet extends ConsumerWidget {
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.72,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.72,
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
+            children: [
               Center(
                 child: Container(
                   width: 36,
@@ -650,13 +756,13 @@ class _MapFilterBottomSheet extends ConsumerWidget {
               const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
+                children: [
                   Text(
                     isGerman ? 'Karten-Kategorien' : 'Map Categories',
                     style: theme.textTheme.titleLarge,
                   ),
                   Row(
-                    children: <Widget>[
+                    children: [
                       TextButton(
                         onPressed: () {
                           HapticFeedback.selectionClick();
@@ -685,7 +791,7 @@ class _MapFilterBottomSheet extends ConsumerWidget {
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: PoiCategory.values.map((PoiCategory category) {
+                    children: PoiCategory.values.map((category) {
                       final selected = filter.isCategoryEnabled(category);
                       return FilterChip(
                         label: Text(category.label.resolve(lang)),

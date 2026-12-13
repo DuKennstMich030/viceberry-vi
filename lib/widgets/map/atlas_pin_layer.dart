@@ -12,17 +12,20 @@ import '../../providers/map_filter_provider.dart';
 /// Hochperformanter Custom-Canvas-Pin-Layer für 500 bis 5.000+ Karten-Marker.
 ///
 /// Nutzt bei geladenem 512×512-Sprite-Atlas einen einzigen GPU-Batch-Aufruf
-/// (`Canvas.drawRawAtlas`) mit wiederverwendeten `Float32List`-Puffern und fällt
-/// ohne Atlas-Datei automatisch auf einen leichten Vektor-Canvas-Fallback zurück.
+/// (`Canvas.drawRawAtlas`) und fällt ohne Atlas-Datei auf den Vektor-Canvas zurück.
 class AtlasPinLayer extends StatelessWidget {
   const AtlasPinLayer({
     required this.controller,
     super.key,
     this.spriteAtlas,
     this.atlasGridSize = 8,
-    this.pinSize = 26.0,
+    this.pinSize = 28.0,
     this.coordinateMapper,
   });
+
+  /// Skaliert das normierte `0..1000`-Raster exakt in den gültigen `latlong2`-Bereich
+  /// (`lat: -80..0`, `lng: 0..80`), damit `CrsSimple` nichts abschneidet.
+  static const double crsScale = 0.08;
 
   final PinLayerController controller;
   final ui.Image? spriteAtlas;
@@ -30,15 +33,19 @@ class AtlasPinLayer extends StatelessWidget {
   final double pinSize;
   final LatLng Function(PoiIndexEntry poi)? coordinateMapper;
 
+  /// Konvertiert ein Karten-Koordinatenpaar (`0..1000`) in ein gültiges `LatLng`.
+  static LatLng toLatLng(double x, double y) =>
+      LatLng(-y * crsScale, x * crsScale);
+
   /// Standard-Projektion vom normierten `0..1000`-Raster auf `CrsSimple`.
-  static LatLng defaultPoiToLatLng(PoiIndexEntry poi) => LatLng(-poi.y, poi.x);
+  static LatLng defaultPoiToLatLng(PoiIndexEntry poi) => toLatLng(poi.x, poi.y);
 
   /// Ermittelt den nächstgelegenen sichtbaren Pin innerhalb von [hitRadiusPx].
   static PoiIndexEntry? hitTestPoi({
     required MapCamera camera,
     required Offset tapScreenOffset,
     required List<PoiIndexEntry> visiblePois,
-    double hitRadiusPx = 24.0,
+    double hitRadiusPx = 28.0,
     LatLng Function(PoiIndexEntry poi)? coordinateMapper,
   }) {
     if (visiblePois.isEmpty) return null;
@@ -110,8 +117,8 @@ class _AtlasPinPainter extends CustomPainter {
 
   static final Paint _borderPaint = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 2.0
-    ..color = PalmGridTheme.scaffoldBg;
+    ..strokeWidth = 2.2
+    ..color = PalmGridTheme.textPrimary;
 
   static final Paint _selectionRingPaint = Paint()
     ..style = PaintingStyle.stroke
@@ -120,7 +127,7 @@ class _AtlasPinPainter extends CustomPainter {
 
   static final Paint _checkPaint = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 2.0
+    ..strokeWidth = 2.2
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round
     ..color = PalmGridTheme.scaffoldBg;
@@ -272,7 +279,7 @@ class _AtlasPinPainter extends CustomPainter {
       final isCompleted = isPoiCompletedInBitset(bitset, poi.idx);
       final baseColor = _categoryColor(poi.category);
       _fillPaint.color =
-          isCompleted ? baseColor.withValues(alpha: 0.42) : baseColor;
+          isCompleted ? baseColor.withValues(alpha: 0.45) : baseColor;
 
       canvas.drawCircle(pos, radius, _fillPaint);
       canvas.drawCircle(pos, radius, _borderPaint);
