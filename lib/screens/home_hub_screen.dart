@@ -24,6 +24,8 @@ enum HubAction {
   device,
   oledHud,
   viceCustoms,
+  viceFm,
+  heistPlanner,
 }
 
 class _HubActionData {
@@ -76,13 +78,17 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         'Vice Customs',
         Icons.directions_car_filled_outlined,
       ),
+      _HubActionData(
+        HubAction.viceFm,
+        'Vice-FM Radio',
+        Icons.radio_outlined,
+      ),
     ],
   ];
 
   final TextEditingController _safeSearchController = TextEditingController();
   final PageController _gridPageController = PageController();
   int _gridPage = 0;
-  bool _oledMode = false;
 
   @override
   void dispose() {
@@ -140,7 +146,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     if (profile.hapticsEnabled) HapticFeedback.lightImpact();
     if (profile.soundEnabled) SystemSound.play(SystemSoundType.click);
     if (action == HubAction.oledHud) {
-      setState(() => _oledMode = true);
+      ref.read(sessionProfileProvider.notifier).setOledHudEnabled(true);
     } else {
       widget.onNavigate(action);
     }
@@ -326,7 +332,9 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
               foregroundColor: Colors.white,
               side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
             ),
-            onPressed: () => setState(() => _oledMode = true),
+            onPressed: () => ref
+                .read(sessionProfileProvider.notifier)
+                .setOledHudEnabled(true),
             icon: const Icon(Icons.dark_mode_outlined, size: 19),
           ),
           const SizedBox(width: 2),
@@ -489,7 +497,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(13),
-        onTap: () => widget.onNavigate(HubAction.saves),
+        onTap: () => widget.onNavigate(HubAction.heistPlanner),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
           child: Row(
@@ -608,7 +616,9 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                   alignment: Alignment.topRight,
                   child: IconButton(
                     tooltip: 'OLED-Tischmodus schließen',
-                    onPressed: () => setState(() => _oledMode = false),
+                    onPressed: () => ref
+                        .read(sessionProfileProvider.notifier)
+                        .setOledHudEnabled(false),
                     icon: const Icon(Icons.close, color: Colors.white70),
                   ),
                 ),
@@ -651,7 +661,9 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                     Expanded(
                       child: FilledButton.icon(
                         onPressed: () {
-                          setState(() => _oledMode = false);
+                          ref
+                              .read(sessionProfileProvider.notifier)
+                              .setOledHudEnabled(false);
                           widget.onNavigate(HubAction.map);
                         },
                         icon: const Icon(Icons.map_outlined),
@@ -662,7 +674,9 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                     Expanded(
                       child: FilledButton.icon(
                         onPressed: () {
-                          setState(() => _oledMode = false);
+                          ref
+                              .read(sessionProfileProvider.notifier)
+                              .setOledHudEnabled(false);
                           widget.onNavigate(HubAction.codes);
                         },
                         icon: const Icon(Icons.dialpad),
@@ -816,7 +830,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
               ),
             ),
           ),
-        if (_oledMode)
+        if (profile.oledHudEnabled)
           _buildOledOverlay(
             profile.sessionDuration,
             chapter,

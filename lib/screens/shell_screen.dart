@@ -7,12 +7,14 @@ import '../providers/map_filter_provider.dart';
 import '../providers/session_profile_provider.dart';
 import 'code_vault_screen.dart';
 import 'device_legal_screen.dart';
+import 'heist_planner_screen.dart';
 import 'home_hub_screen.dart';
 import 'map_screen.dart';
 import 'onboarding_screen.dart';
 import 'progress_guides_screen.dart';
 import 'saves_story_screen.dart';
 import 'vice_customs_screen.dart';
+import 'vice_fm_screen.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
@@ -37,6 +39,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       HubAction.device => 5,
       HubAction.oledHud => 0,
       HubAction.viceCustoms => 6,
+      HubAction.heistPlanner => 7,
+      HubAction.viceFm => 8,
     };
     setState(() {
       if (action == HubAction.codes) _codeSearchQuery = query ?? '';
@@ -76,10 +80,14 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 switch (_selectedIndex) {
                   1 => isGerman ? 'Karte' : 'Map',
                   2 => isGerman ? 'Codex & Codes' : 'Codex & Codes',
-                  3 => isGerman ? '100 % · Cheats · Guides' : 'Progress & Guides',
+                  3 => isGerman
+                      ? '100 % · Cheats · Guides'
+                      : 'Progress & Guides',
                   4 => isGerman ? 'Saves & Story' : 'Saves & Story',
                   5 => isGerman ? 'Gerät & Backup' : 'Device & Backup',
                   6 => 'Vice Customs',
+                  7 => 'BuckMe Heist-Planer',
+                  8 => 'Vice-FM Radio',
                   _ => AppConfig.appNameUpper,
                 },
               ),
@@ -99,6 +107,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 const SavesStoryScreen(),
                 const DeviceLegalScreen(),
                 const ViceCustomsScreen(),
+                HeistPlannerScreen(onNavigate: _navigateFromHub),
+                ViceFmScreen(onNavigate: _navigateFromHub),
               ],
             ),
     );

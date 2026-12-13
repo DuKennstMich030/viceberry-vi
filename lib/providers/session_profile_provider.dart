@@ -33,6 +33,7 @@ class SessionProfileState {
     required this.hubAccentTheme,
     required this.onboardingComplete,
     required this.clipModeEnabled,
+    required this.oledHudEnabled,
     required this.hapticsEnabled,
     required this.soundEnabled,
     required this.sessionDuration,
@@ -47,6 +48,7 @@ class SessionProfileState {
   final HubAccentTheme hubAccentTheme;
   final bool onboardingComplete;
   final bool clipModeEnabled;
+  final bool oledHudEnabled;
   final bool hapticsEnabled;
   final bool soundEnabled;
   final Duration sessionDuration;
@@ -61,6 +63,7 @@ class SessionProfileState {
     HubAccentTheme? hubAccentTheme,
     bool? onboardingComplete,
     bool? clipModeEnabled,
+    bool? oledHudEnabled,
     bool? hapticsEnabled,
     bool? soundEnabled,
     Duration? sessionDuration,
@@ -75,6 +78,7 @@ class SessionProfileState {
       hubAccentTheme: hubAccentTheme ?? this.hubAccentTheme,
       onboardingComplete: onboardingComplete ?? this.onboardingComplete,
       clipModeEnabled: clipModeEnabled ?? this.clipModeEnabled,
+      oledHudEnabled: oledHudEnabled ?? this.oledHudEnabled,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       soundEnabled: soundEnabled ?? this.soundEnabled,
       sessionDuration: sessionDuration ?? this.sessionDuration,
@@ -134,6 +138,7 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
       hubAccentTheme: accentTheme,
       onboardingComplete: prefs.getBool(_onboardingCompleteKey) ?? false,
       clipModeEnabled: prefs.getBool(_clipModeKey) ?? false,
+      oledHudEnabled: false,
       hapticsEnabled: prefs.getBool(_hapticsKey) ?? true,
       soundEnabled: prefs.getBool(_soundKey) ?? true,
       sessionDuration: elapsed,
@@ -197,6 +202,11 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
 
   Future<void> toggleClipMode() =>
       setClipModeEnabled(!state.clipModeEnabled);
+
+  void setOledHudEnabled(bool enabled) {
+    if (state.oledHudEnabled == enabled) return;
+    state = state.copyWith(oledHudEnabled: enabled);
+  }
 
   Future<void> setHapticsEnabled(bool enabled) async {
     state = state.copyWith(hapticsEnabled: enabled);
@@ -281,6 +291,22 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
         .read(sharedPreferencesProvider)
         .setStringList(_checkedPinsKey, immutablePins.toList()..sort());
     await setRecentPin(normalized, checked);
+  }
+
+  Future<void> mergeCheckedPins(Iterable<String> pinIds) async {
+    final pins = Set<String>.from(state.checkedCardPins);
+    for (final pinId in pinIds) {
+      final normalized = pinId.trim();
+      if (normalized.isNotEmpty) pins.add(normalized);
+    }
+    if (pins.length == state.checkedCardPins.length) return;
+
+    final immutablePins = Set<String>.unmodifiable(pins);
+    state = state.copyWith(checkedCardPins: immutablePins);
+    await ref.read(sharedPreferencesProvider).setStringList(
+          _checkedPinsKey,
+          immutablePins.toList()..sort(),
+        );
   }
 
   Future<void> setRecentPin(String pinId, bool checked) async {

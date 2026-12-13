@@ -149,6 +149,28 @@ class UserProgressDb extends _$UserProgressDb {
     return rows.map((r) => r.poiId).toSet();
   }
 
+  Future<void> mergeCompletedPoiIds(Iterable<String> poiIds) async {
+    final normalizedIds = poiIds
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet();
+    if (normalizedIds.isEmpty) return;
+
+    final completedAt = DateTime.now().toUtc().millisecondsSinceEpoch;
+    await batch((batch) {
+      batch.insertAll(
+        poiProgressEntries,
+        normalizedIds.map(
+          (poiId) => PoiProgressEntriesCompanion.insert(
+            poiId: poiId,
+            completedAt: completedAt,
+          ),
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
+    });
+  }
+
   Stream<Set<String>> watchCompletedPoiIds() {
     return select(poiProgressEntries)
         .watch()

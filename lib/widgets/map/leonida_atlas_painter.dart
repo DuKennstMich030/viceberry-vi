@@ -63,6 +63,142 @@ class LeonidaAtlasPainter extends CustomPainter {
     canvas.drawPath(landPath, coast);
   }
 
+  void _bridge(Canvas canvas, List<Offset> points) {
+    _line(
+      canvas,
+      points,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 12
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = const Color(0xFF17272A),
+    );
+    _line(
+      canvas,
+      points,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 8
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = const Color(0xFF89968B),
+    );
+    _line(
+      canvas,
+      points,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFFE0B77A),
+    );
+
+    for (final point in points.skip(1).take(points.length - 2)) {
+      final support = _screen(point.dx, point.dy);
+      canvas.drawCircle(
+        support,
+        2.5,
+        Paint()..color = const Color(0xFFBAC2B5).withValues(alpha: 0.75),
+      );
+    }
+  }
+
+  void _drawHarborPiers(Canvas canvas) {
+    final pierPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.square
+      ..color = const Color(0xFF9B9278);
+    final pierDetailPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = const Color(0xFFDFD0A7).withValues(alpha: 0.75);
+    final piers = <List<Offset>>[
+      <Offset>[
+        const Offset(835, 490),
+        const Offset(945, 490),
+      ],
+      <Offset>[
+        const Offset(845, 520),
+        const Offset(965, 520),
+      ],
+      <Offset>[
+        const Offset(840, 550),
+        const Offset(940, 550),
+      ],
+      <Offset>[
+        const Offset(850, 480),
+        const Offset(850, 560),
+      ],
+    ];
+    for (final pier in piers) {
+      _line(canvas, pier, pierPaint);
+      _line(canvas, pier, pierDetailPaint);
+    }
+    for (final x in <double>[875, 905, 935]) {
+      final point = _screen(x, 520);
+      canvas.drawCircle(
+        point,
+        3,
+        Paint()..color = const Color(0xFFE9D9B6),
+      );
+    }
+  }
+
+  void _drawCompassRose(Canvas canvas, Offset mapPosition) {
+    final center = _screen(mapPosition.dx, mapPosition.dy);
+    final radius = 23.0;
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()..color = const Color(0xCC0A1820),
+    );
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = const Color(0xFFB7CFBE).withValues(alpha: 0.7),
+    );
+    final rosePaint = Paint()
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFD8E1D2);
+    canvas.drawLine(
+      Offset(center.dx, center.dy - radius + 7),
+      Offset(center.dx, center.dy + radius - 7),
+      rosePaint,
+    );
+    canvas.drawLine(
+      Offset(center.dx - radius + 7, center.dy),
+      Offset(center.dx + radius - 7, center.dy),
+      rosePaint,
+    );
+    final north = Path()
+      ..moveTo(center.dx, center.dy - radius + 5)
+      ..lineTo(center.dx - 5, center.dy + 1)
+      ..lineTo(center.dx + 5, center.dy + 1)
+      ..close();
+    canvas.drawPath(north, Paint()..color = const Color(0xFFFF758E));
+    final northLabel = TextPainter(
+      text: const TextSpan(
+        text: 'N',
+        style: TextStyle(
+          color: Color(0xFFE7F2EE),
+          fontSize: 8,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    northLabel.paint(
+      canvas,
+      Offset(center.dx - northLabel.width / 2, center.dy - radius - 12),
+    );
+  }
+
   void _label(
     Canvas canvas,
     String text,
@@ -133,6 +269,39 @@ class LeonidaAtlasPainter extends CustomPainter {
       );
     }
 
+    final beachSand = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 11
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFC9B684).withValues(alpha: 0.42);
+    final beachEdge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFE8D7AA).withValues(alpha: 0.72);
+    final sandStrands = <List<Offset>>[
+      <Offset>[
+        const Offset(93, 720), const Offset(112, 565), const Offset(162, 410),
+        const Offset(232, 280),
+      ],
+      <Offset>[
+        const Offset(112, 932), const Offset(265, 914), const Offset(405, 946),
+        const Offset(560, 902),
+      ],
+      <Offset>[
+        const Offset(865, 720), const Offset(910, 590), const Offset(930, 465),
+        const Offset(905, 340),
+      ],
+      <Offset>[
+        const Offset(720, 167), const Offset(590, 122), const Offset(450, 137),
+        const Offset(330, 187),
+      ],
+    ];
+    for (final strand in sandStrands) {
+      _line(canvas, strand, beachSand);
+      _line(canvas, strand, beachEdge);
+    }
+
     final coast = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2
@@ -172,6 +341,33 @@ class LeonidaAtlasPainter extends CustomPainter {
       coast,
     );
 
+    _bridge(
+      canvas,
+      const <Offset>[
+        Offset(778, 306),
+        Offset(799, 322),
+        Offset(816, 342),
+        Offset(835, 359),
+      ],
+    );
+    _bridge(
+      canvas,
+      const <Offset>[
+        Offset(775, 297),
+        Offset(805, 281),
+        Offset(833, 278),
+        Offset(858, 290),
+      ],
+    );
+    _bridge(
+      canvas,
+      const <Offset>[
+        Offset(860, 375),
+        Offset(878, 389),
+        Offset(900, 406),
+      ],
+    );
+
     final contourPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -201,6 +397,38 @@ class LeonidaAtlasPainter extends CustomPainter {
           Offset(305 + offset, 275 + offset * 0.35),
           Offset(375 + offset, 291 + offset * 0.35),
           Offset(419 + offset, 340 + offset * 0.35),
+        ],
+        contourPaint,
+      );
+    }
+    for (var ring = 0; ring < 4; ring++) {
+      final inset = ring * 18.0;
+      _line(
+        canvas,
+        <Offset>[
+          Offset(640 + inset, 326 + inset * 0.35),
+          Offset(677 + inset, 301 + inset * 0.35),
+          Offset(726 + inset, 309 + inset * 0.35),
+          Offset(751 + inset, 344 + inset * 0.35),
+          Offset(724 + inset, 377 + inset * 0.35),
+          Offset(675 + inset, 372 + inset * 0.35),
+          Offset(640 + inset, 326 + inset * 0.35),
+        ],
+        contourPaint,
+      );
+    }
+    for (var ring = 0; ring < 3; ring++) {
+      final inset = ring * 20.0;
+      _line(
+        canvas,
+        <Offset>[
+          Offset(540 + inset, 765 + inset * 0.4),
+          Offset(585 + inset, 734 + inset * 0.4),
+          Offset(636 + inset, 747 + inset * 0.4),
+          Offset(660 + inset, 787 + inset * 0.4),
+          Offset(632 + inset, 825 + inset * 0.4),
+          Offset(580 + inset, 818 + inset * 0.4),
+          Offset(540 + inset, 765 + inset * 0.4),
         ],
         contourPaint,
       );
@@ -253,11 +481,26 @@ class LeonidaAtlasPainter extends CustomPainter {
         const Offset(455, 810), const Offset(495, 730), const Offset(510, 650),
         const Offset(490, 560), const Offset(460, 475),
       ],
+      <Offset>[
+        const Offset(600, 580), const Offset(650, 540), const Offset(710, 530),
+        const Offset(770, 545), const Offset(830, 520),
+      ],
+      <Offset>[
+        const Offset(650, 485), const Offset(670, 525), const Offset(710, 565),
+        const Offset(735, 590),
+      ],
+      <Offset>[
+        const Offset(375, 291), const Offset(420, 350), const Offset(470, 395),
+        const Offset(525, 465),
+      ],
     ];
     for (final road in mainRoads) {
       _line(canvas, road, roadCasing);
       _line(canvas, road, mainRoad);
     }
+
+    _drawHarborPiers(canvas);
+    _drawCompassRose(canvas, const Offset(135, 805));
 
     final lake = Path()
       ..addOval(Rect.fromCenter(
@@ -276,12 +519,12 @@ class LeonidaAtlasPainter extends CustomPainter {
 
     _label(canvas, 'Vice Beach', const Offset(720, 225), size: 15, major: true);
     _label(canvas, 'Ocean Drive', const Offset(720, 285), size: 10);
-    _label(canvas, 'Downtown Vice', const Offset(700, 435), size: 12, major: true);
+    _label(canvas, 'Downtown Vice', const Offset(690, 435), size: 12, major: true);
     _label(canvas, 'Port Vice', const Offset(815, 535), size: 12, major: true);
     _label(canvas, 'Grassrivers', const Offset(435, 675), size: 12, major: true);
     _label(canvas, 'Ambrosia', const Offset(255, 435), size: 12, major: true);
-    _label(canvas, 'Leonida Keys', const Offset(785, 970), size: 11, major: true);
-    _label(canvas, 'STARFISH ISLAND', const Offset(900, 430), size: 8);
+    _label(canvas, 'Leonida Keys', const Offset(715, 880), size: 11, major: true);
+    _label(canvas, 'STARFISH ISLAND', const Offset(842, 412), size: 8);
 
     final waterLabel = Paint()
       ..color = const Color(0xFF8EB6B8).withValues(alpha: 0.45);

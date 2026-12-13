@@ -9,7 +9,9 @@ import '../providers/database_providers.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/overall_progress_provider.dart';
 import '../providers/session_profile_provider.dart';
+import '../providers/story_shield_provider.dart';
 import '../providers/vice_customs_provider.dart';
+import '../services/progress_sync_service.dart';
 
 class ViceIdCard extends ConsumerWidget {
   const ViceIdCard({super.key});
@@ -36,11 +38,204 @@ class ViceIdCard extends ConsumerWidget {
         : '${twoDigits(minutes)}:${twoDigits(seconds)}';
   }
 
+  Future<void> _showProgressSyncDialog(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool isGerman,
+    required String code,
+  }) async {
+    final controller = TextEditingController();
+    final importedCode = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          isGerman ? 'Fortschritts-Code Sync' : 'Progress code sync',
+        ),
+        content: SizedBox(
+          width: 440,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  isGerman
+                      ? 'Kopiere den Code auf dem alten Gerät und füge ihn hier auf dem neuen Gerät ein.'
+                      : 'Copy the code on your old device and paste it here on your new device.',
+                  style: Theme.of(dialogContext).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 12),
+                SelectableText(
+                  code,
+                  maxLines: 4,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: PalmGridTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: code));
+                    if (!dialogContext.mounted) return;
+                    HapticFeedback.lightImpact();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          isGerman
+                              ? 'Fortschritts-Code kopiert.'
+                              : 'Progress code copied.',
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.copy, size: 18),
+                  label: Text(isGerman ? 'Code kopieren' : 'Copy code'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: controller,
+                  minLines: 2,
+                  maxLines: 4,
+                  maxLength: ProgressSyncPayload.maxCodeLength,
+                  decoration: InputDecoration(
+                    labelText: isGerman
+                        ? 'Fortschritts-Code einfügen'
+                        : 'Paste progress code',
+                    alignLabelWithHint: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(isGerman ? 'Schließen' : 'Close'),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            icon: const Icon(Icons.download),
+            label: Text(isGerman ? 'Importieren' : 'Import'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+
+    if (importedCode == null ||
+        importedCode.trim().isEmpty ||
+        !context.mounted) {
+      return;
+    }
+
+    try {
+      final payload = ProgressSyncPayload.decode(importedCode);
+      final knownPoiIds = <String>{
+        for (final poi in ref.read(poiIndexProvider)) poi.id,
+      };
+      final importedPoiIds = payload.completedPoiIds
+          .where(knownPoiIds.contains)
+          .toSet();
+      await ref
+          .read(userProgressDbProvider)
+          .mergeCompletedPoiIds(importedPoiIds);
+      await ref
+          .read(sessionProfileProvider.notifier)
+          .mergeCheckedPins(importedPoiIds);
+
+      final settings = payload.settings;
+      final profileNotifier = ref.read(sessionProfileProvider.notifier);
+      await profileNotifier.setPlayerName(settings['playerName'] as String);
+      await profileNotifier.setCharacterFocus(
+        CharacterFocus.values.byName(settings['characterFocus'] as String),
+      );
+      await profileNotifier.setHubAccentTheme(
+        HubAccentTheme.values.byName(settings['hubAccentTheme'] as String),
+      );
+      await profileNotifier.setClipModeEnabled(
+        settings['clipModeEnabled'] as bool,
+      );
+      await profileNotifier.setHapticsEnabled(
+        settings['hapticsEnabled'] as bool,
+      );
+      await profileNotifier.setSoundEnabled(settings['soundEnabled'] as bool);
+      await profileNotifier.setFieldNotes(settings['fieldNotes'] as String);
+
+      final storyNotifier = ref.read(storyShieldProvider.notifier);
+      await storyNotifier.setChapter(settings['maxStoryChapter'] as int);
+      await storyNotifier
+          .setMaxSpoilerTier(settings['maxSpoilerTier'] as int);
+      await storyNotifier
+          .setMysteryMode(settings['storyMysteryMode'] as bool);
+
+      final mapFilterNotifier = ref.read(mapFilterProvider.notifier);
+      await mapFilterNotifier
+          .setCategoryMask(settings['activeCategoryMask'] as int);
+      await mapFilterNotifier
+          .setHideCompleted(settings['mapHideCompleted'] as bool);
+      await ref.read(appLocaleProvider.notifier).setLanguageCode(
+            settings['languageCode'] as String,
+          );
+
+      final customsNotifier = ref.read(viceCustomsProvider.notifier);
+      await customsNotifier.setPlateText(settings['plateText'] as String);
+      await customsNotifier.setPlateDesign(
+        PlateDesign.values.byName(settings['plateDesign'] as String),
+      );
+      final targetPresets = (settings['savedTuningPresets'] as List<dynamic>)
+          .map((name) => TuningPreset.values.byName(name as String))
+          .toSet();
+      final currentPresets = ref.read(viceCustomsProvider).savedPresets;
+      for (final preset in currentPresets.difference(targetPresets)) {
+        await customsNotifier.savePreset(preset, false);
+      }
+      for (final preset in targetPresets.difference(currentPresets)) {
+        await customsNotifier.savePreset(preset, true);
+      }
+      final activePresetName = settings['activeTuningPreset'] as String?;
+      await customsNotifier.setActivePreset(
+        activePresetName == null
+            ? null
+            : TuningPreset.values.byName(activePresetName),
+      );
+
+      if (!context.mounted) return;
+      HapticFeedback.lightImpact();
+      final ignoredCount =
+          payload.completedPoiIds.length - importedPoiIds.length;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isGerman
+                ? 'Sync abgeschlossen: ${importedPoiIds.length} Pins übernommen${ignoredCount > 0 ? ' · $ignoredCount unbekannte Pins übersprungen' : ''}.'
+                : 'Sync complete: ${importedPoiIds.length} pins merged${ignoredCount > 0 ? ' · skipped $ignoredCount unknown pins' : ''}.',
+          ),
+        ),
+      );
+    } on FormatException catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isGerman
+                ? 'Fortschritts-Code ungültig: ${error.message}'
+                : 'Invalid progress code: ${error.message}',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(sessionProfileProvider);
     final customs = ref.watch(viceCustomsProvider);
     final progress = ref.watch(overallProgressProvider);
+    final mapFilters = ref.watch(mapFilterProvider);
+    final storyShield = ref.watch(storyShieldProvider);
+    final languageCode = ref.watch(appLocaleProvider).languageCode;
     final pois = ref.watch(poiIndexProvider);
     final databaseFound =
         ref.watch(completedPoiIdsProvider).valueOrNull ?? const <String>{};
@@ -52,6 +247,32 @@ class ViceIdCard extends ConsumerWidget {
         if (poi.category == PoiCategory.safe) poi.id,
     };
     final foundSafes = foundIds.intersection(safeIds).length;
+    final completedPoiIds = <String>{...foundIds}..retainAll(validPoiIds);
+    final syncCode = ProgressSyncPayload.encode(
+      completedPoiIds: completedPoiIds,
+      settings: <String, Object?>{
+        'playerName': profile.playerName,
+        'fieldNotes': profile.fieldNotes,
+        'characterFocus': profile.characterFocus.name,
+        'hubAccentTheme': profile.hubAccentTheme.name,
+        'clipModeEnabled': profile.clipModeEnabled,
+        'hapticsEnabled': profile.hapticsEnabled,
+        'soundEnabled': profile.soundEnabled,
+        'maxStoryChapter': storyShield.maxStoryChapter,
+        'maxSpoilerTier': storyShield.maxSpoilerTier,
+        'storyMysteryMode': storyShield.mysteryMode,
+        'activeCategoryMask': mapFilters.activeCategoryMask,
+        'mapHideCompleted': mapFilters.hideCompleted,
+        'languageCode': languageCode,
+        'plateText': customs.plateText,
+        'plateDesign': customs.plateDesign.name,
+        'savedTuningPresets': customs.savedPresets
+            .map((preset) => preset.name)
+            .toList()
+          ..sort(),
+        'activeTuningPreset': customs.activePreset?.name,
+      },
+    );
     final accent = Color(profile.hubAccentTheme.colorValue);
     final isGerman = Localizations.localeOf(context).languageCode == 'de';
     final characterFocus = switch (profile.characterFocus) {
@@ -111,7 +332,7 @@ class ViceIdCard extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'V4',
+                          'V5',
                           style: TextStyle(
                             color: accent,
                             fontWeight: FontWeight.w900,
@@ -216,6 +437,21 @@ class ViceIdCard extends ConsumerWidget {
                 icon: const Icon(Icons.copy),
                 label: Text(
                   isGerman ? 'Crew-Status kopieren' : 'Copy crew status',
+                ),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => _showProgressSyncDialog(
+                  context,
+                  ref,
+                  isGerman: isGerman,
+                  code: syncCode,
+                ),
+                icon: const Icon(Icons.sync_alt),
+                label: Text(
+                  isGerman
+                      ? 'Fortschritts-Code kopieren / einfügen'
+                      : 'Copy / paste progress code',
                 ),
               ),
             ],
