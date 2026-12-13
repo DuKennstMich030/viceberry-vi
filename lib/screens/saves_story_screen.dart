@@ -15,10 +15,6 @@ final saveSlotsProvider = StreamProvider((ref) {
 });
 
 /// Reaktiver Stream aller abgehakten Missions-IDs.
-final completedMissionIdsProvider = StreamProvider((ref) {
-  return ref.watch(userProgressDbProvider).watchCompletedMissionIds();
-});
-
 enum _SavesStorySegment { saves, story }
 
 /// Tab 3: 15-Slot Save-Manager (10+5-System) & Story-Missions-Wächter (K1–K5).
@@ -32,6 +28,7 @@ class SavesStoryScreen extends ConsumerStatefulWidget {
 class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
   _SavesStorySegment _segment = _SavesStorySegment.saves;
   int? _selectedChapterFilter;
+  bool _missableOnly = false;
   String _missionQuery = '';
   final TextEditingController _searchController = TextEditingController();
 
@@ -188,6 +185,9 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
           m.chapter != _selectedChapterFilter) {
         return false;
       }
+      if (_missableOnly && !m.isPointOfNoReturn && !m.hasMissables) {
+        return false;
+      }
       if (_missionQuery.isNotEmpty && !m.matchesSearch(_missionQuery)) {
         return false;
       }
@@ -237,6 +237,16 @@ class _SavesStoryScreenState extends ConsumerState<SavesStoryScreen> {
                 onSelected: (_) {
                   HapticFeedback.selectionClick();
                   setState(() => _selectedChapterFilter = null);
+                },
+              ),
+              const SizedBox(width: 8),
+              FilterChip(
+                avatar: const Icon(Icons.warning_amber_rounded, size: 16),
+                label: Text(isGerman ? 'Verpassbar' : 'Missable'),
+                selected: _missableOnly,
+                onSelected: (selected) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _missableOnly = selected);
                 },
               ),
               const SizedBox(width: 8),

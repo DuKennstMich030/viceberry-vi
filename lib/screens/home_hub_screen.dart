@@ -9,6 +9,7 @@ import '../config/app_config.dart';
 import '../models/mission_model.dart';
 import '../models/safe_code_model.dart';
 import '../providers/database_providers.dart';
+import '../providers/overall_progress_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 
@@ -175,6 +176,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
 
   Widget _buildPlayerProfile() {
     final profile = ref.watch(sessionProfileProvider);
+    final progress = ref.watch(overallProgressProvider);
     final focus = switch (profile.characterFocus) {
       CharacterFocus.lucia => 'Lucia',
       CharacterFocus.jason => 'Jason',
@@ -193,25 +195,52 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
           const Icon(Icons.person_outline, size: 19),
           const SizedBox(width: 5),
           Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  profile.playerName.isEmpty ? AppConfig.appName : profile.playerName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+            child: Text(
+              '${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} · $focus',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(width: 5),
+          Tooltip(
+            message:
+                '${progress.completedCount} / ${progress.totalCount} · ${progress.percentage}%',
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFF76F5D6).withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                '${progress.percentage}%',
+                style: const TextStyle(
+                  color: Color(0xFF76F5D6),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
                 ),
-                Text(
-                  focus,
-                  style: const TextStyle(
-                    fontSize: 9,
-                    color: Colors.white70,
-                    height: 1,
-                  ),
-                ),
-              ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 2),
+          IconButton(
+            tooltip: profile.clipModeEnabled
+                ? 'Creator-Mode deaktivieren'
+                : 'Creator-Mode aktivieren',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 28, height: 30),
+            padding: EdgeInsets.zero,
+            onPressed: () => ref
+                .read(sessionProfileProvider.notifier)
+                .setClipModeEnabled(!profile.clipModeEnabled),
+            icon: Icon(
+              profile.clipModeEnabled
+                  ? Icons.auto_awesome
+                  : Icons.auto_awesome_outlined,
+              size: 17,
+              color: profile.clipModeEnabled
+                  ? const Color(0xFFFF8AD6)
+                  : Colors.white,
             ),
           ),
         ],
@@ -717,6 +746,39 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
             ],
           ),
         ),
+        if (profile.clipModeEnabled)
+          Positioned(
+            top: 58,
+            right: 12,
+            child: IgnorePointer(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xCC160B28),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: const Color(0xFFFF8AD6).withValues(alpha: 0.7),
+                  ),
+                  boxShadow: const <BoxShadow>[
+                    BoxShadow(
+                      color: Color(0x66510041),
+                      blurRadius: 12,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: Text(
+                  '${AppConfig.appName} · ${AppConfig.creatorHandle}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+            ),
+          ),
         if (_oledMode) _buildOledOverlay(profile.sessionDuration, chapter),
       ],
     );

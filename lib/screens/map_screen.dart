@@ -14,6 +14,7 @@ import '../providers/map_filter_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../widgets/map/atlas_pin_layer.dart';
+import '../widgets/map/leonida_atlas_painter.dart';
 
 /// Interaktive Offline-Spielkarte auf Basis von `flutter_map` (`CrsSimple`)
 /// mit automatischer Start-Einpassung (`CameraFit.bounds`), entkoppeltem
@@ -47,102 +48,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     padding: const EdgeInsets.fromLTRB(16, 128, 16, 24),
   );
 
-  static final List<Polyline> _staticGridLines = _createGridLines();
-  static final List<Polygon> _basePolygonsUnlocked =
-      _createBaseGridPolygons(includeNorthFog: false);
-  static final List<Polygon> _basePolygonsWithFog =
-      _createBaseGridPolygons(includeNorthFog: true);
-
   final MapController _mapController = MapController();
   final PinLayerController _pinController = PinLayerController();
   final TextEditingController _searchController = TextEditingController();
 
   ui.Image? _spriteAtlas;
   bool _mapReady = false;
-
-  static List<Polygon> _createBaseGridPolygons({
-    required bool includeNorthFog,
-  }) {
-    final polygons = <Polygon>[
-      // Eigenständige schematische Leonida-Küstenlinie (Legal-by-Design)
-      Polygon(
-        points: [
-          AtlasPinLayer.toLatLng(120, 920),
-          AtlasPinLayer.toLatLng(740, 880),
-          AtlasPinLayer.toLatLng(860, 760),
-          AtlasPinLayer.toLatLng(910, 520),
-          AtlasPinLayer.toLatLng(860, 260),
-          AtlasPinLayer.toLatLng(620, 110),
-          AtlasPinLayer.toLatLng(290, 160),
-          AtlasPinLayer.toLatLng(120, 340),
-          AtlasPinLayer.toLatLng(90, 680),
-        ],
-        color: const Color(0xFF1A2A3A),
-        borderColor: PalmGridTheme.oceanAccent.withValues(alpha: 0.72),
-        borderStrokeWidth: 2.5,
-      ),
-      // Lake Leonida (schematisches Binnengewässer)
-      Polygon(
-        points: [
-          AtlasPinLayer.toLatLng(420, 470),
-          AtlasPinLayer.toLatLng(560, 440),
-          AtlasPinLayer.toLatLng(590, 560),
-          AtlasPinLayer.toLatLng(470, 610),
-        ],
-        color: const Color(0xFF0A1624),
-        borderColor: PalmGridTheme.oceanAccent.withValues(alpha: 0.55),
-        borderStrokeWidth: 1.8,
-      ),
-    ];
-
-    // Leichtgewichtiger Fog-of-War für Kapitel-3+ Nord-/Vice-City-Sektoren
-    if (includeNorthFog) {
-      polygons.add(
-        Polygon(
-          points: [
-            AtlasPinLayer.toLatLng(50, 50),
-            AtlasPinLayer.toLatLng(950, 50),
-            AtlasPinLayer.toLatLng(950, 420),
-            AtlasPinLayer.toLatLng(50, 420),
-          ],
-          color: PalmGridTheme.scaffoldBg.withValues(alpha: 0.56),
-          borderColor: PalmGridTheme.coralAccent.withValues(alpha: 0.65),
-          borderStrokeWidth: 1.8,
-        ),
-      );
-    }
-
-    return List<Polygon>.unmodifiable(polygons);
-  }
-
-  static List<Polyline> _createGridLines() {
-    final lines = <Polyline>[];
-    final gridColor = PalmGridTheme.borderSubtle.withValues(alpha: 0.35);
-
-    for (double coord = 100.0; coord < 1000.0; coord += 100.0) {
-      lines.add(
-        Polyline(
-          points: [
-            AtlasPinLayer.toLatLng(0, coord),
-            AtlasPinLayer.toLatLng(1000, coord),
-          ],
-          color: gridColor,
-          strokeWidth: 1.0,
-        ),
-      );
-      lines.add(
-        Polyline(
-          points: [
-            AtlasPinLayer.toLatLng(coord, 0),
-            AtlasPinLayer.toLatLng(coord, 1000),
-          ],
-          color: gridColor,
-          strokeWidth: 1.0,
-        ),
-      );
-    }
-    return List<Polyline>.unmodifiable(lines);
-  }
 
   @override
   void initState() {
@@ -273,6 +184,106 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _mapController.fitCamera(_initialCameraFit);
   }
 
+  Future<void> _applyQuickFilter(String filterKey) async {
+    final notifier = ref.read(mapFilterProvider.notifier);
+    final collectibleMask = PoiCategory.collectibleCard.bitMask |
+        PoiCategory.cocaineFlamingo.bitMask |
+        PoiCategory.publication.bitMask |
+        PoiCategory.meditation.bitMask;
+    switch (filterKey) {
+      case 'safe':
+        await notifier.setCategoryMask(PoiCategory.safe.bitMask);
+        await notifier.setHideCompleted(false);
+        break;
+      case 'missable':
+        await notifier.setCategoryMask(PoiCategory.missable.bitMask);
+        await notifier.setHideCompleted(false);
+        break;
+      case 'collectibles':
+        await notifier.setCategoryMask(collectibleMask);
+        await notifier.setHideCompleted(false);
+        break;
+      case 'open':
+        await notifier.setCategoryMask(PoiCategory.allMask);
+        await notifier.setHideCompleted(true);
+        break;
+      default:
+        await notifier.setCategoryMask(PoiCategory.allMask);
+        await notifier.setHideCompleted(false);
+        break;
+    }
+  }
+
+  void _showMapLegend(bool isGerman) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(isGerman ? 'Karten-Legende' : 'Map legend'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _legendEntry(Icons.lock_outline, const Color(0xFFFFD54F),
+                isGerman ? 'Safe / Tresor' : 'Safe / vault'),
+            _legendEntry(Icons.build_outlined, PalmGridTheme.oceanAccent,
+                isGerman ? 'Ausrüstung / Tür' : 'Equipment / keypad'),
+            _legendEntry(Icons.star_outline, PalmGridTheme.coralAccent,
+                isGerman ? 'Sammelobjekt' : 'Collectible'),
+            _legendEntry(Icons.help_outline, const Color(0xFFBA68C8),
+                isGerman ? 'Geheimnis / Easter Egg' : 'Secret / Easter egg'),
+            _legendEntry(Icons.check_circle, const Color(0xFF66D19E),
+                isGerman ? 'Als gefunden markiert' : 'Marked as found'),
+            const Divider(height: 20),
+            Text(
+              isGerman
+                  ? 'Linien zeigen Autobahnen und Hauptstraßen; Höhenlinien und Schattierungen markieren Relief und Meerestiefen.'
+                  : 'Lines show highways and main roads; contours and shading mark terrain and sea depth.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(isGerman ? 'Schließen' : 'Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _legendEntry(IconData icon, Color color, String label) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Icon(icon, size: 19, color: color),
+          const SizedBox(width: 10),
+          Text(label),
+        ],
+      ),
+    );
+  }
+
+  Widget _quickFilterChip({
+    required String label,
+    required bool selected,
+    required String filterKey,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: FilterChip(
+        visualDensity: VisualDensity.compact,
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) {
+          HapticFeedback.selectionClick();
+          _applyQuickFilter(filterKey);
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
@@ -285,6 +296,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final hasSearchQuery = ref.watch(
       mapFilterProvider.select((f) => f.searchQuery.isNotEmpty),
     );
+    final mapFilters = ref.watch(mapFilterProvider);
+    final collectiblesMask = PoiCategory.collectibleCard.bitMask |
+        PoiCategory.cocaineFlamingo.bitMask |
+        PoiCategory.publication.bitMask |
+        PoiCategory.meditation.bitMask;
 
     ref.listen(filteredPoisProvider, (prev, next) {
       _syncPinLayer(
@@ -352,13 +368,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 ),
               )
             else ...[
-              PolygonLayer(
-                polygons: maxStoryChapter < 3
-                    ? _basePolygonsWithFog
-                    : _basePolygonsUnlocked,
-              ),
-              PolylineLayer(
-                polylines: _staticGridLines,
+              Builder(
+                builder: (mapContext) => CustomPaint(
+                  size: Size.infinite,
+                  painter: LeonidaAtlasPainter(
+                    camera: MapCamera.of(mapContext),
+                    includeNorthFog: maxStoryChapter < 3,
+                  ),
+                ),
               ),
             ],
             AtlasPinLayer(
@@ -459,6 +476,57 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 ),
               ),
               const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 38,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          _quickFilterChip(
+                            label: isGerman ? 'Alle' : 'All',
+                            filterKey: 'all',
+                            selected: mapFilters.activeCategoryMask ==
+                                    PoiCategory.allMask &&
+                                !mapFilters.hideCompleted,
+                          ),
+                          _quickFilterChip(
+                            label: isGerman ? 'Safes' : 'Safes',
+                            filterKey: 'safe',
+                            selected: mapFilters.activeCategoryMask ==
+                                PoiCategory.safe.bitMask,
+                          ),
+                          _quickFilterChip(
+                            label: isGerman ? 'Verpassbar' : 'Missable',
+                            filterKey: 'missable',
+                            selected: mapFilters.activeCategoryMask ==
+                                PoiCategory.missable.bitMask,
+                          ),
+                          _quickFilterChip(
+                            label: isGerman ? 'Collectibles' : 'Collectibles',
+                            filterKey: 'collectibles',
+                            selected: mapFilters.activeCategoryMask ==
+                                collectiblesMask,
+                          ),
+                          _quickFilterChip(
+                            label: isGerman ? 'Offen' : 'Open',
+                            filterKey: 'open',
+                            selected: mapFilters.hideCompleted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: isGerman ? 'Legende' : 'Legend',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _showMapLegend(isGerman),
+                    icon: const Icon(Icons.info_outline, size: 20),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
               const Align(
                 alignment: Alignment.centerLeft,
                 child: _MapPinCountBadge(),

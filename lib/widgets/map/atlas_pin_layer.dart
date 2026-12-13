@@ -110,6 +110,8 @@ class _AtlasPinPainter extends CustomPainter {
   static Float32List _rstBuffer = Float32List(0);
   static Float32List _rectBuffer = Float32List(0);
   static Int32List _colorBuffer = Int32List(0);
+  static final Map<(IconData, double), TextPainter> _glyphPainters =
+      <(IconData, double), TextPainter>{};
 
   static final Paint _atlasPaint = Paint()..filterQuality = FilterQuality.medium;
 
@@ -125,12 +127,16 @@ class _AtlasPinPainter extends CustomPainter {
     ..strokeWidth = 3.0
     ..color = PalmGridTheme.textPrimary;
 
-  static final Paint _checkPaint = Paint()
+  static final Paint _foundBadgePaint = Paint()
+    ..style = PaintingStyle.fill
+    ..color = const Color(0xFF32B879);
+
+  static final Paint _foundCheckPaint = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 2.2
+    ..strokeWidth = 1.8
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round
-    ..color = PalmGridTheme.scaffoldBg;
+    ..color = Colors.white;
 
   void _ensureCapacity(int count) {
     final requiredFloats = count * 4;
@@ -252,8 +258,99 @@ class _AtlasPinPainter extends CustomPainter {
       _atlasPaint,
     );
 
+    for (final poi in pois) {
+      final pos = camera.latLngToScreenOffset(coordinateMapper(poi));
+      if (pos.dx < minX || pos.dx > maxX || pos.dy < minY || pos.dy > maxY) {
+        continue;
+      }
+      _drawMarkerOverlay(
+        canvas,
+        pos,
+        poi,
+        isPoiCompletedInBitset(bitset, poi.idx),
+      );
+    }
+
     if (selectedOffset != null) {
       canvas.drawCircle(selectedOffset, halfPin + 4.0, _selectionRingPaint);
+    }
+  }
+
+  void _drawMarkerOverlay(
+    Canvas canvas,
+    Offset position,
+    PoiIndexEntry poi,
+    bool isCompleted,
+  ) {
+    final icon = _categoryIcon(poi.category);
+    final fontSize = pinSize * 0.42;
+    final painter = _glyphPainters.putIfAbsent((icon, fontSize), () {
+      return TextPainter(
+        text: TextSpan(
+          text: String.fromCharCode(icon.codePoint),
+          style: TextStyle(
+            color: Colors.white,
+            fontFamily: icon.fontFamily,
+            package: icon.fontPackage,
+            fontSize: fontSize,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+    });
+    painter.paint(
+      canvas,
+      Offset(
+        position.dx - painter.width / 2,
+        position.dy - painter.height / 2,
+      ),
+    );
+
+    if (isCompleted) {
+      final badgeCenter = Offset(
+        position.dx + pinSize * 0.32,
+        position.dy + pinSize * 0.3,
+      );
+      final badgeRadius = pinSize * 0.19;
+      canvas.drawCircle(badgeCenter, badgeRadius, _foundBadgePaint);
+      final check = Path()
+        ..moveTo(
+          badgeCenter.dx - badgeRadius * 0.45,
+          badgeCenter.dy + badgeRadius * 0.02,
+        )
+        ..lineTo(
+          badgeCenter.dx - badgeRadius * 0.1,
+          badgeCenter.dy + badgeRadius * 0.38,
+        )
+        ..lineTo(
+          badgeCenter.dx + badgeRadius * 0.48,
+          badgeCenter.dy - badgeRadius * 0.38,
+        );
+      canvas.drawPath(check, _foundCheckPaint);
+    }
+  }
+
+  IconData _categoryIcon(PoiCategory category) {
+    switch (category) {
+      case PoiCategory.safe:
+        return Icons.lock_outline;
+      case PoiCategory.keypadDoor:
+      case PoiCategory.weapon:
+      case PoiCategory.shootingRange:
+      case PoiCategory.shop:
+        return Icons.build_outlined;
+      case PoiCategory.collectibleCard:
+      case PoiCategory.cocaineFlamingo:
+      case PoiCategory.publication:
+      case PoiCategory.meditation:
+        return Icons.star_outline;
+      case PoiCategory.missable:
+      case PoiCategory.wainkScan:
+        return Icons.help_outline;
+      case PoiCategory.underwater:
+        return Icons.water_drop_outlined;
+      default:
+        return Icons.place_outlined;
     }
   }
 
@@ -283,14 +380,7 @@ class _AtlasPinPainter extends CustomPainter {
 
       canvas.drawCircle(pos, radius, _fillPaint);
       canvas.drawCircle(pos, radius, _borderPaint);
-
-      if (isCompleted) {
-        final path = Path()
-          ..moveTo(pos.dx - radius * 0.42, pos.dy)
-          ..lineTo(pos.dx - radius * 0.1, pos.dy + radius * 0.34)
-          ..lineTo(pos.dx + radius * 0.44, pos.dy - radius * 0.32);
-        canvas.drawPath(path, _checkPaint);
-      }
+      _drawMarkerOverlay(canvas, pos, poi, isCompleted);
 
       if (poi.id == selectedId) {
         selectedOffset = pos;

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -13,6 +14,7 @@ import '../config/app_config.dart';
 import '../providers/database_providers.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
+import '../services/json_catalog_service.dart';
 
 /// Tab 5: Geräte-Einstellungen (DE/EN-Sprache, Story-Shield-Reset,
 /// SQLite-Offline-Backup via `VACUUM INTO`) sowie 100 % offline lesbares
@@ -27,6 +29,7 @@ class DeviceLegalScreen extends ConsumerStatefulWidget {
 class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
   bool _isExportingBackup = false;
   bool _isImportingBackup = false;
+  bool _isImportingJsonPackage = false;
   late final TextEditingController _fieldNotesController;
 
   static const List<int> _sqliteHeader = <int>[
@@ -63,7 +66,11 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
   }
 
   Future<void> _exportSqliteBackup(bool isGerman) async {
-    if (_isExportingBackup || _isImportingBackup) return;
+    if (_isExportingBackup ||
+        _isImportingBackup ||
+        _isImportingJsonPackage) {
+      return;
+    }
     setState(() => _isExportingBackup = true);
 
     try {
@@ -111,7 +118,11 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
   }
 
   Future<void> _importSqliteBackup(bool isGerman) async {
-    if (_isImportingBackup || _isExportingBackup) return;
+    if (_isImportingBackup ||
+        _isExportingBackup ||
+        _isImportingJsonPackage) {
+      return;
+    }
     setState(() => _isImportingBackup = true);
     File? temporaryCopy;
 
@@ -180,6 +191,69 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
       } finally {
         if (mounted) setState(() => _isImportingBackup = false);
       }
+    }
+  }
+
+  Future<void> _importJsonDataPackage(bool isGerman) async {
+    if (_isImportingJsonPackage ||
+        _isImportingBackup ||
+        _isExportingBackup) {
+      return;
+    }
+    setState(() => _isImportingJsonPackage = true);
+
+    try {
+      HapticFeedback.mediumImpact();
+      final selection = await FilePicker.platform.pickFiles(
+        type: FileType.any,
+        withData: true,
+      );
+      if (selection == null || selection.files.isEmpty) return;
+      final bytes = selection.files.single.bytes;
+      if (bytes == null) {
+        throw const FormatException('Die gewählte Datei konnte nicht gelesen werden.');
+      }
+
+      final rawJson = utf8.decode(bytes);
+      final service = JsonCatalogService();
+      final base = ref.read(catalogBundleProvider);
+      final merged = service.mergeImportedContent(base, rawJson);
+      await ref
+          .read(sharedPreferencesProvider)
+          .setString(JsonCatalogService.importedContentPrefsKey, rawJson);
+      ref.invalidate(importedCatalogBundleProvider);
+
+      if (!mounted) return;
+      final addedPins = merged.pois.length - base.pois.length;
+      final addedCodes = merged.safeCodes.length - base.safeCodes.length;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              isGerman
+                  ? 'Datenpaket importiert: $addedPins Pins, $addedCodes Codes.'
+                  : 'Data package imported: $addedPins pins, $addedCodes codes.',
+            ),
+          ),
+        );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              isGerman
+                  ? 'JSON-Import fehlgeschlagen: $error'
+                  : 'JSON import failed: $error',
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _isImportingJsonPackage = false);
     }
   }
 
@@ -365,6 +439,32 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
                   style: theme.textTheme.bodySmall,
                 ),
                 onTap: () => _importSqliteBackup(isGerman),
+              ),
+              const Divider(),
+              ListTile(
+                leading: _isImportingJsonPackage
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(
+                        Icons.data_object_outlined,
+                        color: PalmGridTheme.coralAccent,
+                      ),
+                title: Text(
+                  isGerman
+                      ? 'JSON-Datenpaket importieren'
+                      : 'Import JSON data package',
+                  style: theme.textTheme.titleMedium,
+                ),
+                subtitle: Text(
+                  isGerman
+                      ? 'Ergänzt Pins und Codes direkt aus "pois" und/oder "safeCodes" – ohne APK-Neubau.'
+                      : 'Adds pins and codes from "pois" and/or "safeCodes" without rebuilding the APK.',
+                  style: theme.textTheme.bodySmall,
+                ),
+                onTap: () => _importJsonDataPackage(isGerman),
               ),
             ],
           ),

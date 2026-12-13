@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/poi_model.dart';
 import 'database_providers.dart';
+import 'session_profile_provider.dart';
 import 'story_shield_provider.dart';
 
 /// Zustand aller aktiven Karten-Filter (64-Bit-Bitmaske + 1-Tap-Ausblenden).
@@ -90,6 +91,13 @@ class MapFilterNotifier extends Notifier<MapFilterState> {
         .setInt(_categoryMaskKey, nextMask);
   }
 
+  Future<void> setCategoryMask(int mask) async {
+    final nextMask = mask & PoiCategory.allMask;
+    if (state.activeCategoryMask == nextMask) return;
+    state = state.copyWith(activeCategoryMask: nextMask);
+    await ref.read(sharedPreferencesProvider).setInt(_categoryMaskKey, nextMask);
+  }
+
   Future<void> enableAllCategories() async {
     final nextMask = PoiCategory.allMask;
     state = state.copyWith(activeCategoryMask: nextMask);
@@ -132,8 +140,12 @@ final completedPoiIdsProvider = StreamProvider<Set<String>>((Ref ref) {
 /// Kompaktes `Uint8List`-Bitset für O(1)-Abgehakt-Prüfung im Canvas-Pin-Layer.
 final completedPoiBitsetProvider = Provider<Uint8List>((Ref ref) {
   final pois = ref.watch(poiIndexProvider);
-  final completedIds =
+  final databaseCompletedIds =
       ref.watch(completedPoiIdsProvider).valueOrNull ?? const <String>{};
+  final sessionCompletedIds = ref.watch(
+    sessionProfileProvider.select((profile) => profile.checkedCardPins),
+  );
+  final completedIds = <String>{...databaseCompletedIds, ...sessionCompletedIds};
 
   if (pois.isEmpty) return Uint8List(0);
 

@@ -73,6 +73,8 @@ class JsonCatalogService {
 
   final AssetBundle? _bundle;
 
+  static const String importedContentPrefsKey = 'imported_json_data_package_v1';
+
   AssetBundle get _effectiveBundle => _bundle ?? rootBundle;
 
   static const String poisAssetPath = 'assets/data/pois.json';
@@ -245,6 +247,79 @@ class JsonCatalogService {
       }
     }
     return List<BugWorkaroundModel>.unmodifiable(parsed);
+  }
+
+  /// Adds user-imported POIs and codes to the bundled catalog without replacing
+  /// any shipped entries.
+  CatalogBundle mergeImportedContent(CatalogBundle base, String rawJson) {
+    final decoded = jsonDecode(rawJson);
+    if (decoded is! Map) {
+      throw const FormatException('Das Datenpaket muss ein JSON-Objekt sein.');
+    }
+    final root = Map<String, dynamic>.from(decoded);
+    if (!root.containsKey('pois') && !root.containsKey('safeCodes')) {
+      throw const FormatException(
+        'Das Datenpaket muss "pois" und/oder "safeCodes" enthalten.',
+      );
+    }
+
+    final rawPois = root['pois'];
+    final rawCodes = root['safeCodes'];
+    if (rawPois != null && rawPois is! List) {
+      throw const FormatException('"pois" muss eine Liste sein.');
+    }
+    if (rawCodes != null && rawCodes is! List) {
+      throw const FormatException('"safeCodes" muss eine Liste sein.');
+    }
+
+    final pois = List<PoiDetail>.of(base.pois);
+    final poiIds = <String>{for (final poi in pois) poi.id};
+    final poiEntries = rawPois as List? ?? const <dynamic>[];
+    for (final entry in poiEntries) {
+      if (entry is! Map) {
+        throw const FormatException('Jeder POI muss ein JSON-Objekt sein.');
+      }
+      final json = Map<String, dynamic>.from(entry);
+      final id = (json['id'] as String?)?.trim() ?? '';
+      if (id.isEmpty) {
+        throw const FormatException('Jeder POI benötigt eine nichtleere ID.');
+      }
+      if (poiIds.add(id)) {
+        json['idx'] = pois.length;
+        pois.add(PoiDetail.fromJson(json, fallbackIdx: pois.length));
+      }
+    }
+
+    final codes = List<SafeCodeModel>.of(base.safeCodes);
+    final codeIds = <String>{for (final code in codes) code.id};
+    final codeEntries = rawCodes as List? ?? const <dynamic>[];
+    for (final entry in codeEntries) {
+      if (entry is! Map) {
+        throw const FormatException('Jeder Code muss ein JSON-Objekt sein.');
+      }
+      final json = Map<String, dynamic>.from(entry);
+      final id = (json['id'] as String?)?.trim() ?? '';
+      if (id.isEmpty) {
+        throw const FormatException('Jeder Code benötigt eine nichtleere ID.');
+      }
+      if (codeIds.add(id)) {
+        codes.add(SafeCodeModel.fromJson(json));
+      }
+    }
+
+    final poiIndex = List<PoiIndexEntry>.unmodifiable(pois);
+    return CatalogBundle(
+      pois: List<PoiDetail>.unmodifiable(pois),
+      poiIndex: poiIndex,
+      poiById: Map<String, PoiDetail>.unmodifiable(<String, PoiDetail>{
+        for (final poi in pois) poi.id: poi,
+      }),
+      safeCodes: List<SafeCodeModel>.unmodifiable(codes),
+      missions: base.missions,
+      checklist: base.checklist,
+      cheats: base.cheats,
+      bugWorkarounds: base.bugWorkarounds,
+    );
   }
 
   Future<Map<String, dynamic>?> _loadJsonMap(String assetPath) async {

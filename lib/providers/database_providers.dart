@@ -31,14 +31,24 @@ final catalogBundleProvider = Provider<CatalogBundle>((ref) {
   return const CatalogBundle.empty();
 });
 
+/// Asset-Katalog plus lokal importierte Zusatz-Pins und -Codes.
+final importedCatalogBundleProvider = Provider<CatalogBundle>((ref) {
+  final base = ref.watch(catalogBundleProvider);
+  final importedJson = ref
+      .watch(sharedPreferencesProvider)
+      .getString(JsonCatalogService.importedContentPrefsKey);
+  if (importedJson == null || importedJson.trim().isEmpty) return base;
+  return JsonCatalogService().mergeImportedContent(base, importedJson);
+});
+
 /// Schlanker POI-Index für das 60-FPS-Canvas-Rendering (`AtlasPinLayer`).
 final poiIndexProvider = Provider<List<PoiIndexEntry>>((ref) {
-  return ref.watch(catalogBundleProvider).poiIndex;
+  return ref.watch(importedCatalogBundleProvider).poiIndex;
 });
 
 /// O(1)-Lookup-Map für vollständige POI-Details beim Pin-Tap oder Tab-Sprung.
 final poiByIdProvider = Provider((ref) {
-  return ref.watch(catalogBundleProvider).poiById;
+  return ref.watch(importedCatalogBundleProvider).poiById;
 });
 
 /// Einzel-POI-Lookup nach ID.
@@ -49,26 +59,40 @@ final poiDetailByIdProvider =
 
 /// Vollständiger Offline-Katalog aller Safe-, Tür-, Garagen- & Bunker-Codes.
 final safeCodesCatalogProvider = Provider<List<SafeCodeModel>>((ref) {
-  return ref.watch(catalogBundleProvider).safeCodes;
+  return ref.watch(importedCatalogBundleProvider).safeCodes;
 });
 
 /// Vollständiger Offline-Katalog aller Hauptmissionen & PONR-Warnungen.
 final missionsCatalogProvider = Provider<List<MissionModel>>((ref) {
-  return ref.watch(catalogBundleProvider).missions;
+  return ref.watch(importedCatalogBundleProvider).missions;
 });
 
 /// Gebündelte 100-%-Checkliste (Aufgaben, 15/18-Karten-Sets & Trophäen).
 final checklistCatalogProvider = Provider<ChecklistCatalog>((ref) {
-  return ref.watch(catalogBundleProvider).checklist;
+  return ref.watch(importedCatalogBundleProvider).checklist;
 });
 
 /// Offline-Katalog aller Singleplayer-Cheats.
 final cheatsCatalogProvider = Provider<List<CheatModel>>((ref) {
-  return ref.watch(catalogBundleProvider).cheats;
+  return ref.watch(importedCatalogBundleProvider).cheats;
 });
 
 /// Offline-Katalog aller bekannten Patch- & Bug-Workarounds.
 final bugWorkaroundsCatalogProvider =
     Provider<List<BugWorkaroundModel>>((ref) {
-  return ref.watch(catalogBundleProvider).bugWorkarounds;
+  return ref.watch(importedCatalogBundleProvider).bugWorkarounds;
+});
+
+/// Reaktive Streams für die Fortschrittsübersicht und die Story-Ansicht.
+final completedMissionIdsProvider = StreamProvider<Set<String>>((ref) {
+  return ref.watch(userProgressDbProvider).watchCompletedMissionIds();
+});
+
+final checklistProgressCountsProvider =
+    StreamProvider<Map<String, int>>((ref) {
+  return ref.watch(userProgressDbProvider).watchChecklistCounts();
+});
+
+final unlockedTrophyIdsProvider = StreamProvider<Set<String>>((ref) {
+  return ref.watch(userProgressDbProvider).watchUnlockedTrophyIds();
 });

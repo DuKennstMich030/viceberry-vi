@@ -190,7 +190,10 @@ class PoiIndexEntry {
     required bool hideCompleted,
     required bool isCompleted,
   }) {
-    if ((activeCategoryMask & category.bitMask) == 0) {
+    final isMissableOnly = activeCategoryMask == PoiCategory.missable.bitMask;
+    if (isMissableOnly) {
+      if (!isMissable && category != PoiCategory.missable) return false;
+    } else if ((activeCategoryMask & category.bitMask) == 0) {
       return false;
     }
     if (hideCompleted && isCompleted) {
