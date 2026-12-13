@@ -1,4 +1,4 @@
-name: Build PalmGrid RedMagic APK
+name: Build Montana361 RedMagic APK
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,23 +22,84 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.3'
           channel: 'stable'
-          cache: true
 
       - name: Initialize Android Runner & Fonts
         run: |
-          flutter create --platforms=android --org=com.palmgrid.guide .
-          mkdir -p assets/fonts assets/data assets/map
-          FONT_SRC=$(find "$FLUTTER_ROOT" -name "Roboto-Regular.ttf" | head -n 1)
-          cp "$FONT_SRC" assets/fonts/Inter-Regular.ttf
-          cp "$FONT_SRC" assets/fonts/Inter-SemiBold.ttf
-          cp "$FONT_SRC" assets/fonts/Inter-Bold.ttf
-          cp "$FONT_SRC" assets/fonts/Anton-Regular.ttf
+          mkdir -p assets/fonts assets/sprites assets/icon
+          flutter create --platforms=android --org de.montana361 --project-name fieldguide .
+          sed -i 's/android:label="[^"]*"/android:label="Montana361"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
+          sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 36/' android/app/build.gradle.kts
+          curl -sL -o assets/fonts/Inter-Regular.ttf "https://github.com/google/fonts/raw/main/ofl/inter/static/Inter_18pt-Regular.ttf"
+          curl -sL -o assets/fonts/Inter-SemiBold.ttf "https://github.com/google/fonts/raw/main/ofl/inter/static/Inter_18pt-SemiBold.ttf"
+          curl -sL -o assets/fonts/Inter-Bold.ttf "https://github.com/google/fonts/raw/main/ofl/inter/static/Inter_18pt-Bold.ttf"
+          curl -sL -o assets/fonts/Anton-Regular.ttf "https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf"
 
-      - name: Install Packages & Generate Drift DB
+      - name: Configure Persistent Release Keystore (if Secrets exist)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > android/app/upload-keystore.jks
+            cat << EOF > android/key.properties
+          storePassword=$STORE_PASS
+          keyPassword=$KEY_PASS
+          keyAlias=$KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+            python3 - << 'PYEOF'
+          from pathlib import Path
+          gradle = Path("android/app/build.gradle.kts")
+          text = gradle.read_text(encoding="utf-8")
+          imports = (
+              "import java.util.Properties\n"
+              "import java.io.FileInputStream\n\n"
+              "val keystoreProperties = Properties()\n"
+              "val keystorePropertiesFile = rootProject.file(\"key.properties\")\n"
+              "if (keystorePropertiesFile.exists()) {\n"
+              "    keystoreProperties.load(FileInputStream(keystorePropertiesFile))\n"
+              "}\n\n"
+          )
+          signing_block = (
+              "    signingConfigs {\n"
+              "        create(\"release\") {\n"
+              "            keyAlias = keystoreProperties.getProperty(\"keyAlias\")\n"
+              "            keyPassword = keystoreProperties.getProperty(\"keyPassword\")\n"
+              "            storeFile = file(keystoreProperties.getProperty(\"storeFile\"))\n"
+              "            storePassword = keystoreProperties.getProperty(\"storePassword\")\n"
+              "        }\n"
+              "    }\n"
+              "    buildTypes {\n"
+          )
+          text = imports + text
+          text = text.replace("    buildTypes {\n", signing_block, 1)
+          text = text.replace(
+              'signingConfig = signingConfigs.getByName("debug")',
+              'signingConfig = signingConfigs.getByName("release")',
+              1,
+          )
+          gradle.write_text(text, encoding="utf-8")
+          PYEOF
+            echo "Fester Release-Keystore erfolgreich konfiguriert."
+          else
+            echo "::warning::Keine Keystore-Secrets hinterlegt – baue mit Debug-Fallback-Signatur."
+          fi
+
+      - name: Install Packages, Generate Drift DB & Launcher Icons
         run: |
           flutter pub get
           dart run build_runner build --delete-conflicting-outputs
+          if [ -f "assets/icon/app_icon.png" ] && grep -q "flutter_launcher_icons" pubspec.yaml; then
+            dart run flutter_launcher_icons
+          fi
+
+      - name: Fast Static Analysis Pre-Check
+        run: flutter analyze --no-fatal-infos
 
       - name: Build ARM64 Release APK
         run: flutter build apk --release --split-per-abi
@@ -45,5 +107,5 @@ jobs:
       - name: Upload RedMagic APK
         uses: actions/upload-artifact@v4
         with:
-          name: PalmGrid-RedMagic-ARM64-APK
+          name: Montana361-RedMagic-ARM64-APK
           path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
