@@ -275,12 +275,13 @@ class LeonidaAtlasPainter extends CustomPainter {
     );
 
     _label(canvas, 'Vice Beach', const Offset(720, 225), size: 15, major: true);
-    _label(canvas, 'Downtown Vice', const Offset(735, 380), size: 12, major: true);
+    _label(canvas, 'Ocean Drive', const Offset(720, 285), size: 10);
+    _label(canvas, 'Downtown Vice', const Offset(700, 435), size: 12, major: true);
     _label(canvas, 'Port Vice', const Offset(815, 535), size: 12, major: true);
     _label(canvas, 'Grassrivers', const Offset(435, 675), size: 12, major: true);
     _label(canvas, 'Ambrosia', const Offset(315, 435), size: 12, major: true);
     _label(canvas, 'Leonida Keys', const Offset(875, 930), size: 11, major: true);
-    _label(canvas, 'STARFISH ISLAND', const Offset(840, 365), size: 8);
+    _label(canvas, 'STARFISH ISLAND', const Offset(840, 405), size: 8);
 
     final waterLabel = Paint()
       ..color = const Color(0xFF8EB6B8).withValues(alpha: 0.45);
@@ -301,13 +302,6 @@ class LeonidaAtlasPainter extends CustomPainter {
       canvas.drawPath(
         fog,
         Paint()..color = PalmGridTheme.scaffoldBg.withValues(alpha: 0.5),
-      );
-      canvas.drawPath(
-        fog,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = PalmGridTheme.coralAccent.withValues(alpha: 0.52),
       );
     }
   }

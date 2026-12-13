@@ -30,7 +30,8 @@ class MapScreen extends ConsumerStatefulWidget {
   ConsumerState<MapScreen> createState() => _MapScreenState();
 }
 
-class _MapScreenState extends ConsumerState<MapScreen> {
+class _MapScreenState extends ConsumerState<MapScreen>
+    with SingleTickerProviderStateMixin {
   static const String _atlasAssetPath = 'assets/sprites/pin_atlas_512.png';
   static const double _minZoom = -10.0;
   static const double _maxZoom = 7.0;
@@ -50,6 +51,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   final MapController _mapController = MapController();
   final PinLayerController _pinController = PinLayerController();
   final TextEditingController _searchController = TextEditingController();
+  late final AnimationController _selectionPulseController;
 
   ui.Image? _spriteAtlas;
   bool _mapReady = false;
@@ -57,6 +59,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   void initState() {
     super.initState();
+    _selectionPulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )
+      ..repeat(reverse: true)
+      ..addListener(() {
+        _pinController.setSelectionPulse(_selectionPulseController.value);
+      });
     _syncPinLayer(
       visiblePois: ref.read(filteredPoisProvider),
       completedBitset: ref.read(completedPoiBitsetProvider),
@@ -68,10 +78,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     required List<PoiIndexEntry> visiblePois,
     required Uint8List completedBitset,
   }) {
+    final selectedId = _pinController.selectedPoiId;
+    final selectedPoi = selectedId == null
+        ? null
+        : ref.read(poiByIdProvider)[selectedId];
+    final pois = selectedPoi == null ||
+            visiblePois.any((poi) => poi.id == selectedPoi.id)
+        ? visiblePois
+        : <PoiIndexEntry>[...visiblePois, selectedPoi];
     _pinController.update(
-      visiblePois: visiblePois,
+      visiblePois: pois,
       completedBitset: completedBitset,
-      selectedPoiId: _pinController.selectedPoiId,
+      selectedPoiId: selectedId,
     );
   }
 
@@ -93,6 +111,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _selectionPulseController.dispose();
     _pinController.dispose();
     _mapController.dispose();
     _spriteAtlas?.dispose();
@@ -112,6 +131,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
     if (hit == null) {
       _pinController.setSelectedPoi(null);
+      _syncPinLayer(
+        visiblePois: ref.read(filteredPoisProvider),
+        completedBitset: ref.read(completedPoiBitsetProvider),
+      );
       return;
     }
 
@@ -131,6 +154,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       _mapController.move(target, targetZoom);
     }
     _pinController.setSelectedPoi(detail.id);
+    _syncPinLayer(
+      visiblePois: ref.read(filteredPoisProvider),
+      completedBitset: ref.read(completedPoiBitsetProvider),
+    );
     _showPoiDetailSheet(detail.id);
   }
 
@@ -151,6 +178,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     ).whenComplete(() {
       if (mounted) {
         _pinController.setSelectedPoi(null);
+        _syncPinLayer(
+          visiblePois: ref.read(filteredPoisProvider),
+          completedBitset: ref.read(completedPoiBitsetProvider),
+        );
       }
     });
   }
@@ -181,6 +212,61 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     if (!_mapReady) return;
     HapticFeedback.selectionClick();
     _mapController.fitCamera(_initialCameraFit);
+  }
+
+  void _focusNextOpenPin() {
+    if (!_mapReady) return;
+    final shield = ref.read(storyShieldProvider);
+    final bitset = ref.read(completedPoiBitsetProvider);
+    final completedIds =
+        ref.read(completedPoiIdsProvider).valueOrNull ?? const <String>{};
+    final sessionPins = ref.read(sessionProfileProvider).checkedCardPins;
+    final center = _mapController.camera.center;
+    final centerX = center.longitude / AtlasPinLayer.crsScale;
+    final centerY = -center.latitude / AtlasPinLayer.crsScale;
+    final candidates = ref.read(poiIndexProvider).where((poi) {
+      return poi.storyChapter == shield.maxStoryChapter &&
+          shield.isVisible(
+            storyChapter: poi.storyChapter,
+            spoilerTier: poi.spoilerTier,
+          ) &&
+          !isPoiCompletedInBitset(bitset, poi.idx) &&
+          !completedIds.contains(poi.id) &&
+          !sessionPins.contains(poi.id);
+    }).toList()
+      ..sort((a, b) {
+        final aDistance =
+            (a.x - centerX) * (a.x - centerX) + (a.y - centerY) * (a.y - centerY);
+        final bDistance =
+            (b.x - centerX) * (b.x - centerX) + (b.y - centerY) * (b.y - centerY);
+        return aDistance.compareTo(bDistance);
+      });
+    if (candidates.isEmpty) {
+      final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isGerman
+                ? 'Keine offenen Pins in Kapitel ${shield.maxStoryChapter}.'
+                : 'No open pins in Chapter ${shield.maxStoryChapter}.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final nextPin = candidates.first;
+    HapticFeedback.lightImpact();
+    final target = AtlasPinLayer.defaultPoiToLatLng(nextPin);
+    _mapController.move(
+      target,
+      (_mapController.camera.zoom + 1.2).clamp(_minZoom, _maxZoom),
+    );
+    _pinController.setSelectedPoi(nextPin.id);
+    _syncPinLayer(
+      visiblePois: ref.read(filteredPoisProvider),
+      completedBitset: bitset,
+    );
   }
 
   Future<void> _applyQuickFilter(String filterKey) async {
@@ -541,6 +627,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           child: Column(
             children: [
               _MapControlButton(
+                icon: Icons.my_location,
+                tooltip: isGerman
+                    ? 'Nächsten offenen Pin finden'
+                    : 'Find next open pin',
+                onPressed: _focusNextOpenPin,
+              ),
+              const SizedBox(height: 6),
+              _MapControlButton(
                 icon: Icons.add,
                 tooltip: isGerman ? 'Hineinzoomen' : 'Zoom in',
                 onPressed: () => _zoomBy(0.7),
@@ -553,7 +647,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               ),
               const SizedBox(height: 6),
               _MapControlButton(
-                icon: Icons.my_location,
+                icon: Icons.zoom_out_map,
                 tooltip: isGerman ? 'Ansicht zurücksetzen' : 'Reset view',
                 onPressed: _resetCamera,
               ),
@@ -808,6 +902,9 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
                       poiId: detail.id,
                       isCompleted: !isCompleted,
                     );
+                await ref
+                    .read(sessionProfileProvider.notifier)
+                    .setRecentPin(detail.id, !isCompleted);
               },
             ),
           ],

@@ -122,11 +122,6 @@ class _AtlasPinPainter extends CustomPainter {
     ..strokeWidth = 2.2
     ..color = PalmGridTheme.textPrimary;
 
-  static final Paint _selectionRingPaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 3.0
-    ..color = PalmGridTheme.textPrimary;
-
   static final Paint _foundBadgePaint = Paint()
     ..style = PaintingStyle.fill
     ..color = const Color(0xFF32B879);
@@ -171,6 +166,7 @@ class _AtlasPinPainter extends CustomPainter {
         pois: pois,
         bitset: bitset,
         selectedId: selectedId,
+        selectionPulse: controller.selectionPulse,
         minX: minX,
         minY: minY,
         maxX: maxX,
@@ -182,6 +178,7 @@ class _AtlasPinPainter extends CustomPainter {
         pois: pois,
         bitset: bitset,
         selectedId: selectedId,
+        selectionPulse: controller.selectionPulse,
         minX: minX,
         minY: minY,
         maxX: maxX,
@@ -197,6 +194,7 @@ class _AtlasPinPainter extends CustomPainter {
     required List<PoiIndexEntry> pois,
     required Uint8List bitset,
     required String? selectedId,
+    required double selectionPulse,
     required double minX,
     required double minY,
     required double maxX,
@@ -272,8 +270,33 @@ class _AtlasPinPainter extends CustomPainter {
     }
 
     if (selectedOffset != null) {
-      canvas.drawCircle(selectedOffset, halfPin + 4.0, _selectionRingPaint);
+      _drawSelectionPulse(
+        canvas,
+        selectedOffset,
+        halfPin + 4.0,
+        selectionPulse,
+      );
     }
+  }
+
+  void _drawSelectionPulse(
+    Canvas canvas,
+    Offset center,
+    double baseRadius,
+    double pulse,
+  ) {
+    final radius = baseRadius + pulse * 10;
+    final alpha = (1 - pulse * 0.65).clamp(0.25, 1.0).toDouble();
+    final glow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 7
+      ..color = const Color(0xFF76F5D6).withValues(alpha: alpha * 0.22);
+    final neon = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..color = const Color(0xFF76F5D6).withValues(alpha: alpha);
+    canvas.drawCircle(center, radius, glow);
+    canvas.drawCircle(center, radius, neon);
   }
 
   void _drawMarkerOverlay(
@@ -359,6 +382,7 @@ class _AtlasPinPainter extends CustomPainter {
     required List<PoiIndexEntry> pois,
     required Uint8List bitset,
     required String? selectedId,
+    required double selectionPulse,
     required double minX,
     required double minY,
     required double maxX,
@@ -388,7 +412,12 @@ class _AtlasPinPainter extends CustomPainter {
     }
 
     if (selectedOffset != null) {
-      canvas.drawCircle(selectedOffset, radius + 4.5, _selectionRingPaint);
+      _drawSelectionPulse(
+        canvas,
+        selectedOffset,
+        radius + 4.5,
+        selectionPulse,
+      );
     }
   }
 

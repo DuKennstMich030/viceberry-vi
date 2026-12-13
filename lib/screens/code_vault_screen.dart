@@ -199,6 +199,7 @@ class _CodeVaultScreenState extends ConsumerState<CodeVaultScreen> {
                       isGerman: isGerman,
                       isFavorite: favoriteIds.contains(item.id),
                       currentChapter: shield.maxStoryChapter,
+                      onShowDetail: () => _showCodeDetail(item, lang, isGerman),
                       onToggleFavorite: () async {
                         HapticFeedback.selectionClick();
                         await ref
@@ -222,6 +223,34 @@ class _CodeVaultScreenState extends ConsumerState<CodeVaultScreen> {
                 ),
         ),
       ],
+    );
+  }
+
+  void _showCodeDetail(
+    SafeCodeModel item,
+    String lang,
+    bool isGerman,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: PalmGridTheme.surfaceBg,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (sheetContext) => _CodeDetailSheet(
+        item: item,
+        lang: lang,
+        isGerman: isGerman,
+        onJumpToMap: item.linkedPoiId == null || item.linkedPoiId!.isEmpty
+            ? null
+            : () {
+                ref
+                    .read(mapFocusRequestProvider.notifier)
+                    .focusPoi(item.linkedPoiId!);
+                Navigator.of(sheetContext).pop();
+              },
+      ),
     );
   }
 }
@@ -293,6 +322,7 @@ class _SafeCodeCard extends StatelessWidget {
     required this.isGerman,
     required this.isFavorite,
     required this.currentChapter,
+    required this.onShowDetail,
     required this.onToggleFavorite,
     this.onJumpToMap,
   });
@@ -302,6 +332,7 @@ class _SafeCodeCard extends StatelessWidget {
   final bool isGerman;
   final bool isFavorite;
   final int currentChapter;
+  final VoidCallback onShowDetail;
   final VoidCallback onToggleFavorite;
   final VoidCallback? onJumpToMap;
 
@@ -507,7 +538,238 @@ class _SafeCodeCard extends StatelessWidget {
                 ),
               ),
             ],
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: onShowDetail,
+                icon: const Icon(Icons.dialpad, size: 16),
+                label: Text(isGerman ? 'Code testen' : 'Test code'),
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CodeDetailSheet extends StatefulWidget {
+  const _CodeDetailSheet({
+    required this.item,
+    required this.lang,
+    required this.isGerman,
+    this.onJumpToMap,
+  });
+
+  final SafeCodeModel item;
+  final String lang;
+  final bool isGerman;
+  final VoidCallback? onJumpToMap;
+
+  @override
+  State<_CodeDetailSheet> createState() => _CodeDetailSheetState();
+}
+
+class _CodeDetailSheetState extends State<_CodeDetailSheet> {
+  String _entered = '';
+  bool? _matches;
+
+  void _pressDigit(String digit) {
+    HapticFeedback.lightImpact();
+    setState(() {
+      if (_entered.length < 12) _entered += digit;
+      _matches = null;
+    });
+  }
+
+  void _clear() {
+    HapticFeedback.lightImpact();
+    setState(() {
+      _entered = '';
+      _matches = null;
+    });
+  }
+
+  void _test() {
+    HapticFeedback.lightImpact();
+    setState(() {
+      _matches = widget.item.combinations.any(
+        (combination) => combination.code == _entered,
+      );
+    });
+  }
+
+  void _copyCode(String code) {
+    Clipboard.setData(ClipboardData(text: code));
+    HapticFeedback.lightImpact();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 1),
+        content: Text(
+          widget.isGerman ? 'Code $code kopiert' : 'Copied code $code',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final item = widget.item;
+    final isGerman = widget.isGerman;
+
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(item.title.bilingual(widget.lang),
+                  style: theme.textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text(
+                '${item.region.resolve(widget.lang)} · ${isGerman ? 'Kapitel' : 'Chapter'} ${item.storyChapter}',
+                style: theme.textTheme.bodySmall,
+              ),
+              if (item.focusHint.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  '${isGerman ? 'Hinweis' : 'Clue'}: ${item.focusHint.resolve(widget.lang)}',
+                ),
+              ],
+              if (item.reward.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  '${isGerman ? 'Belohnung' : 'Reward'}: ${item.reward.resolve(widget.lang)}',
+                ),
+              ],
+              const SizedBox(height: 16),
+              Text(
+                isGerman ? 'Kombinationen' : 'Combinations',
+                style: theme.textTheme.titleSmall,
+              ),
+              const SizedBox(height: 6),
+              ...item.combinations.map(
+                (combo) => Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        '${combo.label.resolve(widget.lang)}: ${combo.code}',
+                        style: const TextStyle(
+                          fontFamily: 'Anton',
+                          fontSize: 20,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: () => _copyCode(combo.code),
+                          icon: const Icon(Icons.copy, size: 16),
+                          label: Text(
+                            isGerman ? 'Code kopieren' : 'Copy code',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const Divider(height: 24),
+              Text(
+                isGerman ? 'Ziffernblock-Tester' : 'Combination tester',
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  color: PalmGridTheme.scaffoldBg,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  _entered.isEmpty ? '—' : _entered,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Anton',
+                    fontSize: 28,
+                    letterSpacing: 5,
+                  ),
+                ),
+              ),
+              if (_matches != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  _matches!
+                      ? (isGerman ? 'Code korrekt' : 'Code accepted')
+                      : (isGerman ? 'Code stimmt nicht' : 'Incorrect code'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _matches!
+                        ? PalmGridTheme.oceanAccent
+                        : PalmGridTheme.coralAccent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+              for (final row in const ['123', '456', '789'])
+                Row(
+                  children: [
+                    for (final digit in row.split(''))
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: OutlinedButton(
+                            onPressed: () => _pressDigit(digit),
+                            child: Text(digit),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _clear,
+                      child: Text(isGerman ? 'Löschen' : 'Clear'),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: OutlinedButton(
+                        onPressed: () => _pressDigit('0'),
+                        child: const Text('0'),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: _test,
+                      child: Text(isGerman ? 'Prüfen' : 'Check'),
+                    ),
+                  ),
+                ],
+              ),
+              if (widget.onJumpToMap != null) ...[
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: widget.onJumpToMap,
+                  icon: const Icon(Icons.location_on_outlined),
+                  label: Text(isGerman ? 'Auf Karte zeigen' : 'Show on Map'),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

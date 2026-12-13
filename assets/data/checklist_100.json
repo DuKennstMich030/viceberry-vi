@@ -449,6 +449,134 @@
       "unit": "count",
       "storyChapter": 1,
       "linkedPoiCategoryKey": "waink_scan"
+    },
+    {
+      "id": "chk_ultimate_01",
+      "group": "story_and_jobs",
+      "title": {
+        "de": "Kapitel-Übergänge dokumentieren",
+        "en": "Track Chapter Transitions"
+      },
+      "note": {
+        "de": "Alle fünf Kapitelübergänge im Story-Shield protokollieren.",
+        "en": "Record all five chapter transitions in the Story Shield."
+      },
+      "requiredCount": 5,
+      "totalAvailable": 5,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_ultimate_02",
+      "group": "story_and_jobs",
+      "title": {
+        "de": "Verpassbare Nebenaufgaben prüfen",
+        "en": "Review Missable Side Tasks"
+      },
+      "note": {
+        "de": "Vor jedem Kapitelwechsel die verpassbaren Nebenaufgaben kontrollieren.",
+        "en": "Review missable side tasks before each chapter transition."
+      },
+      "requiredCount": 12,
+      "totalAvailable": 12,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_ultimate_03",
+      "group": "robberies_and_fences",
+      "title": {
+        "de": "Versteckte Tresore durchsuchen",
+        "en": "Search Hidden Safes"
+      },
+      "note": {
+        "de": "Alle markierten Safe-Orte in der Offline-Karte prüfen.",
+        "en": "Check every marked safe location on the offline map."
+      },
+      "requiredCount": 20,
+      "totalAvailable": 20,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_ultimate_04",
+      "group": "mandatory_activities",
+      "title": {
+        "de": "Waffenverstecke entdecken",
+        "en": "Discover Weapon Stashes"
+      },
+      "note": {
+        "de": "Waffenfunde in allen markierten Regionen abhaken.",
+        "en": "Check off weapon stashes across all marked regions."
+      },
+      "requiredCount": 8,
+      "totalAvailable": 8,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_ultimate_05",
+      "group": "challenges_races_stunts",
+      "title": {
+        "de": "Leonida-Keys erkunden",
+        "en": "Explore the Leonida Keys"
+      },
+      "note": {
+        "de": "Alle markierten Erkundungsziele der Keys besuchen.",
+        "en": "Visit all marked exploration spots in the Keys."
+      },
+      "requiredCount": 8,
+      "totalAvailable": 8,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_ultimate_06",
+      "group": "collectibles_and_cards",
+      "title": {
+        "de": "Easter Eggs entdecken",
+        "en": "Discover Easter Eggs"
+      },
+      "note": {
+        "de": "Die markierten Easter Eggs und Geheimnisse finden.",
+        "en": "Find the marked Easter eggs and secrets."
+      },
+      "requiredCount": 12,
+      "totalAvailable": 12,
+      "unit": "count",
+      "storyChapter": 1
+    },
+    {
+      "id": "chk_ultimate_07",
+      "group": "collectibles_and_cards",
+      "title": {
+        "de": "Sammelobjekte in Starfish Island",
+        "en": "Starfish Island Collectibles"
+      },
+      "note": {
+        "de": "Die markierten Sammelobjekte auf Starfish Island prüfen.",
+        "en": "Check the marked collectibles on Starfish Island."
+      },
+      "requiredCount": 8,
+      "totalAvailable": 8,
+      "unit": "count",
+      "storyChapter": 3
+    },
+    {
+      "id": "chk_ultimate_08",
+      "group": "scans_and_wildlife",
+      "title": {
+        "de": "Ocean-Drive-Scans",
+        "en": "Ocean Drive Scans"
+      },
+      "note": {
+        "de": "Alle markierten Smartphone-Scanpunkte auf Ocean Drive prüfen.",
+        "en": "Check all marked phone scan spots on Ocean Drive."
+      },
+      "requiredCount": 8,
+      "totalAvailable": 8,
+      "unit": "count",
+      "storyChapter": 2
     }
   ],
   "cardSets": [
@@ -548,6 +676,384 @@
       "tier": "silver",
       "isSecret": true,
       "storyChapter": 3
+    },
+    {
+      "id": "trophy_leonida_chronicle_01",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 01",
+        "en": "Unverified Guide Tracker 01"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "bronze",
+      "isSecret": false,
+      "storyChapter": 1
+    },
+    {
+      "id": "trophy_leonida_chronicle_02",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 02",
+        "en": "Unverified Guide Tracker 02"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "bronze",
+      "isSecret": false,
+      "storyChapter": 1
+    },
+    {
+      "id": "trophy_leonida_chronicle_03",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 03",
+        "en": "Unverified Guide Tracker 03"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "bronze",
+      "isSecret": false,
+      "storyChapter": 1
+    },
+    {
+      "id": "trophy_leonida_chronicle_04",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 04",
+        "en": "Unverified Guide Tracker 04"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "bronze",
+      "isSecret": false,
+      "storyChapter": 1
+    },
+    {
+      "id": "trophy_leonida_chronicle_05",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 05",
+        "en": "Unverified Guide Tracker 05"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "bronze",
+      "isSecret": true,
+      "storyChapter": 1
+    },
+    {
+      "id": "trophy_leonida_chronicle_06",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 06",
+        "en": "Unverified Guide Tracker 06"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "bronze",
+      "isSecret": false,
+      "storyChapter": 1
+    },
+    {
+      "id": "trophy_leonida_chronicle_07",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 07",
+        "en": "Unverified Guide Tracker 07"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "bronze",
+      "isSecret": false,
+      "storyChapter": 2
+    },
+    {
+      "id": "trophy_leonida_chronicle_08",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 08",
+        "en": "Unverified Guide Tracker 08"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "bronze",
+      "isSecret": false,
+      "storyChapter": 2
+    },
+    {
+      "id": "trophy_leonida_chronicle_09",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 09",
+        "en": "Unverified Guide Tracker 09"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "bronze",
+      "isSecret": false,
+      "storyChapter": 2
+    },
+    {
+      "id": "trophy_leonida_chronicle_10",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 10",
+        "en": "Unverified Guide Tracker 10"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "bronze",
+      "isSecret": true,
+      "storyChapter": 2
+    },
+    {
+      "id": "trophy_leonida_chronicle_11",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 11",
+        "en": "Unverified Guide Tracker 11"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "silver",
+      "isSecret": false,
+      "storyChapter": 2
+    },
+    {
+      "id": "trophy_leonida_chronicle_12",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 12",
+        "en": "Unverified Guide Tracker 12"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "silver",
+      "isSecret": false,
+      "storyChapter": 2
+    },
+    {
+      "id": "trophy_leonida_chronicle_13",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 13",
+        "en": "Unverified Guide Tracker 13"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "silver",
+      "isSecret": false,
+      "storyChapter": 3
+    },
+    {
+      "id": "trophy_leonida_chronicle_14",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 14",
+        "en": "Unverified Guide Tracker 14"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "silver",
+      "isSecret": false,
+      "storyChapter": 3
+    },
+    {
+      "id": "trophy_leonida_chronicle_15",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 15",
+        "en": "Unverified Guide Tracker 15"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "silver",
+      "isSecret": true,
+      "storyChapter": 3
+    },
+    {
+      "id": "trophy_leonida_chronicle_16",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 16",
+        "en": "Unverified Guide Tracker 16"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "silver",
+      "isSecret": false,
+      "storyChapter": 3
+    },
+    {
+      "id": "trophy_leonida_chronicle_17",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 17",
+        "en": "Unverified Guide Tracker 17"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "silver",
+      "isSecret": false,
+      "storyChapter": 3
+    },
+    {
+      "id": "trophy_leonida_chronicle_18",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 18",
+        "en": "Unverified Guide Tracker 18"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "silver",
+      "isSecret": false,
+      "storyChapter": 3
+    },
+    {
+      "id": "trophy_leonida_chronicle_19",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 19",
+        "en": "Unverified Guide Tracker 19"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "silver",
+      "isSecret": false,
+      "storyChapter": 4
+    },
+    {
+      "id": "trophy_leonida_chronicle_20",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 20",
+        "en": "Unverified Guide Tracker 20"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "silver",
+      "isSecret": true,
+      "storyChapter": 4
+    },
+    {
+      "id": "trophy_leonida_chronicle_21",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 21",
+        "en": "Unverified Guide Tracker 21"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "gold",
+      "isSecret": false,
+      "storyChapter": 4
+    },
+    {
+      "id": "trophy_leonida_chronicle_22",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 22",
+        "en": "Unverified Guide Tracker 22"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "gold",
+      "isSecret": false,
+      "storyChapter": 4
+    },
+    {
+      "id": "trophy_leonida_chronicle_23",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 23",
+        "en": "Unverified Guide Tracker 23"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "gold",
+      "isSecret": false,
+      "storyChapter": 4
+    },
+    {
+      "id": "trophy_leonida_chronicle_24",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 24",
+        "en": "Unverified Guide Tracker 24"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "gold",
+      "isSecret": false,
+      "storyChapter": 4
+    },
+    {
+      "id": "trophy_leonida_chronicle_25",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 25",
+        "en": "Unverified Guide Tracker 25"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "gold",
+      "isSecret": true,
+      "storyChapter": 5
+    },
+    {
+      "id": "trophy_leonida_chronicle_26",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 26",
+        "en": "Unverified Guide Tracker 26"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "gold",
+      "isSecret": false,
+      "storyChapter": 5
+    },
+    {
+      "id": "trophy_leonida_chronicle_27",
+      "title": {
+        "de": "Unbestätigter Leitfaden-Tracker 27",
+        "en": "Unverified Guide Tracker 27"
+      },
+      "description": {
+        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
+        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+      },
+      "tier": "gold",
+      "isSecret": false,
+      "storyChapter": 5
     }
   ]
 }

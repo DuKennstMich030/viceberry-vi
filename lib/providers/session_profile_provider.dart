@@ -20,6 +20,7 @@ class SessionProfileState {
     required this.sessionRunning,
     required this.fieldNotes,
     required this.checkedCardPins,
+    required this.recentPinIds,
   });
 
   final String playerName;
@@ -32,6 +33,7 @@ class SessionProfileState {
   final bool sessionRunning;
   final String fieldNotes;
   final Set<String> checkedCardPins;
+  final List<String> recentPinIds;
 
   SessionProfileState copyWith({
     String? playerName,
@@ -44,6 +46,7 @@ class SessionProfileState {
     bool? sessionRunning,
     String? fieldNotes,
     Set<String>? checkedCardPins,
+    List<String>? recentPinIds,
   }) {
     return SessionProfileState(
       playerName: playerName ?? this.playerName,
@@ -56,6 +59,7 @@ class SessionProfileState {
       sessionRunning: sessionRunning ?? this.sessionRunning,
       fieldNotes: fieldNotes ?? this.fieldNotes,
       checkedCardPins: checkedCardPins ?? this.checkedCardPins,
+      recentPinIds: recentPinIds ?? this.recentPinIds,
     );
   }
 }
@@ -71,6 +75,7 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
   static const String _sessionStartedAtKey = 'session_timer_started_at_ms';
   static const String _fieldNotesKey = 'session_field_notes';
   static const String _checkedPinsKey = 'session_checked_card_pins';
+  static const String _recentPinsKey = 'session_recent_pins';
 
   Timer? _timer;
   int? _sessionStartedAtMillis;
@@ -107,6 +112,9 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
       fieldNotes: prefs.getString(_fieldNotesKey) ?? '',
       checkedCardPins: Set<String>.unmodifiable(
         prefs.getStringList(_checkedPinsKey) ?? const <String>[],
+      ),
+      recentPinIds: List<String>.unmodifiable(
+        prefs.getStringList(_recentPinsKey) ?? const <String>[],
       ),
     );
   }
@@ -236,6 +244,21 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
     await ref
         .read(sharedPreferencesProvider)
         .setStringList(_checkedPinsKey, immutablePins.toList()..sort());
+    await setRecentPin(normalized, checked);
+  }
+
+  Future<void> setRecentPin(String pinId, bool checked) async {
+    final normalized = pinId.trim();
+    if (normalized.isEmpty) return;
+    final pins = List<String>.from(state.recentPinIds)
+      ..remove(normalized);
+    if (checked) pins.insert(0, normalized);
+    if (pins.length > 10) pins.removeRange(10, pins.length);
+    final immutablePins = List<String>.unmodifiable(pins);
+    state = state.copyWith(recentPinIds: immutablePins);
+    await ref
+        .read(sharedPreferencesProvider)
+        .setStringList(_recentPinsKey, immutablePins);
   }
 
   Future<void> toggleCardPin(String pinId) =>

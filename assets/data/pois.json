@@ -546,6 +546,1798 @@
         "de": "Geheim-Radiosender „The Vault“",
         "en": "Secret radio station 'The Vault'"
       }
+    },
+    {
+      "idx": 21,
+      "id": "poi_vice_beach_safe_01",
+      "category": "safe",
+      "regionId": "vice_beach",
+      "x": 680.0,
+      "y": 205.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Vice Beach: Safe 01",
+        "en": "Vice Beach: Safe 01"
+      },
+      "description": {
+        "de": "Safe im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Safe in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Notiz am Fundort prüfen.",
+        "en": "Read the note at the location."
+      },
+      "reward": {
+        "de": "Bargeld und Wertgegenstände",
+        "en": "Cash and valuables"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 22,
+      "id": "poi_vice_beach_missable_02",
+      "category": "missable",
+      "regionId": "vice_beach",
+      "x": 710.0,
+      "y": 225.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": true,
+      "title": {
+        "de": "Vice Beach: Verpassbarer Vorrat 02",
+        "en": "Vice Beach: Missable cache 02"
+      },
+      "description": {
+        "de": "Verpassbarer Vorrat im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Missable cache in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Vor dem Kapitelwechsel sichern.",
+        "en": "Collect it before advancing the chapter."
+      },
+      "reward": {
+        "de": "Einmaliger Vorrat",
+        "en": "One-time cache"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 23,
+      "id": "poi_vice_beach_collectible_card_03",
+      "category": "collectible_card",
+      "regionId": "vice_beach",
+      "x": 740.0,
+      "y": 245.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Vice Beach: Sammelobjekt 03",
+        "en": "Vice Beach: Collectible 03"
+      },
+      "description": {
+        "de": "Sammelobjekt im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Collectible in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Um den markierten Bereich absuchen.",
+        "en": "Search around the marked area."
+      },
+      "reward": {
+        "de": "Sammelobjekt für den Fortschritt",
+        "en": "Progress collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 24,
+      "id": "poi_vice_beach_weapon_04",
+      "category": "weapon",
+      "regionId": "vice_beach",
+      "x": 770.0,
+      "y": 265.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Vice Beach: Waffenversteck 04",
+        "en": "Vice Beach: Weapon stash 04"
+      },
+      "description": {
+        "de": "Waffenversteck im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Weapon stash in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Hinter dem auffälligen Objekt nachsehen.",
+        "en": "Check behind the distinctive landmark."
+      },
+      "reward": {
+        "de": "Waffe und Munition",
+        "en": "Weapon and ammunition"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 25,
+      "id": "poi_vice_beach_underwater_05",
+      "category": "underwater",
+      "regionId": "vice_beach",
+      "x": 690.0,
+      "y": 285.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": false,
+      "title": {
+        "de": "Vice Beach: Unterwasser-Fund 05",
+        "en": "Vice Beach: Underwater cache 05"
+      },
+      "description": {
+        "de": "Unterwasser-Fund im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Underwater cache in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Unter der Wasseroberfläche nachsehen.",
+        "en": "Search below the waterline."
+      },
+      "reward": {
+        "de": "Unterwasser-Sammelobjekt",
+        "en": "Underwater collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 26,
+      "id": "poi_vice_beach_waink_scan_06",
+      "category": "waink_scan",
+      "regionId": "vice_beach",
+      "x": 730.0,
+      "y": 215.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Vice Beach: Easter-Egg-Scan 06",
+        "en": "Vice Beach: Easter egg scan 06"
+      },
+      "description": {
+        "de": "Easter-Egg-Scan im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Easter egg scan in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Das Motiv mit dem Smartphone scannen.",
+        "en": "Scan the motif with the in-game phone."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 27,
+      "id": "poi_vice_beach_other_07",
+      "category": "other",
+      "regionId": "vice_beach",
+      "x": 760.0,
+      "y": 235.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Vice Beach: Verstecktes Easter Egg 07",
+        "en": "Vice Beach: Hidden Easter egg 07"
+      },
+      "description": {
+        "de": "Verstecktes Easter Egg im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Hidden Easter egg in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Umgebung und nahegelegene Hinweise prüfen.",
+        "en": "Inspect the surroundings and nearby clues."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 28,
+      "id": "poi_vice_beach_keypad_door_08",
+      "category": "keypad_door",
+      "regionId": "vice_beach",
+      "x": 700.0,
+      "y": 255.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Vice Beach: Verschlossener Zugang 08",
+        "en": "Vice Beach: Locked access 08"
+      },
+      "description": {
+        "de": "Verschlossener Zugang im Gebiet Vice Beach. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Locked access in Vice Beach. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Zugangshinweis in der Nähe suchen.",
+        "en": "Look for an access clue nearby."
+      },
+      "reward": {
+        "de": "Zugang zu einem versteckten Bereich",
+        "en": "Access to a hidden area"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 29,
+      "id": "poi_ocean_drive_safe_01",
+      "category": "safe",
+      "regionId": "ocean_drive",
+      "x": 650.0,
+      "y": 290.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Ocean Drive: Safe 01",
+        "en": "Ocean Drive: Safe 01"
+      },
+      "description": {
+        "de": "Safe im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Safe in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Notiz am Fundort prüfen.",
+        "en": "Read the note at the location."
+      },
+      "reward": {
+        "de": "Bargeld und Wertgegenstände",
+        "en": "Cash and valuables"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 30,
+      "id": "poi_ocean_drive_missable_02",
+      "category": "missable",
+      "regionId": "ocean_drive",
+      "x": 680.0,
+      "y": 310.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": true,
+      "title": {
+        "de": "Ocean Drive: Verpassbarer Vorrat 02",
+        "en": "Ocean Drive: Missable cache 02"
+      },
+      "description": {
+        "de": "Verpassbarer Vorrat im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Missable cache in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Vor dem Kapitelwechsel sichern.",
+        "en": "Collect it before advancing the chapter."
+      },
+      "reward": {
+        "de": "Einmaliger Vorrat",
+        "en": "One-time cache"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 31,
+      "id": "poi_ocean_drive_collectible_card_03",
+      "category": "collectible_card",
+      "regionId": "ocean_drive",
+      "x": 710.0,
+      "y": 330.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Ocean Drive: Sammelobjekt 03",
+        "en": "Ocean Drive: Collectible 03"
+      },
+      "description": {
+        "de": "Sammelobjekt im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Collectible in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Um den markierten Bereich absuchen.",
+        "en": "Search around the marked area."
+      },
+      "reward": {
+        "de": "Sammelobjekt für den Fortschritt",
+        "en": "Progress collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 32,
+      "id": "poi_ocean_drive_weapon_04",
+      "category": "weapon",
+      "regionId": "ocean_drive",
+      "x": 740.0,
+      "y": 295.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": false,
+      "title": {
+        "de": "Ocean Drive: Waffenversteck 04",
+        "en": "Ocean Drive: Weapon stash 04"
+      },
+      "description": {
+        "de": "Waffenversteck im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Weapon stash in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Hinter dem auffälligen Objekt nachsehen.",
+        "en": "Check behind the distinctive landmark."
+      },
+      "reward": {
+        "de": "Waffe und Munition",
+        "en": "Weapon and ammunition"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 33,
+      "id": "poi_ocean_drive_underwater_05",
+      "category": "underwater",
+      "regionId": "ocean_drive",
+      "x": 765.0,
+      "y": 320.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Ocean Drive: Unterwasser-Fund 05",
+        "en": "Ocean Drive: Underwater cache 05"
+      },
+      "description": {
+        "de": "Unterwasser-Fund im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Underwater cache in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Unter der Wasseroberfläche nachsehen.",
+        "en": "Search below the waterline."
+      },
+      "reward": {
+        "de": "Unterwasser-Sammelobjekt",
+        "en": "Underwater collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 34,
+      "id": "poi_ocean_drive_waink_scan_06",
+      "category": "waink_scan",
+      "regionId": "ocean_drive",
+      "x": 670.0,
+      "y": 275.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Ocean Drive: Easter-Egg-Scan 06",
+        "en": "Ocean Drive: Easter egg scan 06"
+      },
+      "description": {
+        "de": "Easter-Egg-Scan im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Easter egg scan in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Das Motiv mit dem Smartphone scannen.",
+        "en": "Scan the motif with the in-game phone."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 35,
+      "id": "poi_ocean_drive_other_07",
+      "category": "other",
+      "regionId": "ocean_drive",
+      "x": 720.0,
+      "y": 285.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Ocean Drive: Verstecktes Easter Egg 07",
+        "en": "Ocean Drive: Hidden Easter egg 07"
+      },
+      "description": {
+        "de": "Verstecktes Easter Egg im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Hidden Easter egg in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Umgebung und nahegelegene Hinweise prüfen.",
+        "en": "Inspect the surroundings and nearby clues."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 36,
+      "id": "poi_ocean_drive_keypad_door_08",
+      "category": "keypad_door",
+      "regionId": "ocean_drive",
+      "x": 750.0,
+      "y": 340.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Ocean Drive: Verschlossener Zugang 08",
+        "en": "Ocean Drive: Locked access 08"
+      },
+      "description": {
+        "de": "Verschlossener Zugang im Gebiet Ocean Drive. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Locked access in Ocean Drive. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Zugangshinweis in der Nähe suchen.",
+        "en": "Look for an access clue nearby."
+      },
+      "reward": {
+        "de": "Zugang zu einem versteckten Bereich",
+        "en": "Access to a hidden area"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 37,
+      "id": "poi_downtown_vice_safe_01",
+      "category": "safe",
+      "regionId": "downtown_vice",
+      "x": 690.0,
+      "y": 365.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Downtown Vice: Safe 01",
+        "en": "Downtown Vice: Safe 01"
+      },
+      "description": {
+        "de": "Safe im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Safe in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Notiz am Fundort prüfen.",
+        "en": "Read the note at the location."
+      },
+      "reward": {
+        "de": "Bargeld und Wertgegenstände",
+        "en": "Cash and valuables"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 38,
+      "id": "poi_downtown_vice_missable_02",
+      "category": "missable",
+      "regionId": "downtown_vice",
+      "x": 720.0,
+      "y": 390.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": true,
+      "title": {
+        "de": "Downtown Vice: Verpassbarer Vorrat 02",
+        "en": "Downtown Vice: Missable cache 02"
+      },
+      "description": {
+        "de": "Verpassbarer Vorrat im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Missable cache in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Vor dem Kapitelwechsel sichern.",
+        "en": "Collect it before advancing the chapter."
+      },
+      "reward": {
+        "de": "Einmaliger Vorrat",
+        "en": "One-time cache"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 39,
+      "id": "poi_downtown_vice_collectible_card_03",
+      "category": "collectible_card",
+      "regionId": "downtown_vice",
+      "x": 750.0,
+      "y": 415.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": false,
+      "title": {
+        "de": "Downtown Vice: Sammelobjekt 03",
+        "en": "Downtown Vice: Collectible 03"
+      },
+      "description": {
+        "de": "Sammelobjekt im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Collectible in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Um den markierten Bereich absuchen.",
+        "en": "Search around the marked area."
+      },
+      "reward": {
+        "de": "Sammelobjekt für den Fortschritt",
+        "en": "Progress collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 40,
+      "id": "poi_downtown_vice_weapon_04",
+      "category": "weapon",
+      "regionId": "downtown_vice",
+      "x": 780.0,
+      "y": 440.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Downtown Vice: Waffenversteck 04",
+        "en": "Downtown Vice: Weapon stash 04"
+      },
+      "description": {
+        "de": "Waffenversteck im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Weapon stash in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Hinter dem auffälligen Objekt nachsehen.",
+        "en": "Check behind the distinctive landmark."
+      },
+      "reward": {
+        "de": "Waffe und Munition",
+        "en": "Weapon and ammunition"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 41,
+      "id": "poi_downtown_vice_underwater_05",
+      "category": "underwater",
+      "regionId": "downtown_vice",
+      "x": 700.0,
+      "y": 430.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Downtown Vice: Unterwasser-Fund 05",
+        "en": "Downtown Vice: Underwater cache 05"
+      },
+      "description": {
+        "de": "Unterwasser-Fund im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Underwater cache in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Unter der Wasseroberfläche nachsehen.",
+        "en": "Search below the waterline."
+      },
+      "reward": {
+        "de": "Unterwasser-Sammelobjekt",
+        "en": "Underwater collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 42,
+      "id": "poi_downtown_vice_waink_scan_06",
+      "category": "waink_scan",
+      "regionId": "downtown_vice",
+      "x": 740.0,
+      "y": 360.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Downtown Vice: Easter-Egg-Scan 06",
+        "en": "Downtown Vice: Easter egg scan 06"
+      },
+      "description": {
+        "de": "Easter-Egg-Scan im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Easter egg scan in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Das Motiv mit dem Smartphone scannen.",
+        "en": "Scan the motif with the in-game phone."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 43,
+      "id": "poi_downtown_vice_other_07",
+      "category": "other",
+      "regionId": "downtown_vice",
+      "x": 770.0,
+      "y": 390.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Downtown Vice: Verstecktes Easter Egg 07",
+        "en": "Downtown Vice: Hidden Easter egg 07"
+      },
+      "description": {
+        "de": "Verstecktes Easter Egg im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Hidden Easter egg in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Umgebung und nahegelegene Hinweise prüfen.",
+        "en": "Inspect the surroundings and nearby clues."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 44,
+      "id": "poi_downtown_vice_keypad_door_08",
+      "category": "keypad_door",
+      "regionId": "downtown_vice",
+      "x": 800.0,
+      "y": 420.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": false,
+      "title": {
+        "de": "Downtown Vice: Verschlossener Zugang 08",
+        "en": "Downtown Vice: Locked access 08"
+      },
+      "description": {
+        "de": "Verschlossener Zugang im Gebiet Downtown Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Locked access in Downtown Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Zugangshinweis in der Nähe suchen.",
+        "en": "Look for an access clue nearby."
+      },
+      "reward": {
+        "de": "Zugang zu einem versteckten Bereich",
+        "en": "Access to a hidden area"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 45,
+      "id": "poi_port_vice_safe_01",
+      "category": "safe",
+      "regionId": "port_vice",
+      "x": 790.0,
+      "y": 490.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Port Vice: Safe 01",
+        "en": "Port Vice: Safe 01"
+      },
+      "description": {
+        "de": "Safe im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Safe in Port Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Notiz am Fundort prüfen.",
+        "en": "Read the note at the location."
+      },
+      "reward": {
+        "de": "Bargeld und Wertgegenstände",
+        "en": "Cash and valuables"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 46,
+      "id": "poi_port_vice_missable_02",
+      "category": "missable",
+      "regionId": "port_vice",
+      "x": 820.0,
+      "y": 520.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": true,
+      "title": {
+        "de": "Port Vice: Verpassbarer Vorrat 02",
+        "en": "Port Vice: Missable cache 02"
+      },
+      "description": {
+        "de": "Verpassbarer Vorrat im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Missable cache in Port Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Vor dem Kapitelwechsel sichern.",
+        "en": "Collect it before advancing the chapter."
+      },
+      "reward": {
+        "de": "Einmaliger Vorrat",
+        "en": "One-time cache"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 47,
+      "id": "poi_port_vice_collectible_card_03",
+      "category": "collectible_card",
+      "regionId": "port_vice",
+      "x": 850.0,
+      "y": 550.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Port Vice: Sammelobjekt 03",
+        "en": "Port Vice: Collectible 03"
+      },
+      "description": {
+        "de": "Sammelobjekt im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Collectible in Port Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Um den markierten Bereich absuchen.",
+        "en": "Search around the marked area."
+      },
+      "reward": {
+        "de": "Sammelobjekt für den Fortschritt",
+        "en": "Progress collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 48,
+      "id": "poi_port_vice_weapon_04",
+      "category": "weapon",
+      "regionId": "port_vice",
+      "x": 800.0,
+      "y": 580.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Port Vice: Waffenversteck 04",
+        "en": "Port Vice: Weapon stash 04"
+      },
+      "description": {
+        "de": "Waffenversteck im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Weapon stash in Port Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Hinter dem auffälligen Objekt nachsehen.",
+        "en": "Check behind the distinctive landmark."
+      },
+      "reward": {
+        "de": "Waffe und Munition",
+        "en": "Weapon and ammunition"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 49,
+      "id": "poi_port_vice_underwater_05",
+      "category": "underwater",
+      "regionId": "port_vice",
+      "x": 830.0,
+      "y": 610.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Port Vice: Unterwasser-Fund 05",
+        "en": "Port Vice: Underwater cache 05"
+      },
+      "description": {
+        "de": "Unterwasser-Fund im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Underwater cache in Port Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Unter der Wasseroberfläche nachsehen.",
+        "en": "Search below the waterline."
+      },
+      "reward": {
+        "de": "Unterwasser-Sammelobjekt",
+        "en": "Underwater collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 50,
+      "id": "poi_port_vice_waink_scan_06",
+      "category": "waink_scan",
+      "regionId": "port_vice",
+      "x": 860.0,
+      "y": 535.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Port Vice: Easter-Egg-Scan 06",
+        "en": "Port Vice: Easter egg scan 06"
+      },
+      "description": {
+        "de": "Easter-Egg-Scan im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Easter egg scan in Port Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Das Motiv mit dem Smartphone scannen.",
+        "en": "Scan the motif with the in-game phone."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 51,
+      "id": "poi_port_vice_other_07",
+      "category": "other",
+      "regionId": "port_vice",
+      "x": 810.0,
+      "y": 560.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": false,
+      "title": {
+        "de": "Port Vice: Verstecktes Easter Egg 07",
+        "en": "Port Vice: Hidden Easter egg 07"
+      },
+      "description": {
+        "de": "Verstecktes Easter Egg im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Hidden Easter egg in Port Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Umgebung und nahegelegene Hinweise prüfen.",
+        "en": "Inspect the surroundings and nearby clues."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 52,
+      "id": "poi_port_vice_keypad_door_08",
+      "category": "keypad_door",
+      "regionId": "port_vice",
+      "x": 840.0,
+      "y": 590.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Port Vice: Verschlossener Zugang 08",
+        "en": "Port Vice: Locked access 08"
+      },
+      "description": {
+        "de": "Verschlossener Zugang im Gebiet Port Vice. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Locked access in Port Vice. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Zugangshinweis in der Nähe suchen.",
+        "en": "Look for an access clue nearby."
+      },
+      "reward": {
+        "de": "Zugang zu einem versteckten Bereich",
+        "en": "Access to a hidden area"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 53,
+      "id": "poi_starfish_island_safe_01",
+      "category": "safe",
+      "regionId": "starfish_island",
+      "x": 820.0,
+      "y": 360.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": false,
+      "title": {
+        "de": "Starfish Island: Safe 01",
+        "en": "Starfish Island: Safe 01"
+      },
+      "description": {
+        "de": "Safe im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Safe in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Notiz am Fundort prüfen.",
+        "en": "Read the note at the location."
+      },
+      "reward": {
+        "de": "Bargeld und Wertgegenstände",
+        "en": "Cash and valuables"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 54,
+      "id": "poi_starfish_island_missable_02",
+      "category": "missable",
+      "regionId": "starfish_island",
+      "x": 830.0,
+      "y": 355.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": true,
+      "title": {
+        "de": "Starfish Island: Verpassbarer Vorrat 02",
+        "en": "Starfish Island: Missable cache 02"
+      },
+      "description": {
+        "de": "Verpassbarer Vorrat im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Missable cache in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Vor dem Kapitelwechsel sichern.",
+        "en": "Collect it before advancing the chapter."
+      },
+      "reward": {
+        "de": "Einmaliger Vorrat",
+        "en": "One-time cache"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 55,
+      "id": "poi_starfish_island_collectible_card_03",
+      "category": "collectible_card",
+      "regionId": "starfish_island",
+      "x": 842.0,
+      "y": 360.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Starfish Island: Sammelobjekt 03",
+        "en": "Starfish Island: Collectible 03"
+      },
+      "description": {
+        "de": "Sammelobjekt im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Collectible in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Um den markierten Bereich absuchen.",
+        "en": "Search around the marked area."
+      },
+      "reward": {
+        "de": "Sammelobjekt für den Fortschritt",
+        "en": "Progress collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 56,
+      "id": "poi_starfish_island_weapon_04",
+      "category": "weapon",
+      "regionId": "starfish_island",
+      "x": 854.0,
+      "y": 365.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Starfish Island: Waffenversteck 04",
+        "en": "Starfish Island: Weapon stash 04"
+      },
+      "description": {
+        "de": "Waffenversteck im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Weapon stash in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Hinter dem auffälligen Objekt nachsehen.",
+        "en": "Check behind the distinctive landmark."
+      },
+      "reward": {
+        "de": "Waffe und Munition",
+        "en": "Weapon and ammunition"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 57,
+      "id": "poi_starfish_island_underwater_05",
+      "category": "underwater",
+      "regionId": "starfish_island",
+      "x": 822.0,
+      "y": 375.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Starfish Island: Unterwasser-Fund 05",
+        "en": "Starfish Island: Underwater cache 05"
+      },
+      "description": {
+        "de": "Unterwasser-Fund im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Underwater cache in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Unter der Wasseroberfläche nachsehen.",
+        "en": "Search below the waterline."
+      },
+      "reward": {
+        "de": "Unterwasser-Sammelobjekt",
+        "en": "Underwater collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 58,
+      "id": "poi_starfish_island_waink_scan_06",
+      "category": "waink_scan",
+      "regionId": "starfish_island",
+      "x": 836.0,
+      "y": 380.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": false,
+      "title": {
+        "de": "Starfish Island: Easter-Egg-Scan 06",
+        "en": "Starfish Island: Easter egg scan 06"
+      },
+      "description": {
+        "de": "Easter-Egg-Scan im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Easter egg scan in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Das Motiv mit dem Smartphone scannen.",
+        "en": "Scan the motif with the in-game phone."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 59,
+      "id": "poi_starfish_island_other_07",
+      "category": "other",
+      "regionId": "starfish_island",
+      "x": 850.0,
+      "y": 385.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Starfish Island: Verstecktes Easter Egg 07",
+        "en": "Starfish Island: Hidden Easter egg 07"
+      },
+      "description": {
+        "de": "Verstecktes Easter Egg im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Hidden Easter egg in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Umgebung und nahegelegene Hinweise prüfen.",
+        "en": "Inspect the surroundings and nearby clues."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 60,
+      "id": "poi_starfish_island_keypad_door_08",
+      "category": "keypad_door",
+      "regionId": "starfish_island",
+      "x": 860.0,
+      "y": 370.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Starfish Island: Verschlossener Zugang 08",
+        "en": "Starfish Island: Locked access 08"
+      },
+      "description": {
+        "de": "Verschlossener Zugang im Gebiet Starfish Island. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Locked access in Starfish Island. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Zugangshinweis in der Nähe suchen.",
+        "en": "Look for an access clue nearby."
+      },
+      "reward": {
+        "de": "Zugang zu einem versteckten Bereich",
+        "en": "Access to a hidden area"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 61,
+      "id": "poi_grassrivers_safe_01",
+      "category": "safe",
+      "regionId": "grassrivers",
+      "x": 300.0,
+      "y": 610.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Grassrivers: Safe 01",
+        "en": "Grassrivers: Safe 01"
+      },
+      "description": {
+        "de": "Safe im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Safe in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Notiz am Fundort prüfen.",
+        "en": "Read the note at the location."
+      },
+      "reward": {
+        "de": "Bargeld und Wertgegenstände",
+        "en": "Cash and valuables"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 62,
+      "id": "poi_grassrivers_missable_02",
+      "category": "missable",
+      "regionId": "grassrivers",
+      "x": 350.0,
+      "y": 640.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": true,
+      "title": {
+        "de": "Grassrivers: Verpassbarer Vorrat 02",
+        "en": "Grassrivers: Missable cache 02"
+      },
+      "description": {
+        "de": "Verpassbarer Vorrat im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Missable cache in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Vor dem Kapitelwechsel sichern.",
+        "en": "Collect it before advancing the chapter."
+      },
+      "reward": {
+        "de": "Einmaliger Vorrat",
+        "en": "One-time cache"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 63,
+      "id": "poi_grassrivers_collectible_card_03",
+      "category": "collectible_card",
+      "regionId": "grassrivers",
+      "x": 400.0,
+      "y": 670.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Grassrivers: Sammelobjekt 03",
+        "en": "Grassrivers: Collectible 03"
+      },
+      "description": {
+        "de": "Sammelobjekt im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Collectible in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Um den markierten Bereich absuchen.",
+        "en": "Search around the marked area."
+      },
+      "reward": {
+        "de": "Sammelobjekt für den Fortschritt",
+        "en": "Progress collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 64,
+      "id": "poi_grassrivers_weapon_04",
+      "category": "weapon",
+      "regionId": "grassrivers",
+      "x": 450.0,
+      "y": 700.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Grassrivers: Waffenversteck 04",
+        "en": "Grassrivers: Weapon stash 04"
+      },
+      "description": {
+        "de": "Waffenversteck im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Weapon stash in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Hinter dem auffälligen Objekt nachsehen.",
+        "en": "Check behind the distinctive landmark."
+      },
+      "reward": {
+        "de": "Waffe und Munition",
+        "en": "Weapon and ammunition"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 65,
+      "id": "poi_grassrivers_underwater_05",
+      "category": "underwater",
+      "regionId": "grassrivers",
+      "x": 320.0,
+      "y": 730.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": false,
+      "title": {
+        "de": "Grassrivers: Unterwasser-Fund 05",
+        "en": "Grassrivers: Underwater cache 05"
+      },
+      "description": {
+        "de": "Unterwasser-Fund im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Underwater cache in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Unter der Wasseroberfläche nachsehen.",
+        "en": "Search below the waterline."
+      },
+      "reward": {
+        "de": "Unterwasser-Sammelobjekt",
+        "en": "Underwater collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 66,
+      "id": "poi_grassrivers_waink_scan_06",
+      "category": "waink_scan",
+      "regionId": "grassrivers",
+      "x": 380.0,
+      "y": 760.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Grassrivers: Easter-Egg-Scan 06",
+        "en": "Grassrivers: Easter egg scan 06"
+      },
+      "description": {
+        "de": "Easter-Egg-Scan im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Easter egg scan in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Das Motiv mit dem Smartphone scannen.",
+        "en": "Scan the motif with the in-game phone."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 67,
+      "id": "poi_grassrivers_other_07",
+      "category": "other",
+      "regionId": "grassrivers",
+      "x": 430.0,
+      "y": 620.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Grassrivers: Verstecktes Easter Egg 07",
+        "en": "Grassrivers: Hidden Easter egg 07"
+      },
+      "description": {
+        "de": "Verstecktes Easter Egg im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Hidden Easter egg in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Umgebung und nahegelegene Hinweise prüfen.",
+        "en": "Inspect the surroundings and nearby clues."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 68,
+      "id": "poi_grassrivers_keypad_door_08",
+      "category": "keypad_door",
+      "regionId": "grassrivers",
+      "x": 490.0,
+      "y": 740.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Grassrivers: Verschlossener Zugang 08",
+        "en": "Grassrivers: Locked access 08"
+      },
+      "description": {
+        "de": "Verschlossener Zugang im Gebiet Grassrivers. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Locked access in Grassrivers. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Zugangshinweis in der Nähe suchen.",
+        "en": "Look for an access clue nearby."
+      },
+      "reward": {
+        "de": "Zugang zu einem versteckten Bereich",
+        "en": "Access to a hidden area"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 69,
+      "id": "poi_ambrosia_safe_01",
+      "category": "safe",
+      "regionId": "ambrosia",
+      "x": 270.0,
+      "y": 350.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Ambrosia: Safe 01",
+        "en": "Ambrosia: Safe 01"
+      },
+      "description": {
+        "de": "Safe im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Safe in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Notiz am Fundort prüfen.",
+        "en": "Read the note at the location."
+      },
+      "reward": {
+        "de": "Bargeld und Wertgegenstände",
+        "en": "Cash and valuables"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 70,
+      "id": "poi_ambrosia_missable_02",
+      "category": "missable",
+      "regionId": "ambrosia",
+      "x": 300.0,
+      "y": 380.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": true,
+      "title": {
+        "de": "Ambrosia: Verpassbarer Vorrat 02",
+        "en": "Ambrosia: Missable cache 02"
+      },
+      "description": {
+        "de": "Verpassbarer Vorrat im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Missable cache in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Vor dem Kapitelwechsel sichern.",
+        "en": "Collect it before advancing the chapter."
+      },
+      "reward": {
+        "de": "Einmaliger Vorrat",
+        "en": "One-time cache"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 71,
+      "id": "poi_ambrosia_collectible_card_03",
+      "category": "collectible_card",
+      "regionId": "ambrosia",
+      "x": 330.0,
+      "y": 410.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Ambrosia: Sammelobjekt 03",
+        "en": "Ambrosia: Collectible 03"
+      },
+      "description": {
+        "de": "Sammelobjekt im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Collectible in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Um den markierten Bereich absuchen.",
+        "en": "Search around the marked area."
+      },
+      "reward": {
+        "de": "Sammelobjekt für den Fortschritt",
+        "en": "Progress collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 72,
+      "id": "poi_ambrosia_weapon_04",
+      "category": "weapon",
+      "regionId": "ambrosia",
+      "x": 360.0,
+      "y": 440.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": false,
+      "title": {
+        "de": "Ambrosia: Waffenversteck 04",
+        "en": "Ambrosia: Weapon stash 04"
+      },
+      "description": {
+        "de": "Waffenversteck im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Weapon stash in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Hinter dem auffälligen Objekt nachsehen.",
+        "en": "Check behind the distinctive landmark."
+      },
+      "reward": {
+        "de": "Waffe und Munition",
+        "en": "Weapon and ammunition"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 73,
+      "id": "poi_ambrosia_underwater_05",
+      "category": "underwater",
+      "regionId": "ambrosia",
+      "x": 280.0,
+      "y": 470.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Ambrosia: Unterwasser-Fund 05",
+        "en": "Ambrosia: Underwater cache 05"
+      },
+      "description": {
+        "de": "Unterwasser-Fund im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Underwater cache in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Unter der Wasseroberfläche nachsehen.",
+        "en": "Search below the waterline."
+      },
+      "reward": {
+        "de": "Unterwasser-Sammelobjekt",
+        "en": "Underwater collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 74,
+      "id": "poi_ambrosia_waink_scan_06",
+      "category": "waink_scan",
+      "regionId": "ambrosia",
+      "x": 320.0,
+      "y": 490.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Ambrosia: Easter-Egg-Scan 06",
+        "en": "Ambrosia: Easter egg scan 06"
+      },
+      "description": {
+        "de": "Easter-Egg-Scan im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Easter egg scan in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Das Motiv mit dem Smartphone scannen.",
+        "en": "Scan the motif with the in-game phone."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 75,
+      "id": "poi_ambrosia_other_07",
+      "category": "other",
+      "regionId": "ambrosia",
+      "x": 370.0,
+      "y": 360.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Ambrosia: Verstecktes Easter Egg 07",
+        "en": "Ambrosia: Hidden Easter egg 07"
+      },
+      "description": {
+        "de": "Verstecktes Easter Egg im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Hidden Easter egg in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Umgebung und nahegelegene Hinweise prüfen.",
+        "en": "Inspect the surroundings and nearby clues."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 76,
+      "id": "poi_ambrosia_keypad_door_08",
+      "category": "keypad_door",
+      "regionId": "ambrosia",
+      "x": 390.0,
+      "y": 430.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Ambrosia: Verschlossener Zugang 08",
+        "en": "Ambrosia: Locked access 08"
+      },
+      "description": {
+        "de": "Verschlossener Zugang im Gebiet Ambrosia. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Locked access in Ambrosia. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Zugangshinweis in der Nähe suchen.",
+        "en": "Look for an access clue nearby."
+      },
+      "reward": {
+        "de": "Zugang zu einem versteckten Bereich",
+        "en": "Access to a hidden area"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 77,
+      "id": "poi_leonida_keys_safe_01",
+      "category": "safe",
+      "regionId": "leonida_keys",
+      "x": 820.0,
+      "y": 830.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Leonida Keys: Safe 01",
+        "en": "Leonida Keys: Safe 01"
+      },
+      "description": {
+        "de": "Safe im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Safe in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Notiz am Fundort prüfen.",
+        "en": "Read the note at the location."
+      },
+      "reward": {
+        "de": "Bargeld und Wertgegenstände",
+        "en": "Cash and valuables"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 78,
+      "id": "poi_leonida_keys_missable_02",
+      "category": "missable",
+      "regionId": "leonida_keys",
+      "x": 845.0,
+      "y": 850.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": true,
+      "title": {
+        "de": "Leonida Keys: Verpassbarer Vorrat 02",
+        "en": "Leonida Keys: Missable cache 02"
+      },
+      "description": {
+        "de": "Verpassbarer Vorrat im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Missable cache in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Vor dem Kapitelwechsel sichern.",
+        "en": "Collect it before advancing the chapter."
+      },
+      "reward": {
+        "de": "Einmaliger Vorrat",
+        "en": "One-time cache"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 79,
+      "id": "poi_leonida_keys_collectible_card_03",
+      "category": "collectible_card",
+      "regionId": "leonida_keys",
+      "x": 870.0,
+      "y": 870.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": false,
+      "title": {
+        "de": "Leonida Keys: Sammelobjekt 03",
+        "en": "Leonida Keys: Collectible 03"
+      },
+      "description": {
+        "de": "Sammelobjekt im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Collectible in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Um den markierten Bereich absuchen.",
+        "en": "Search around the marked area."
+      },
+      "reward": {
+        "de": "Sammelobjekt für den Fortschritt",
+        "en": "Progress collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 80,
+      "id": "poi_leonida_keys_weapon_04",
+      "category": "weapon",
+      "regionId": "leonida_keys",
+      "x": 895.0,
+      "y": 890.0,
+      "storyChapter": 1,
+      "spoilerTier": 0,
+      "isMissable": false,
+      "title": {
+        "de": "Leonida Keys: Waffenversteck 04",
+        "en": "Leonida Keys: Weapon stash 04"
+      },
+      "description": {
+        "de": "Waffenversteck im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Weapon stash in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Hinter dem auffälligen Objekt nachsehen.",
+        "en": "Check behind the distinctive landmark."
+      },
+      "reward": {
+        "de": "Waffe und Munition",
+        "en": "Weapon and ammunition"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 81,
+      "id": "poi_leonida_keys_underwater_05",
+      "category": "underwater",
+      "regionId": "leonida_keys",
+      "x": 835.0,
+      "y": 855.0,
+      "storyChapter": 2,
+      "spoilerTier": 1,
+      "isMissable": false,
+      "title": {
+        "de": "Leonida Keys: Unterwasser-Fund 05",
+        "en": "Leonida Keys: Underwater cache 05"
+      },
+      "description": {
+        "de": "Unterwasser-Fund im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Underwater cache in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Unter der Wasseroberfläche nachsehen.",
+        "en": "Search below the waterline."
+      },
+      "reward": {
+        "de": "Unterwasser-Sammelobjekt",
+        "en": "Underwater collectible"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 82,
+      "id": "poi_leonida_keys_waink_scan_06",
+      "category": "waink_scan",
+      "regionId": "leonida_keys",
+      "x": 850.0,
+      "y": 860.0,
+      "storyChapter": 3,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Leonida Keys: Easter-Egg-Scan 06",
+        "en": "Leonida Keys: Easter egg scan 06"
+      },
+      "description": {
+        "de": "Easter-Egg-Scan im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Easter egg scan in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Das Motiv mit dem Smartphone scannen.",
+        "en": "Scan the motif with the in-game phone."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 83,
+      "id": "poi_leonida_keys_other_07",
+      "category": "other",
+      "regionId": "leonida_keys",
+      "x": 885.0,
+      "y": 870.0,
+      "storyChapter": 4,
+      "spoilerTier": 2,
+      "isMissable": false,
+      "title": {
+        "de": "Leonida Keys: Verstecktes Easter Egg 07",
+        "en": "Leonida Keys: Hidden Easter egg 07"
+      },
+      "description": {
+        "de": "Verstecktes Easter Egg im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Hidden Easter egg in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Umgebung und nahegelegene Hinweise prüfen.",
+        "en": "Inspect the surroundings and nearby clues."
+      },
+      "reward": {
+        "de": "Geheimnis-Fortschritt",
+        "en": "Secret discovery progress"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
+    },
+    {
+      "idx": 84,
+      "id": "poi_leonida_keys_keypad_door_08",
+      "category": "keypad_door",
+      "regionId": "leonida_keys",
+      "x": 925.0,
+      "y": 880.0,
+      "storyChapter": 5,
+      "spoilerTier": 3,
+      "isMissable": false,
+      "title": {
+        "de": "Leonida Keys: Verschlossener Zugang 08",
+        "en": "Leonida Keys: Locked access 08"
+      },
+      "description": {
+        "de": "Verschlossener Zugang im Gebiet Leonida Keys. Der Pin markiert den Suchbereich; Fundortdetails im Spiel überprüfen.",
+        "en": "Locked access in Leonida Keys. The pin marks the search area; verify the exact spot in-game."
+      },
+      "hint": {
+        "de": "Zugangshinweis in der Nähe suchen.",
+        "en": "Look for an access clue nearby."
+      },
+      "reward": {
+        "de": "Zugang zu einem versteckten Bereich",
+        "en": "Access to a hidden area"
+      },
+      "attribution": "Community map pin; verify exact placement in-game."
     }
   ]
 }

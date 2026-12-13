@@ -375,6 +375,686 @@
       ],
       "hasBugWorkaround": false,
       "spoilerTier": 3
+    },
+    {
+      "id": "m_a_ride_to_vice_beach",
+      "globalOrder": 2,
+      "orderInChapter": 1,
+      "chapter": 1,
+      "regionId": "vice_beach",
+      "title": {
+        "de": "Aufbruch nach Vice Beach",
+        "en": "A Ride to Vice Beach"
+      },
+      "protagonist": "jason",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 0
+    },
+    {
+      "id": "m_a_small_harbor_job",
+      "globalOrder": 3,
+      "orderInChapter": 2,
+      "chapter": 1,
+      "regionId": "vice_beach",
+      "title": {
+        "de": "Kleiner Auftrag am Hafen",
+        "en": "A Small Harbor Job"
+      },
+      "protagonist": "lucia",
+      "type": "story_task",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Verpassbare Nebenaufgabe: vor dem nächsten Kapitel abschließen.",
+        "en": "Missable side task: complete before advancing to the next chapter."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Story-Shield-Hinweis: optionale Funde dieses Kapitels vor dem Fortschritt prüfen.",
+        "en": "Story Shield reminder: check this chapter’s optional finds before progressing."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [
+        "missable_1_3"
+      ],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 0
+    },
+    {
+      "id": "m_footprints_in_the_sand",
+      "globalOrder": 4,
+      "orderInChapter": 3,
+      "chapter": 1,
+      "regionId": "vice_beach",
+      "title": {
+        "de": "Spuren im Sand",
+        "en": "Footprints in the Sand"
+      },
+      "protagonist": "both",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 0
+    },
+    {
+      "id": "m_the_forgotten_envelope",
+      "globalOrder": 7,
+      "orderInChapter": 4,
+      "chapter": 1,
+      "regionId": "vice_beach",
+      "title": {
+        "de": "Der vergessene Umschlag",
+        "en": "The Forgotten Envelope"
+      },
+      "protagonist": "jason",
+      "type": "story_task",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Verpassbare Nebenaufgabe: vor dem nächsten Kapitel abschließen.",
+        "en": "Missable side task: complete before advancing to the next chapter."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Story-Shield-Hinweis: optionale Funde dieses Kapitels vor dem Fortschritt prüfen.",
+        "en": "Story Shield reminder: check this chapter’s optional finds before progressing."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [
+        "missable_1_7"
+      ],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 0
+    },
+    {
+      "id": "m_one_last_round_in_the_neighborhood",
+      "globalOrder": 8,
+      "orderInChapter": 5,
+      "chapter": 1,
+      "regionId": "vice_beach",
+      "title": {
+        "de": "Letzte Runde im Viertel",
+        "en": "One Last Round in the Neighborhood"
+      },
+      "protagonist": "lucia",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 0
+    },
+    {
+      "id": "m_across_the_grassrivers",
+      "globalOrder": 25,
+      "orderInChapter": 1,
+      "chapter": 2,
+      "regionId": "grassrivers",
+      "title": {
+        "de": "Über die Grassrivers",
+        "en": "Across the Grassrivers"
+      },
+      "protagonist": "jason",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 1
+    },
+    {
+      "id": "m_dawn_fishing_spot",
+      "globalOrder": 26,
+      "orderInChapter": 2,
+      "chapter": 2,
+      "regionId": "grassrivers",
+      "title": {
+        "de": "Angelplatz bei Tagesanbruch",
+        "en": "Dawn Fishing Spot"
+      },
+      "protagonist": "both",
+      "type": "story_task",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Verpassbare Nebenaufgabe: vor dem nächsten Kapitel abschließen.",
+        "en": "Missable side task: complete before advancing to the next chapter."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Story-Shield-Hinweis: optionale Funde dieses Kapitels vor dem Fortschritt prüfen.",
+        "en": "Story Shield reminder: check this chapter’s optional finds before progressing."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [
+        "missable_2_26"
+      ],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 1
+    },
+    {
+      "id": "m_the_false_trail",
+      "globalOrder": 27,
+      "orderInChapter": 3,
+      "chapter": 2,
+      "regionId": "grassrivers",
+      "title": {
+        "de": "Falsche Fährte",
+        "en": "The False Trail"
+      },
+      "protagonist": "lucia",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 1
+    },
+    {
+      "id": "m_the_old_radio_frequency",
+      "globalOrder": 28,
+      "orderInChapter": 4,
+      "chapter": 2,
+      "regionId": "grassrivers",
+      "title": {
+        "de": "Die alte Funkfrequenz",
+        "en": "The Old Radio Frequency"
+      },
+      "protagonist": "jason",
+      "type": "story_task",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Verpassbare Nebenaufgabe: vor dem nächsten Kapitel abschließen.",
+        "en": "Missable side task: complete before advancing to the next chapter."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Story-Shield-Hinweis: optionale Funde dieses Kapitels vor dem Fortschritt prüfen.",
+        "en": "Story Shield reminder: check this chapter’s optional finds before progressing."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [
+        "missable_2_28"
+      ],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 1
+    },
+    {
+      "id": "m_collecting_debts",
+      "globalOrder": 30,
+      "orderInChapter": 5,
+      "chapter": 2,
+      "regionId": "grassrivers",
+      "title": {
+        "de": "Schulden eintreiben",
+        "en": "Collecting Debts"
+      },
+      "protagonist": "both",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 1
+    },
+    {
+      "id": "m_lights_over_downtown",
+      "globalOrder": 37,
+      "orderInChapter": 1,
+      "chapter": 3,
+      "regionId": "vice_city",
+      "title": {
+        "de": "Licht über Downtown",
+        "en": "Lights over Downtown"
+      },
+      "protagonist": "lucia",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 2
+    },
+    {
+      "id": "m_the_last_courier",
+      "globalOrder": 38,
+      "orderInChapter": 2,
+      "chapter": 3,
+      "regionId": "vice_city",
+      "title": {
+        "de": "Der letzte Kurier",
+        "en": "The Last Courier"
+      },
+      "protagonist": "jason",
+      "type": "story_task",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Verpassbare Nebenaufgabe: vor dem nächsten Kapitel abschließen.",
+        "en": "Missable side task: complete before advancing to the next chapter."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Story-Shield-Hinweis: optionale Funde dieses Kapitels vor dem Fortschritt prüfen.",
+        "en": "Story Shield reminder: check this chapter’s optional finds before progressing."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [
+        "missable_3_38"
+      ],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 2
+    },
+    {
+      "id": "m_in_the_harbor_s_shadow",
+      "globalOrder": 39,
+      "orderInChapter": 3,
+      "chapter": 3,
+      "regionId": "vice_city",
+      "title": {
+        "de": "Im Schatten des Hafens",
+        "en": "In the Harbor's Shadow"
+      },
+      "protagonist": "both",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 2
+    },
+    {
+      "id": "m_the_starfish_message",
+      "globalOrder": 40,
+      "orderInChapter": 4,
+      "chapter": 3,
+      "regionId": "vice_city",
+      "title": {
+        "de": "Starfish-Nachricht",
+        "en": "The Starfish Message"
+      },
+      "protagonist": "lucia",
+      "type": "story_task",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Verpassbare Nebenaufgabe: vor dem nächsten Kapitel abschließen.",
+        "en": "Missable side task: complete before advancing to the next chapter."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Story-Shield-Hinweis: optionale Funde dieses Kapitels vor dem Fortschritt prüfen.",
+        "en": "Story Shield reminder: check this chapter’s optional finds before progressing."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [
+        "missable_3_40"
+      ],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 2
+    },
+    {
+      "id": "m_back_to_ambrosia",
+      "globalOrder": 62,
+      "orderInChapter": 1,
+      "chapter": 4,
+      "regionId": "vice_city",
+      "title": {
+        "de": "Zurück nach Ambrosia",
+        "en": "Back to Ambrosia"
+      },
+      "protagonist": "jason",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 2
+    },
+    {
+      "id": "m_roadside_evidence",
+      "globalOrder": 63,
+      "orderInChapter": 2,
+      "chapter": 4,
+      "regionId": "vice_city",
+      "title": {
+        "de": "Beweisstück am Straßenrand",
+        "en": "Roadside Evidence"
+      },
+      "protagonist": "lucia",
+      "type": "story_task",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Verpassbare Nebenaufgabe: vor dem nächsten Kapitel abschließen.",
+        "en": "Missable side task: complete before advancing to the next chapter."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Story-Shield-Hinweis: optionale Funde dieses Kapitels vor dem Fortschritt prüfen.",
+        "en": "Story Shield reminder: check this chapter’s optional finds before progressing."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [
+        "missable_4_63"
+      ],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 2
+    },
+    {
+      "id": "m_night_drive_through_vice",
+      "globalOrder": 64,
+      "orderInChapter": 3,
+      "chapter": 4,
+      "regionId": "vice_city",
+      "title": {
+        "de": "Nachtfahrt durch Vice",
+        "en": "Night Drive through Vice"
+      },
+      "protagonist": "both",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 2
+    },
+    {
+      "id": "m_an_unfinished_promise",
+      "globalOrder": 69,
+      "orderInChapter": 4,
+      "chapter": 4,
+      "regionId": "vice_city",
+      "title": {
+        "de": "Ein offenes Versprechen",
+        "en": "An Unfinished Promise"
+      },
+      "protagonist": "jason",
+      "type": "story_task",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Verpassbare Nebenaufgabe: vor dem nächsten Kapitel abschließen.",
+        "en": "Missable side task: complete before advancing to the next chapter."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Story-Shield-Hinweis: optionale Funde dieses Kapitels vor dem Fortschritt prüfen.",
+        "en": "Story Shield reminder: check this chapter’s optional finds before progressing."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [
+        "missable_4_69"
+      ],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 2
+    },
+    {
+      "id": "m_out_on_the_keys",
+      "globalOrder": 75,
+      "orderInChapter": 1,
+      "chapter": 5,
+      "regionId": "leonida_keys",
+      "title": {
+        "de": "Auf den Keys",
+        "en": "Out on the Keys"
+      },
+      "protagonist": "lucia",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 3
+    },
+    {
+      "id": "m_the_last_postcard",
+      "globalOrder": 76,
+      "orderInChapter": 2,
+      "chapter": 5,
+      "regionId": "leonida_keys",
+      "title": {
+        "de": "Die letzte Postkarte",
+        "en": "The Last Postcard"
+      },
+      "protagonist": "both",
+      "type": "story_task",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Verpassbare Nebenaufgabe: vor dem nächsten Kapitel abschließen.",
+        "en": "Missable side task: complete before advancing to the next chapter."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Story-Shield-Hinweis: optionale Funde dieses Kapitels vor dem Fortschritt prüfen.",
+        "en": "Story Shield reminder: check this chapter’s optional finds before progressing."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [
+        "missable_5_76"
+      ],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 3
+    },
+    {
+      "id": "m_no_turning_back",
+      "globalOrder": 77,
+      "orderInChapter": 3,
+      "chapter": 5,
+      "regionId": "leonida_keys",
+      "title": {
+        "de": "Kein Zurück mehr",
+        "en": "No Turning Back"
+      },
+      "protagonist": "jason",
+      "type": "main_story",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "",
+        "en": ""
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Kapitel-Meilenstein der Offline-Story-Checkliste.",
+        "en": "Chapter milestone in the offline story checklist."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 3
+    },
+    {
+      "id": "m_epilogue_side_roads",
+      "globalOrder": 85,
+      "orderInChapter": 4,
+      "chapter": 5,
+      "regionId": "leonida_keys",
+      "title": {
+        "de": "Abspann: Nebenwege",
+        "en": "Epilogue: Side Roads"
+      },
+      "protagonist": "both",
+      "type": "story_task",
+      "isPointOfNoReturn": false,
+      "ponrWarning": {
+        "de": "Verpassbare Nebenaufgabe: vor dem nächsten Kapitel abschließen.",
+        "en": "Missable side task: complete before advancing to the next chapter."
+      },
+      "financialWarning": {
+        "de": "",
+        "en": ""
+      },
+      "mechanicsNote": {
+        "de": "Story-Shield-Hinweis: optionale Funde dieses Kapitels vor dem Fortschritt prüfen.",
+        "en": "Story Shield reminder: check this chapter’s optional finds before progressing."
+      },
+      "recommendedSaveSlot": null,
+      "missableItemIds": [
+        "missable_5_85"
+      ],
+      "linkedBugWorkaroundIds": [],
+      "spoilerTier": 3
     }
   ]
 }

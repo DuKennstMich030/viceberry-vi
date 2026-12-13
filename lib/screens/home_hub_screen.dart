@@ -108,6 +108,19 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     );
   }
 
+  void _openPlayerCockpit() {
+    HapticFeedback.selectionClick();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: PalmGridTheme.surfaceBg,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (context) => const _PlayerCockpitSheet(),
+    );
+  }
+
   void _openCodeSearch(SafeCodeModel code) {
     widget.onNavigate(
       HubAction.codes,
@@ -183,67 +196,56 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
       CharacterFocus.both => 'Beide',
     };
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.42),
+    return Material(
+      color: Colors.black.withValues(alpha: 0.42),
+      borderRadius: BorderRadius.circular(13),
+      child: InkWell(
+        onTap: _openPlayerCockpit,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.person_outline, size: 19),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              '${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} · $focus',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
-            ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
           ),
-          const SizedBox(width: 5),
-          Tooltip(
-            message:
-                '${progress.completedCount} / ${progress.totalCount} · ${progress.percentage}%',
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0xFF76F5D6).withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                '${progress.percentage}%',
-                style: const TextStyle(
-                  color: Color(0xFF76F5D6),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
+          child: Row(
+            children: [
+              const Icon(Icons.person_outline, size: 18),
+              const SizedBox(width: 3),
+              Flexible(
+                child: Text(
+                  '${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} · $focus',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(width: 4),
+              Tooltip(
+                message:
+                    '${progress.completedCount} / ${progress.totalCount} · ${progress.percentage}%',
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF76F5D6).withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '${progress.percentage}%',
+                    style: const TextStyle(
+                      color: Color(0xFF76F5D6),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 2),
-          IconButton(
-            tooltip: profile.clipModeEnabled
-                ? 'Creator-Mode deaktivieren'
-                : 'Creator-Mode aktivieren',
-            visualDensity: VisualDensity.compact,
-            constraints: const BoxConstraints.tightFor(width: 28, height: 30),
-            padding: EdgeInsets.zero,
-            onPressed: () => ref
-                .read(sessionProfileProvider.notifier)
-                .setClipModeEnabled(!profile.clipModeEnabled),
-            icon: Icon(
-              profile.clipModeEnabled
-                  ? Icons.auto_awesome
-                  : Icons.auto_awesome_outlined,
-              size: 17,
-              color: profile.clipModeEnabled
-                  ? const Color(0xFFFF8AD6)
-                  : Colors.white,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -835,6 +837,177 @@ class _HomeStoryShieldSheetState
                   .read(storyShieldProvider.notifier)
                   .setMysteryMode(enabled),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PlayerCockpitSheet extends ConsumerStatefulWidget {
+  const _PlayerCockpitSheet();
+
+  @override
+  ConsumerState<_PlayerCockpitSheet> createState() =>
+      _PlayerCockpitSheetState();
+}
+
+class _PlayerCockpitSheetState extends ConsumerState<_PlayerCockpitSheet> {
+  late final TextEditingController _nameController;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(
+      text: ref.read(sessionProfileProvider).playerName,
+    );
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  String _formatDuration(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes.remainder(60);
+    final seconds = duration.inSeconds.remainder(60);
+    String twoDigits(int value) => value.toString().padLeft(2, '0');
+    return hours > 0
+        ? '${twoDigits(hours)}:${twoDigits(minutes)}:${twoDigits(seconds)}'
+        : '${twoDigits(minutes)}:${twoDigits(seconds)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = ref.watch(sessionProfileProvider);
+    final lang = ref.watch(appLocaleProvider).languageCode;
+    final isGerman = lang == 'de';
+    final pins = ref.watch(poiByIdProvider);
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              isGerman ? 'Spieler-Cockpit' : 'Player Cockpit',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _nameController,
+              maxLength: 24,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                labelText: isGerman ? 'Spielername' : 'Player name',
+                suffixIcon: IconButton(
+                  tooltip: isGerman ? 'Namen speichern' : 'Save name',
+                  icon: const Icon(Icons.check),
+                  onPressed: () => ref
+                      .read(sessionProfileProvider.notifier)
+                      .setPlayerName(_nameController.text),
+                ),
+              ),
+              onSubmitted: (value) => ref
+                  .read(sessionProfileProvider.notifier)
+                  .setPlayerName(value),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              isGerman ? 'Charakter-Fokus' : 'Character focus',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<CharacterFocus>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: CharacterFocus.lucia,
+                  label: Text(isGerman ? 'Lucia' : 'Lucia'),
+                ),
+                ButtonSegment(
+                  value: CharacterFocus.jason,
+                  label: Text(isGerman ? 'Jason' : 'Jason'),
+                ),
+                ButtonSegment(
+                  value: CharacterFocus.both,
+                  label: Text(isGerman ? 'Beide' : 'Both'),
+                ),
+              ],
+              selected: {profile.characterFocus},
+              onSelectionChanged: (selection) => ref
+                  .read(sessionProfileProvider.notifier)
+                  .setCharacterFocus(selection.first),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                isGerman ? 'Creator-Modus' : 'Creator mode',
+              ),
+              value: profile.clipModeEnabled,
+              onChanged: (enabled) => ref
+                  .read(sessionProfileProvider.notifier)
+                  .setClipModeEnabled(enabled),
+            ),
+            const Divider(height: 20),
+            Row(
+              children: [
+                const Icon(Icons.timer_outlined, color: Color(0xFF76F5D6)),
+                const SizedBox(width: 8),
+                Text(
+                  isGerman ? 'Session-Zeit' : 'Session time',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const Spacer(),
+                Text(
+                  _formatDuration(profile.sessionDuration),
+                  style: const TextStyle(
+                    fontFeatures: [FontFeature.tabularFigures()],
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              isGerman ? 'Zuletzt abgehakte Pins' : 'Recently checked pins',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 6),
+            if (profile.recentPinIds.isEmpty)
+              Text(
+                isGerman
+                    ? 'Noch keine Pins abgehakt.'
+                    : 'No pins checked yet.',
+                style: Theme.of(context).textTheme.bodySmall,
+              )
+            else
+              ...profile.recentPinIds.take(5).map((id) {
+                final poi = pins[id];
+                if (poi == null) return const SizedBox.shrink();
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  leading: const Icon(
+                    Icons.check_circle_outline,
+                    color: Color(0xFF76F5D6),
+                  ),
+                  title: Text(
+                    poi.title.resolve(lang),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    isGerman
+                        ? 'Kapitel ${poi.storyChapter}'
+                        : 'Chapter ${poi.storyChapter}',
+                  ),
+                );
+              }),
           ],
         ),
       ),

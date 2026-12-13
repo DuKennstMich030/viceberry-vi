@@ -221,10 +221,12 @@ class PinLayerController extends ChangeNotifier {
   List<PoiIndexEntry> _visiblePois = const <PoiIndexEntry>[];
   Uint8List _completedBitset = Uint8List(0);
   String? _selectedPoiId;
+  double _selectionPulse = 0;
 
   List<PoiIndexEntry> get visiblePois => _visiblePois;
   Uint8List get completedBitset => _completedBitset;
   String? get selectedPoiId => _selectedPoiId;
+  double get selectionPulse => _selectionPulse;
 
   void update({
     required List<PoiIndexEntry> visiblePois,
@@ -240,6 +242,12 @@ class PinLayerController extends ChangeNotifier {
   void setSelectedPoi(String? poiId) {
     if (_selectedPoiId == poiId) return;
     _selectedPoiId = poiId;
+    notifyListeners();
+  }
+
+  void setSelectionPulse(double value) {
+    if (_selectedPoiId == null) return;
+    _selectionPulse = value;
     notifyListeners();
   }
 }
