@@ -9,62 +9,67 @@ import '../models/safe_code_model.dart';
 import '../services/database/user_progress_db.dart';
 import '../services/json_catalog_service.dart';
 
-/// Lokale Drift-SQLite-Datenbank (`user_progress.sqlite`).
-///
-/// Wird in `main()` vor `runApp()` geöffnet und via `ProviderScope.overrides`
-/// injiziert, damit der erste Frame ohne DB-Laderuckler startet.
-final userProgressDbProvider = Provider<UserProgressDb>((Ref ref) {
+/// Persistente Drift/SQLite-Datenbank (`user_progress.sqlite`),
+/// wird in `main.dart` per `ProviderScope.overrides` injiziert.
+final userProgressDbProvider = Provider<UserProgressDb>((ref) {
   throw UnimplementedError(
-    'userProgressDbProvider muss in main() per ProviderScope.overrides gesetzt werden.',
-  );
-});
+      'userProgressDbProvider muss in main.dart per overrideWithValue gesetzt werden.',
+        );
+        });
 
-/// Vorgeladene `SharedPreferencesWithCache` für sofortige UI- & Filter-Einstellungen.
-final sharedPreferencesProvider = Provider<SharedPreferencesWithCache>((Ref ref) {
-  throw UnimplementedError(
-    'sharedPreferencesProvider muss in main() per ProviderScope.overrides gesetzt werden.',
-  );
-});
+        /// Vorgeladener `SharedPreferencesWithCache`-Speicher (Story-Shield, Sprache, Filter),
+        /// wird in `main.dart` per `ProviderScope.overrides` injiziert.
+        final sharedPreferencesProvider = Provider<SharedPreferencesWithCache>((ref) {
+          throw UnimplementedError(
+              'sharedPreferencesProvider muss in main.dart per overrideWithValue gesetzt werden.',
+                );
+                });
 
-/// Vollständig vorgeladenes Offline-JSON-Katalog-Bundle (`assets/data/*.json`).
-final catalogBundleProvider = Provider<CatalogBundle>((Ref ref) {
-  return const CatalogBundle.empty();
-});
+                /// Vorgeladenes Offline-Katalog-Bundle aus `assets/data/*.json`,
+                /// wird in `main.dart` per `ProviderScope.overrides` injiziert.
+                final catalogBundleProvider = Provider<CatalogBundle>((ref) {
+                  return const CatalogBundle.empty();
+                  });
 
-/// Kompakte In-Memory-Liste aller Karten-Pins (`PoiIndexEntry`) für 60-FPS-Rendering.
-final poiIndexProvider = Provider<List<PoiIndexEntry>>((Ref ref) {
-  return ref.watch(catalogBundleProvider).poiIndex;
-});
+                  /// Schlanker POI-Index für das 60-FPS-Canvas-Rendering (`AtlasPinLayer`).
+                  final poiIndexProvider = Provider<List<PoiIndexEntry>>((ref) {
+                    return ref.watch(catalogBundleProvider).poiIndex;
+                    });
 
-/// O(1)-Lookup für vollständige Pin-Details beim Antippen auf der Karte.
-final poiByIdProvider = Provider<Map<String, PoiDetail>>((Ref ref) {
-  
-})
+                    /// O(1)-Lookup-Map für vollständige POI-Details beim Pin-Tap oder Tab-Sprung.
+                    final poiByIdProvider = Provider((ref) {
+                      return ref.watch(catalogBundleProvider).poiById;
+                      });
 
- return ref.watch(catalogBundleProvider).poiById;
-});
+                      /// Einzel-POI-Lookup nach ID.
+                      final poiDetailByIdProvider =
+                          Provider.family<PoiDetail?, String>((ref, poiId) {
+                            return ref.watch(poiByIdProvider)[poiId];
+                            });
 
-/// Alle Einträge des 1-Tap Safe-, Tür- & Bunker-Code-Tresors.
-final safeCodesCatalogProvider = Provider<List<SafeCodeModel>>((Ref ref) {
-  return ref.watch(catalogBundleProvider).safeCodes;
-});
+                            /// Vollständiger Offline-Katalog aller Safe-, Tür-, Garagen- & Bunker-Codes.
+                            final safeCodesCatalogProvider = Provider<List<SafeCodeModel>>((ref) {
+                              return ref.watch(catalogBundleProvider).safeCodes;
+                              });
 
-/// Alle Hauptmissionen & Story-Tasks (Kapitel 1–5).
-final missionsCatalogProvider = Provider<List<MissionModel>>((Ref ref) {
-  return ref.watch(catalogBundleProvider).missions;
-});
+                              /// Vollständiger Offline-Katalog aller Hauptmissionen & PONR-Warnungen.
+                              final missionsCatalogProvider = Provider<List<MissionModel>>((ref) {
+                                return ref.watch(catalogBundleProvider).missions;
+                                });
 
-/// 100-%-Checkliste, 15/18-Sammelkarten-Sets und Trophäen.
-final checklistCatalogProvider = Provider<ChecklistCatalog>((Ref ref) {
-  return ref.watch(catalogBundleProvider).checklist;
-});
+                                /// Gebündelte 100-%-Checkliste (Aufgaben, 15/18-Karten-Sets & Trophäen).
+                                final checklistCatalogProvider = Provider<ChecklistCatalog>((ref) {
+                                  return ref.watch(catalogBundleProvider).checklist;
+                                  });
 
-/// Alle Singleplayer-Cheats.
-final cheatsCatalogProvider = Provider<List<CheatModel>>((Ref ref) {
-  return ref.watch(catalogBundleProvider).cheats;
-});
+                                  /// Offline-Katalog aller Singleplayer-Cheats.
+                                  final cheatsCatalogProvider = Provider<List<CheatModel>>((ref) {
+                                    return ref.watch(catalogBundleProvider).cheats;
+                                    });
 
-/// Alle Patch-1.003.001-Bug-Workarounds (aktiv & behoben).
-final bugWorkaroundsCatalogProvider = Provider<List<BugWorkaroundModel>>((Ref ref) {
-  return ref.watch(catalogBundleProvider).bugWorkarounds;
-});
+                                    /// Offline-Katalog aller bekannten Patch- & Bug-Workarounds.
+                                    final bugWorkaroundsCatalogProvider =
+                                        Provider<List<BugWorkaroundModel>>((ref) {
+                                          return ref.watch(catalogBundleProvider).bugWorkarounds;
+                                          });
+                                          
