@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../config/app_config.dart';
+import '../providers/database_providers.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/session_profile_provider.dart';
 import 'code_vault_screen.dart';
@@ -39,6 +42,51 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   int _lifeTab = 0;
   String _codeSearchQuery = '';
   ProgressGuideSegment _guideSegment = ProgressGuideSegment.checklist;
+  Timer? _quickResumeWrite;
+
+  static const String _quickResumeKey = 'viceberry_quick_resume';
+
+  void _scheduleQuickResumeWrite() {
+    _quickResumeWrite?.cancel();
+    _quickResumeWrite = Timer(const Duration(milliseconds: 300), () {
+      final value = <int>[
+        _selectedIndex,
+        _codexTab,
+        _savesTab,
+        _customsTab,
+        _lifeTab,
+        _guideSegment.index,
+      ].join(';');
+      unawaited(
+        ref.read(sharedPreferencesProvider).setString(_quickResumeKey, value),
+      );
+    });
+  }
+
+  void _quickResume() {
+    final stored =
+        ref.read(sharedPreferencesProvider).getString(_quickResumeKey);
+    final parsed = stored?.split(';').map(int.tryParse).toList();
+    final values = parsed?.map((value) => value ?? -1).toList();
+    final route = values != null && values.isNotEmpty ? values[0] : 1;
+    if (route < 0 || route > 9) {
+      setState(() => _selectedIndex = 1);
+      return;
+    }
+    setState(() {
+      _selectedIndex = route;
+      if (values != null && values.length == 6) {
+        if (values[1] >= 0 && values[1] <= 2) _codexTab = values[1];
+        if (values[2] >= 0 && values[2] <= 2) _savesTab = values[2];
+        if (values[3] >= 0 && values[3] <= 1) _customsTab = values[3];
+        if (values[4] >= 0 && values[4] <= 1) _lifeTab = values[4];
+        final segment = values[5];
+        if (segment >= 0 && segment < ProgressGuideSegment.values.length) {
+          _guideSegment = ProgressGuideSegment.values[segment];
+        }
+      }
+    });
+  }
 
   void _navigateFromHub(HubAction action, {String? query}) {
     final destination = switch (action) {
@@ -86,6 +134,13 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       }
       _selectedIndex = destination;
     });
+    _scheduleQuickResumeWrite();
+  }
+
+  @override
+  void dispose() {
+    _quickResumeWrite?.cancel();
+    super.dispose();
   }
 
   @override
@@ -98,6 +153,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     ref.listen<String?>(mapFocusRequestProvider, (prev, next) {
       if (next != null && next.isNotEmpty && _selectedIndex != 1) {
         setState(() => _selectedIndex = 1);
+        _scheduleQuickResumeWrite();
       }
     });
 
@@ -110,7 +166,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               elevation: _selectedIndex == 1 ? 0 : null,
               leading: IconButton(
                 tooltip: isGerman ? 'Zurück zum Hub' : 'Back to hub',
-                onPressed: () => setState(() => _selectedIndex = 0),
+                onPressed: () {
+                  setState(() => _selectedIndex = 0);
+                  _scheduleQuickResumeWrite();
+                },
                 icon: const Icon(Icons.arrow_back),
               ),
               title: Text(
@@ -150,11 +209,17 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           : IndexedStack(
               index: _selectedIndex,
               children: [
-                HomeHubScreen(onNavigate: _navigateFromHub),
+                HomeHubScreen(
+                  onNavigate: _navigateFromHub,
+                  onQuickResume: _quickResume,
+                ),
                 const MapScreen(),
                 HubTabbedHost(
                   selected: _codexTab,
-                  onChanged: (tab) => setState(() => _codexTab = tab),
+                  onChanged: (tab) {
+                    setState(() => _codexTab = tab);
+                    _scheduleQuickResumeWrite();
+                  },
                   tabs: [
                     HubTab(
                       label: 'Codes',
@@ -178,7 +243,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 ProgressGuidesScreen(initialSegment: _guideSegment),
                 HubTabbedHost(
                   selected: _savesTab,
-                  onChanged: (tab) => setState(() => _savesTab = tab),
+                  onChanged: (tab) {
+                    setState(() => _savesTab = tab);
+                    _scheduleQuickResumeWrite();
+                  },
                   tabs: [
                     HubTab(
                       label: 'Saves',
@@ -200,7 +268,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 const DeviceLegalScreen(),
                 HubTabbedHost(
                   selected: _customsTab,
-                  onChanged: (tab) => setState(() => _customsTab = tab),
+                  onChanged: (tab) {
+                    setState(() => _customsTab = tab);
+                    _scheduleQuickResumeWrite();
+                  },
                   tabs: [
                     const HubTab(
                       label: 'Vice Customs',
@@ -217,7 +288,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 ViceFmScreen(onNavigate: _navigateFromHub),
                 HubTabbedHost(
                   selected: _lifeTab,
-                  onChanged: (tab) => setState(() => _lifeTab = tab),
+                  onChanged: (tab) {
+                    setState(() => _lifeTab = tab);
+                    _scheduleQuickResumeWrite();
+                  },
                   tabs: const [
                     HubTab(
                       label: 'LifeInvader',

@@ -314,10 +314,6 @@ class ViceIdCard extends ConsumerWidget {
     final plate = customs.plateText.trim().isEmpty
         ? (isGerman ? 'Nicht gesetzt' : 'Not set')
         : customs.plateText.trim();
-    final crewStatus = isGerman
-        ? 'ViceBerry VI Crew-Pass | ${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} ${AppConfig.creatorHandle} | Fokus: $characterFocus | Kennzeichen: $plate | Fortschritt: ${progress.percentage}% | Pins: ${foundIds.length}/${pois.length} | Safes: $foundSafes/$safeCodesTotal | Session: ${_formatDuration(profile.sessionDuration)} | Neon Vault: ${vault.rankTitle} | LifeInvader: $stalkedCount'
-        : 'ViceBerry VI Crew Pass | ${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} ${AppConfig.creatorHandle} | Focus: $characterFocus | Plate: $plate | Progress: ${progress.percentage}% | Pins: ${foundIds.length}/${pois.length} | Safes: $foundSafes/$safeCodesTotal | Session: ${_formatDuration(profile.sessionDuration)} | Neon Vault: ${vault.rankTitle} | LifeInvader: $stalkedCount';
-
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -611,32 +607,6 @@ class ViceIdCard extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               const DailyContractsCard(collapsible: true),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: accent,
-                  foregroundColor: Colors.black,
-                ),
-                onPressed: () async {
-                  final messenger = ScaffoldMessenger.of(context);
-                  await Clipboard.setData(ClipboardData(text: crewStatus));
-                  if (!context.mounted) return;
-                  HapticFeedback.lightImpact();
-                  messenger.showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        isGerman
-                            ? 'Crew-Status kopiert – ab zu WhatsApp oder Discord!'
-                            : 'Crew status copied – share it on WhatsApp or Discord!',
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.copy),
-                label: Text(
-                  isGerman ? 'Crew-Status kopieren' : 'Copy crew status',
-                ),
-              ),
             ],
           ),
         ),

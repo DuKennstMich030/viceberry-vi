@@ -7,9 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app.dart';
 import '../config/app_config.dart';
 import '../models/mission_model.dart';
+import '../models/poi_model.dart';
 import '../models/safe_code_model.dart';
 import '../providers/database_providers.dart';
+import '../providers/exchange_provider.dart';
 import '../providers/global_counters_provider.dart';
+import '../providers/map_filter_provider.dart';
 import '../providers/overall_progress_provider.dart';
 import '../providers/ingame_apps_provider.dart';
 import '../providers/session_profile_provider.dart';
@@ -68,13 +71,54 @@ class _HubActionData {
   final List<Color> gradient;
 }
 
+class _ChapterProgressBadge extends StatelessWidget {
+  const _ChapterProgressBadge({
+    required this.chapter,
+    required this.completed,
+    required this.total,
+    required this.active,
+    required this.accent,
+  });
+
+  final int chapter;
+  final int completed;
+  final int total;
+  final bool active;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = total == 0 ? 0 : (completed * 100 / total).round();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+      decoration: BoxDecoration(
+        color: active ? accent.withValues(alpha: 0.18) : Colors.white10,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: active ? accent.withValues(alpha: 0.7) : Colors.white12,
+        ),
+      ),
+      child: Text(
+        'K$chapter · $percent %',
+        style: TextStyle(
+          color: active ? accent : Colors.white70,
+          fontSize: 9,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
 class HomeHubScreen extends ConsumerStatefulWidget {
   const HomeHubScreen({
     required this.onNavigate,
+    required this.onQuickResume,
     super.key,
   });
 
   final void Function(HubAction action, {String? query}) onNavigate;
+  final VoidCallback onQuickResume;
 
   @override
   ConsumerState<HomeHubScreen> createState() => _HomeHubScreenState();
@@ -89,18 +133,18 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
           [Color(0xFFB721FF), Color(0xFF21D4FD)]),
       _HubActionData(HubAction.checklist, '100 %', Icons.checklist_rounded,
           [Color(0xFF7CFF6B), Color(0xFF00B09B)]),
-      _HubActionData(HubAction.heistPlanner, 'Heists',
+      _HubActionData(HubAction.heistPlanner, 'Raubzüge',
           Icons.account_balance_rounded, [Color(0xFFFF512F), Color(0xFFDD2476)]),
     ],
     [
-      _HubActionData(HubAction.viceCustoms, 'Customs',
+      _HubActionData(HubAction.viceCustoms, 'Werkstatt',
           Icons.directions_car_filled_rounded,
           [Color(0xFFFFB347), Color(0xFFFF5E62)]),
       _HubActionData(HubAction.viceFm, 'Vice-FM', Icons.radio_rounded,
           [Color(0xFFFF65C3), Color(0xFF7F5AF0)]),
       _HubActionData(HubAction.lifeInvader, 'LifeInvader',
           Icons.dynamic_feed_rounded, [Color(0xFF4FACFE), Color(0xFF8E2DE2)]),
-      _HubActionData(HubAction.vaultCracker, 'Vault', Icons.lock_open_rounded,
+      _HubActionData(HubAction.vaultCracker, 'Tresor', Icons.lock_open_rounded,
           [Color(0xFF11998E), Color(0xFF38EF7D)]),
     ],
   ];
@@ -885,6 +929,218 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     );
   }
 
+  Widget _buildMissionControl() {
+    final theme = Theme.of(context);
+    final accent = Color(
+      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
+    );
+    final missions = ref.watch(missionsCatalogProvider);
+    final completedMissions =
+        ref.watch(completedMissionIdsProvider).valueOrNull ??
+            const <String>{};
+    final progressByChapter = <int, ({int done, int total})>{};
+    var activeChapter = 5;
+    for (var chapter = 1; chapter <= 5; chapter++) {
+      final chapterMissions =
+          missions.where((mission) => mission.chapter == chapter);
+      var total = 0;
+      var done = 0;
+      for (final mission in chapterMissions) {
+        total++;
+        if (completedMissions.contains(mission.id)) done++;
+      }
+      progressByChapter[chapter] = (done: done, total: total);
+      if (activeChapter == 5 &&
+          total > 0 &&
+          done < total &&
+          missions.any(
+            (mission) =>
+                mission.chapter < chapter &&
+                !completedMissions.contains(mission.id),
+          ) ==
+              false) {
+        activeChapter = chapter;
+      }
+    }
+
+    final poiIndex = ref.watch(poiIndexProvider);
+    final poiDetails = ref.watch(poiByIdProvider);
+    final foundPins = ref.watch(foundPoiIdsProvider);
+    final shield = ref.watch(storyShieldProvider);
+    PoiIndexEntry? nextTarget;
+    for (final poi in poiIndex) {
+      if (foundPins.contains(poi.id) ||
+          !shield.isVisible(
+            storyChapter: poi.storyChapter,
+            spoilerTier: poi.spoilerTier,
+          )) {
+        continue;
+      }
+      nextTarget = poi;
+      break;
+    }
+    final nextTitle = nextTarget == null
+        ? null
+        : poiDetails[nextTarget.id]?.title.resolve('de');
+    final counters = ref.watch(globalCountersProvider);
+    final exchange = ref.watch(exchangeProvider);
+    var mover = exchangeStocks.first;
+    for (final stock in exchangeStocks.skip(1)) {
+      if (exchange.changePercent(stock.symbol).abs() >
+          exchange.changePercent(mover.symbol).abs()) {
+        mover = stock;
+      }
+    }
+    final moverDelta = exchange.changePercent(mover.symbol);
+    final moverLabel =
+        '${mover.symbol} · ${moverDelta >= 0 ? '+' : ''}'
+        '${moverDelta.toStringAsFixed(2).replaceAll('.', ',')} %';
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xDD10111B),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accent.withValues(alpha: 0.62)),
+        boxShadow: [
+          BoxShadow(color: accent.withValues(alpha: 0.14), blurRadius: 16),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.radar_rounded, color: accent, size: 19),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  'EINSATZLEITUNG · LIVE-STATUS',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              Text(
+                counters.crewRank.title,
+                style: TextStyle(
+                  color: accent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 5,
+            runSpacing: 5,
+            children: [
+              for (var chapter = 1; chapter <= 5; chapter++)
+                _ChapterProgressBadge(
+                  chapter: chapter,
+                  completed: progressByChapter[chapter]?.done ?? 0,
+                  total: progressByChapter[chapter]?.total ?? 0,
+                  active: chapter == activeChapter,
+                  accent: accent,
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 420;
+              final targetContent = Row(
+                children: [
+                  Icon(
+                    nextTarget == null
+                        ? Icons.check_circle_outline
+                        : Icons.place_outlined,
+                    color: accent,
+                    size: 17,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      nextTarget == null
+                          ? 'Alle sichtbaren Karten-Ziele erledigt'
+                          : 'Nächstes Ziel: ${nextTitle ?? nextTarget.id}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                  if (nextTarget != null)
+                    IconButton(
+                      tooltip: 'Ziel auf der Karte öffnen',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => ref
+                          .read(mapFocusRequestProvider.notifier)
+                          .focusPoi(nextTarget!.id),
+                      icon: Icon(Icons.near_me_outlined, color: accent, size: 18),
+                    ),
+                ],
+              );
+              final moverContent = Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.candlestick_chart_outlined,
+                    color: Color(0xFF63E6BE),
+                    size: 16,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    'BAWSAQ $moverLabel',
+                    style: const TextStyle(
+                      color: Color(0xFF63E6BE),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              );
+              return wide
+                  ? Row(
+                      children: [
+                        Expanded(child: targetContent),
+                        const SizedBox(width: 8),
+                        moverContent,
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        targetContent,
+                        const SizedBox(height: 2),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: moverContent,
+                        ),
+                      ],
+                    );
+            },
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerRight,
+            child: ActionChip(
+              avatar: const Icon(Icons.play_arrow_rounded, size: 17),
+              label: const Text('Schnell fortsetzen'),
+              onPressed: widget.onQuickResume,
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildOledOverlay(
     Duration duration,
     int chapter,
@@ -1065,21 +1321,32 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
               _buildPhoneBar(),
               _buildStatusBar(chapter),
               _buildSpotlightButton(),
-              const Expanded(child: SizedBox.expand()),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildQuickSafeDial(matches, languageCode, hasQuickSearch),
-                    const SizedBox(height: 8),
-                    _buildPonrBanner(
-                      _nextMove(chapterWarnings, chapter, languageCode),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildQuickSafeDial(
+                          matches,
+                          languageCode,
+                          hasQuickSearch,
+                        ),
+                        const SizedBox(height: 8),
+                        _buildPonrBanner(
+                          _nextMove(chapterWarnings, chapter, languageCode),
+                        ),
+                        const SizedBox(height: 4),
+                        _buildMiniRadio(),
+                        const SizedBox(height: 8),
+                        _buildMissionControl(),
+                        const SizedBox(height: 8),
+                        _buildActionGrid(),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    _buildMiniRadio(),
-                    _buildActionGrid(),
-                  ],
+                  ),
                 ),
               ),
             ],

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -119,10 +120,13 @@ class LifeInvaderState {
 class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
   static const String _stalkedKey = 'lifeinvader_stalked_ids';
   static const String _postsKey = 'lifeinvader_user_posts';
-  static const int maxPosts = 30;
+  static const int maxPosts = 50;
+
+  Timer? _persistTimer;
 
   @override
   LifeInvaderState build() {
+    ref.onDispose(() => _persistTimer?.cancel());
     final prefs = ref.watch(sharedPreferencesProvider);
     final posts = <LifeInvaderUserPost>[];
     final rawPosts = prefs.getString(_postsKey);
@@ -139,12 +143,28 @@ class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
         // Beschädigte Daten werden verworfen.
       }
     }
+    final cappedPosts = posts.take(maxPosts).toList(growable: false);
+    if (cappedPosts.length != posts.length) {
+      _schedulePostPersistence(cappedPosts);
+    }
     return LifeInvaderState(
       stalkedIds: Set<String>.unmodifiable(
         prefs.getStringList(_stalkedKey) ?? const <String>[],
       ),
-      userPosts: List<LifeInvaderUserPost>.unmodifiable(posts),
+      userPosts: List<LifeInvaderUserPost>.unmodifiable(cappedPosts),
     );
+  }
+
+  void _schedulePostPersistence(List<LifeInvaderUserPost> posts) {
+    _persistTimer?.cancel();
+    _persistTimer = Timer(const Duration(milliseconds: 350), () {
+      unawaited(
+        ref.read(sharedPreferencesProvider).setString(
+              _postsKey,
+              jsonEncode(posts.map((post) => post.toJson()).toList()),
+            ),
+      );
+    });
   }
 
   Future<void> toggleStalk(String postId) async {
@@ -174,10 +194,7 @@ class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
       stalkedIds: state.stalkedIds,
       userPosts: List<LifeInvaderUserPost>.unmodifiable(posts),
     );
-    await ref.read(sharedPreferencesProvider).setString(
-          _postsKey,
-          jsonEncode(posts.map((post) => post.toJson()).toList()),
-        );
+    _schedulePostPersistence(posts);
   }
 
   Future<void> deletePost(LifeInvaderUserPost post) async {
@@ -188,10 +205,7 @@ class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
       stalkedIds: state.stalkedIds,
       userPosts: List<LifeInvaderUserPost>.unmodifiable(posts),
     );
-    await ref.read(sharedPreferencesProvider).setString(
-          _postsKey,
-          jsonEncode(posts.map((p) => p.toJson()).toList()),
-        );
+    _schedulePostPersistence(posts);
   }
 }
 

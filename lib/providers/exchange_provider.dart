@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'database_providers.dart';
-import 'heist_events_provider.dart';
+import 'ingame_apps_provider.dart';
 import 'vice_cash_provider.dart';
 
 @immutable
@@ -103,7 +103,6 @@ class ExchangeState {
 
 class ExchangeNotifier extends Notifier<ExchangeState> {
   static const String _holdingsKey = 'exchange_holdings';
-  static const String _heistAppliedKey = 'exchange_heist_applied_ts';
 
   final math.Random _random = math.Random();
 
@@ -142,19 +141,6 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
     final timer = Timer.periodic(const Duration(seconds: 3), (_) => _tick());
     ref.onDispose(timer.cancel);
 
-    ref.listen<HeistEvent?>(heistEventProvider, (previous, next) {
-      if (next != null && next.timestampMillis != previous?.timestampMillis) {
-        _applyHeist(next);
-      }
-    });
-    final pendingHeist = ref.read(heistEventProvider);
-    if (pendingHeist != null &&
-        pendingHeist.timestampMillis >
-            (prefs.getInt(_heistAppliedKey) ?? 0)) {
-      _boostForHeist(pendingHeist, prices, history);
-      prefs.setInt(_heistAppliedKey, pendingHeist.timestampMillis);
-    }
-
     // Bargeld ist das gemeinsame Vice-Cash-Konto.
     ref.listen<ViceCashState>(viceCashProvider, (previous, next) {
       if (next.balance == state.cash) return;
@@ -178,45 +164,69 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
   double _nextPrice(Stock stock, double price) {
     final noise = (_random.nextDouble() * 2 - 1) * stock.volatility;
     final pull = (stock.basePrice - price) / stock.basePrice * 0.02;
-    return math.max(stock.basePrice * 0.3, price * (1 + noise + pull));
+    final next = price * (1 + noise + pull);
+    if (!next.isFinite) return stock.basePrice;
+    return next.clamp(stock.basePrice * 0.3, stock.basePrice * 5).toDouble();
   }
 
-  /// Heist-Rückenwind: AMMU (Ausrüstung) und BRGR (Siegesessen) ziehen an.
-  void _boostForHeist(
-    HeistEvent event,
-    Map<String, double> prices,
-    Map<String, List<double>> history,
-  ) {
-    final boosts = event.executed
-        ? const {'AMMU': 0.09, 'BRGR': 0.05}
-        : const {'AMMU': 0.04, 'BRGR': 0.02};
-    boosts.forEach((symbol, boost) {
-      final price = prices[symbol];
-      final points = history[symbol];
-      if (price == null || points == null) return;
-      final boosted = price * (1 + boost);
-      prices[symbol] = boosted;
-      points
-        ..removeLast()
-        ..add(boosted);
-    });
-  }
-
-  void _applyHeist(HeistEvent event) {
+  /// Simulierter, begrenzter Kursimpuls für abgeschlossene Heists und Rennen.
+  Future<void> applyCompletedActivity({
+    required bool heist,
+    required String title,
+  }) async {
+    final deltas = heist
+        ? const <String, double>{
+            'AMMU': 0.04,
+            'BRGR': 0.025,
+            'VCST': 0.015,
+            'CLCK': -0.01,
+            'MAZE': -0.025,
+          }
+        : const <String, double>{
+            'AMMU': 0.005,
+            'BRGR': 0.015,
+            'VCST': 0.04,
+            'CLCK': 0.01,
+            'MAZE': 0.002,
+          };
     final prices = <String, double>{...state.prices};
     final history = <String, List<double>>{
       for (final e in state.history.entries) e.key: [...e.value],
     };
-    _boostForHeist(event, prices, history);
+    for (final stock in exchangeStocks) {
+      final previous = state.priceOf(stock.symbol);
+      final rawNext = previous * (1 + (deltas[stock.symbol] ?? 0));
+      final next = rawNext.isFinite
+          ? rawNext
+              .clamp(stock.basePrice * 0.3, stock.basePrice * 5)
+              .toDouble()
+          : stock.basePrice;
+      prices[stock.symbol] = next;
+      final points = history[stock.symbol];
+      if (points == null || points.isEmpty) continue;
+      points
+        ..removeLast()
+        ..add(next);
+    }
     state = ExchangeState(
       cash: state.cash,
       holdings: state.holdings,
       prices: prices,
       history: history,
     );
-    ref
-        .read(sharedPreferencesProvider)
-        .setInt(_heistAppliedKey, event.timestampMillis);
+    final moves = exchangeStocks.map((stock) {
+      final delta = deltas[stock.symbol] ?? 0;
+      final percent = (delta * 100).toStringAsFixed(1).replaceAll('.', ',');
+      return '${stock.symbol} ${delta >= 0 ? '+' : ''}$percent %';
+    }).join(' · ');
+    await ref.read(lifeInvaderProvider.notifier).publish(
+          author: 'BAWSAQ-Insider',
+          text: heist
+              ? 'Insider: "$title" ist abgeschlossen. Simulierter Kursimpuls: '
+                  '$moves.'
+              : 'Insider: "$title" ist beendet. Simulierter Kursimpuls: '
+                  '$moves.',
+        );
   }
 
   void _tick() {
