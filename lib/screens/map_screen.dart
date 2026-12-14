@@ -13,6 +13,7 @@ import '../providers/custom_map_pins_provider.dart';
 import '../providers/database_providers.dart';
 import '../providers/global_counters_provider.dart';
 import '../providers/map_filter_provider.dart';
+import '../providers/route_stops_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../providers/vice_cash_provider.dart';
@@ -34,6 +35,30 @@ class MapScreen extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<MapScreen> createState() => _MapScreenState();
+}
+
+class _MapRouteSummary {
+  const _MapRouteSummary({
+    required this.stopCount,
+    required this.distanceKm,
+    required this.minutes,
+    required this.vehicleName,
+  });
+
+  final int stopCount;
+  final double distanceKm;
+  final double minutes;
+  final String vehicleName;
+
+  String get distanceLabel =>
+      '${distanceKm.toStringAsFixed(1).replaceAll('.', ',')} km';
+
+  String get timeLabel {
+    if (stopCount == 0) return '—';
+    final total = minutes.round().clamp(1, 1000000).toInt();
+    if (total < 60) return '$total Min.';
+    return '${total ~/ 60} Std. ${(total % 60).toString().padLeft(2, '0')} Min.';
+  }
 }
 
 class _MapScreenState extends ConsumerState<MapScreen>
@@ -285,6 +310,55 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void _setRoute(PoiIndexEntry? poi) {
     if (!mounted) return;
     setState(() => _routeTarget = poi == null ? null : Offset(poi.x, poi.y));
+  }
+
+  _MapRouteSummary _summarizeRoute({
+    required List<Offset> stops,
+    required Safehouse safehouse,
+    required Set<String> garage,
+    required Map<String, VehicleTuning> tuning,
+  }) {
+    final vehicles = ownedRoadVehicles(garage);
+    VehicleStat? vehicle;
+    for (final candidate in vehicles) {
+      if (candidate.name == _radarVehicle) {
+        vehicle = candidate;
+        break;
+      }
+    }
+    vehicle ??= vehicles.isEmpty ? null : vehicles.first;
+    final chosenVehicle = vehicle ?? kRentalCar;
+    final tunedVehicle = chosenVehicle.tuned(
+      tuning[chosenVehicle.name] ?? VehicleTuning.stock,
+    );
+    var distance = 0.0;
+    var previous = safehouse.point;
+    for (final stop in stops) {
+      distance += (stop - previous).distance * kKmPerMapUnit * 1.25;
+      previous = stop;
+    }
+    final averageSpeed = math.max(1, tunedVehicle.topSpeedKmh * 0.45);
+    return _MapRouteSummary(
+      stopCount: stops.length,
+      distanceKm: distance,
+      minutes: stops.isEmpty ? 0 : distance / averageSpeed * 60,
+      vehicleName: tunedVehicle.name,
+    );
+  }
+
+  void _openRoutePlanner() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: PalmGridTheme.surfaceBg,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (_) => _RoutePlannerBottomSheet(
+        activeVehicleName: _radarVehicle,
+      ),
+    );
   }
 
   void _handleMapTap(Offset screen) {
@@ -978,8 +1052,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
             const Icon(Icons.home_work_outlined,
                 size: 14, color: PalmGridTheme.oceanAccent),
             const SizedBox(width: 4),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 110),
+            Flexible(
               child: Text(
                 active.label,
                 maxLines: 1,
@@ -1023,10 +1096,35 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
   }
 
+  Widget _multiStopRouteStatus(_MapRouteSummary route) {
+    const neon = Color(0xFF00F0FF);
+    return Row(
+      children: [
+        const Icon(Icons.alt_route_rounded, size: 14, color: neon),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            'Mehrstopp-Route: ${route.stopCount} Stopps · '
+            '${route.distanceLabel} · ${route.timeLabel} · ${route.vehicleName}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: neon,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildAtlas({
     required List<CustomMapPin> customPins,
     required bool includeNorthFog,
     required RouteInfo? route,
+    required List<Offset> routeStops,
+    required Offset routeOrigin,
   }) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1048,8 +1146,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       transform: _transform,
                       includeNorthFog: includeNorthFog,
                       style: _atlasStyle,
-                      routeFrom: route?.hub.point,
-                      routeTo: route?.target,
+                      routeFrom: routeStops.isNotEmpty
+                          ? routeOrigin
+                          : route?.hub.point,
+                      routeTo: routeStops.isEmpty ? route?.target : null,
+                      routeStops: routeStops,
                     ),
                   ),
                 ),
@@ -1131,6 +1232,19 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
     final garage = ref.watch(viceCashProvider.select((c) => c.garage));
     final tuning = ref.watch(viceCashProvider.select((c) => c.tuning));
+    final routeStopIds = ref.watch(routeStopsProvider);
+    final poiDetails = ref.watch(poiByIdProvider);
+    final routeStops = <Offset>[];
+    for (final id in routeStopIds) {
+      final detail = poiDetails[id];
+      if (detail != null) routeStops.add(Offset(detail.x, detail.y));
+    }
+    final routeSummary = _summarizeRoute(
+      stops: routeStops,
+      safehouse: safehouse,
+      garage: garage,
+      tuning: tuning,
+    );
     final routeTarget = _routeTarget;
     VehicleStat? radarVehicle;
     for (final v in ownedRoadVehicles(garage)) {
@@ -1181,6 +1295,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
             customPins: customPins,
             includeNorthFog: maxStoryChapter < 3,
             route: route,
+            routeStops: routeStops,
+            routeOrigin: safehouse.point,
           ),
         ),
 
@@ -1276,10 +1392,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       children: [
                         const Expanded(child: _MapPinCountBadge()),
                         const SizedBox(width: 6),
-                        _safehouseMenu(safehouse, isGerman),
+                        Flexible(child: _safehouseMenu(safehouse, isGerman)),
                       ],
                     ),
-                    if (route != null) ...[
+                    if (routeStopIds.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      _multiStopRouteStatus(routeSummary),
+                    ] else if (route != null) ...[
                       const SizedBox(height: 4),
                       _routeStatus(route, isGerman),
                     ],
@@ -1294,7 +1413,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       height: 38,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.only(right: 68),
+                        padding: const EdgeInsets.only(right: 58),
                         children: [
                           _quickFilterChip(
                             label: isGerman ? 'Alle' : 'All',
@@ -1316,7 +1435,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 PoiCategory.missable.bitMask,
                           ),
                           _quickFilterChip(
-                            label: isGerman ? 'Collectibles' : 'Collectibles',
+                            label: 'Sammelobjekte',
                             filterKey: 'collectibles',
                             selected: mapFilters.activeCategoryMask ==
                                 collectiblesMask,
@@ -1374,6 +1493,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 icon: Icons.navigation,
                 tooltip: isGerman ? 'GPS-Radar (5 nächste Ziele)' : 'GPS radar (5 nearest targets)',
                 onPressed: _openGpsRadar,
+              ),
+              const SizedBox(height: 6),
+              _MapControlButton(
+                icon: Icons.alt_route_rounded,
+                tooltip: 'Mehrstopp-Route planen',
+                onPressed: _openRoutePlanner,
               ),
               const SizedBox(height: 6),
               _MapControlButton(
@@ -1688,6 +1813,225 @@ class _MapControlButton extends StatelessWidget {
   }
 }
 
+class _RoutePlannerBottomSheet extends ConsumerStatefulWidget {
+  const _RoutePlannerBottomSheet({required this.activeVehicleName});
+
+  final String? activeVehicleName;
+
+  @override
+  ConsumerState<_RoutePlannerBottomSheet> createState() =>
+      _RoutePlannerBottomSheetState();
+}
+
+class _RoutePlannerBottomSheetState
+    extends ConsumerState<_RoutePlannerBottomSheet> {
+  String? _selectedPoiId;
+
+  String _durationLabel(double minutes) {
+    if (minutes <= 0) return '0 Min.';
+    final total = minutes.round().clamp(1, 1000000).toInt();
+    if (total < 60) return '$total Min.';
+    return '${total ~/ 60} Std. ${(total % 60).toString().padLeft(2, '0')} Min.';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stopIds = ref.watch(routeStopsProvider);
+    final pois = ref.watch(poiIndexProvider);
+    final details = ref.watch(poiByIdProvider);
+    final found = ref.watch(foundPoiIdsProvider);
+    final shield = ref.watch(storyShieldProvider);
+    final safehouse = ref.watch(
+      sessionProfileProvider.select((profile) => profile.activeSafehouse),
+    );
+    final cash = ref.watch(viceCashProvider);
+    final vehicles = ownedRoadVehicles(cash.garage);
+    VehicleStat? activeVehicle;
+    for (final vehicle in vehicles) {
+      if (vehicle.name == widget.activeVehicleName) {
+        activeVehicle = vehicle;
+        break;
+      }
+    }
+    activeVehicle ??= vehicles.isEmpty ? null : vehicles.first;
+    final chosenVehicle = activeVehicle ?? kRentalCar;
+    final vehicle = chosenVehicle.tuned(
+      cash.tuningFor(chosenVehicle.name),
+    );
+    final points = <Offset>[];
+    final stopDetails = <PoiDetail>[];
+    for (final id in stopIds) {
+      final detail = details[id];
+      if (detail == null) continue;
+      stopDetails.add(detail);
+      points.add(Offset(detail.x, detail.y));
+    }
+    var distanceKm = 0.0;
+    var previous = safehouse.point;
+    for (final point in points) {
+      distanceKm += (point - previous).distance * kKmPerMapUnit * 1.25;
+      previous = point;
+    }
+    final minutes = points.isEmpty
+        ? 0.0
+        : distanceKm / (vehicle.topSpeedKmh * 0.45) * 60;
+    final available = <PoiIndexEntry>[
+      for (final poi in pois)
+        if (!found.contains(poi.id) &&
+            !stopIds.contains(poi.id) &&
+            shield.isVisible(
+              storyChapter: poi.storyChapter,
+              spoilerTier: poi.spoilerTier,
+            ))
+          poi,
+    ];
+    final selectedId = available.any((poi) => poi.id == _selectedPoiId)
+        ? _selectedPoiId
+        : null;
+    final poiIdToAdd = selectedId;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+        children: [
+          Text(
+            'MEHRSTOPP-ROUTE',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: PalmGridTheme.oceanAccent,
+                  fontWeight: FontWeight.w900,
+                ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Bis zu ${RouteStopsNotifier.maxStops} offene Ziele ab ${safehouse.label}.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: PalmGridTheme.surfaceElevated,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: PalmGridTheme.oceanAccent.withValues(alpha: 0.5),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  stopDetails.isEmpty
+                      ? 'Noch keine Stopps · 0 km'
+                      : '${stopDetails.length} Stopps · '
+                          '${distanceKm.toStringAsFixed(1).replaceAll('.', ',')} km '
+                          '· ${_durationLabel(minutes)}',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'Fahrzeug: ${vehicle.name} · ${vehicle.topSpeedKmh} km/h',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (stopDetails.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              child: Text('Füge ein offenes Ziel hinzu, um die Route zu starten.'),
+            )
+          else
+            for (var index = 0; index < stopDetails.length; index++)
+              Card(
+                child: ListTile(
+                  dense: true,
+                  leading: CircleAvatar(
+                    radius: 14,
+                    child: Text('${index + 1}'),
+                  ),
+                  title: Text(
+                    stopDetails[index].title.resolve('de'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    stopDetails[index].category.label.resolve('de'),
+                  ),
+                  trailing: IconButton(
+                    tooltip: 'Stopp entfernen',
+                    icon: const Icon(Icons.close),
+                    onPressed: () => ref
+                        .read(routeStopsProvider.notifier)
+                        .removeStop(stopDetails[index].id),
+                  ),
+                ),
+              ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            initialValue: selectedId,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Offenes Ziel hinzufügen',
+              prefixIcon: Icon(Icons.add_location_alt_outlined),
+            ),
+            items: [
+              for (final poi in available)
+                DropdownMenuItem(
+                  value: poi.id,
+                  child: Text(
+                    details[poi.id]?.title.resolve('de') ?? poi.id,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: stopIds.length >= RouteStopsNotifier.maxStops ||
+                    available.isEmpty
+                ? null
+                : (id) => setState(() => _selectedPoiId = id),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: stopIds.isEmpty
+                      ? null
+                      : () => ref.read(routeStopsProvider.notifier).clearStops(),
+                  icon: const Icon(Icons.delete_sweep_outlined),
+                  label: const Text('Route leeren'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: poiIdToAdd == null ||
+                          stopIds.length >= RouteStopsNotifier.maxStops
+                      ? null
+                      : () {
+                          final added = ref
+                              .read(routeStopsProvider.notifier)
+                              .addStop(poiIdToAdd);
+                          if (added) {
+                            setState(() => _selectedPoiId = null);
+                          }
+                        },
+                  icon: const Icon(Icons.add_road),
+                  label: const Text('Stopp hinzufügen'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _PoiDetailBottomSheet extends ConsumerStatefulWidget {
   const _PoiDetailBottomSheet({required this.detail});
 
@@ -1748,7 +2092,13 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
     final isGerman = lang == 'de';
     final completedIds =
         ref.watch(completedPoiIdsProvider).valueOrNull ?? <String>{};
-    final isCompleted = completedIds.contains(detail.id);
+    final sessionChecked = ref.watch(
+      sessionProfileProvider.select((profile) => profile.checkedCardPins),
+    );
+    final isCompleted =
+        completedIds.contains(detail.id) || sessionChecked.contains(detail.id);
+    final routeStops = ref.watch(routeStopsProvider);
+    final alreadyRouted = routeStops.contains(detail.id);
     final theme = Theme.of(context);
 
     return SafeArea(
@@ -1852,6 +2202,28 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
               ),
             ],
             const SizedBox(height: 20),
+            OutlinedButton.icon(
+              icon: Icon(
+                alreadyRouted ? Icons.remove_road : Icons.add_road,
+                size: 18,
+              ),
+              label: Text(
+                alreadyRouted
+                    ? 'Aus der Route entfernen'
+                    : 'Als Routenstopp hinzufügen',
+              ),
+              onPressed: alreadyRouted
+                  ? () => ref
+                      .read(routeStopsProvider.notifier)
+                      .removeStop(detail.id)
+                  : isCompleted ||
+                          routeStops.length >= RouteStopsNotifier.maxStops
+                      ? null
+                      : () => ref
+                          .read(routeStopsProvider.notifier)
+                          .addStop(detail.id),
+            ),
+            const SizedBox(height: 8),
             FilledButton.icon(
               style: FilledButton.styleFrom(
                 backgroundColor: isCompleted

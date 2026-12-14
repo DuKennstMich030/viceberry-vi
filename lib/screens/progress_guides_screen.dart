@@ -528,29 +528,58 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
         final Color tierColor = _trophyTierColor(trophy.tier);
 
         return Card(
-          child: CheckboxListTile(
-            value: isUnlocked,
-            activeColor: PalmGridTheme.oceanAccent,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(
-              trophy.title.resolve(lang),
-              style: Theme.of(context).textTheme.titleMedium,
+          child: ExpansionTile(
+            leading: Checkbox(
+              value: isUnlocked,
+              activeColor: PalmGridTheme.oceanAccent,
+              onChanged: (_) async {
+                HapticFeedback.selectionClick();
+                await ref.read(userProgressDbProvider).setTrophyUnlocked(
+                      trophyId: trophy.id,
+                      isUnlocked: !isUnlocked,
+                    );
+              },
+            ),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    trophy.title.resolve(lang),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                _SmallBadge(
+                  label: trophy.tier.label.resolve(lang),
+                  color: tierColor,
+                ),
+              ],
             ),
             subtitle: Text(
               trophy.description.resolve(lang),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            secondary: _SmallBadge(
-              label: trophy.tier.label.resolve(lang),
-              color: tierColor,
-            ),
-            onChanged: (bool? _) async {
-              HapticFeedback.selectionClick();
-              await ref.read(userProgressDbProvider).setTrophyUnlocked(
-                    trophyId: trophy.id,
-                    isUnlocked: !isUnlocked,
-                  );
-            },
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Lösungstipp',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 4),
+              Text(trophy.description.de),
+              const SizedBox(height: 10),
+              Text(
+                'Ortshinweis',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Ortsbezug aus dem Katalogtext: ${trophy.description.de}',
+              ),
+            ],
           ),
         );
       },

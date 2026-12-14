@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
@@ -184,6 +185,7 @@ class LeonidaAtlasPainter extends CustomPainter {
     this.style = AtlasStyle.gtaClassic,
     this.routeFrom,
     this.routeTo,
+    this.routeStops = const <Offset>[],
   }) : super(repaint: transform);
 
   /// Gemeinsame Kamera-Matrix (1200 x 1200-Weltraum) des InteractiveViewer.
@@ -197,6 +199,17 @@ class LeonidaAtlasPainter extends CustomPainter {
   /// Optionale Neon-GPS-Route (Karten-Koordinaten 0..1000).
   final Offset? routeFrom;
   final Offset? routeTo;
+  final List<Offset> routeStops;
+  final Paint _routeGlowPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 14
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+  final Paint _routeLinePaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 3
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
 
 
   Offset _screen(double x, double y) => _proj.project(x, y);
@@ -651,9 +664,42 @@ class LeonidaAtlasPainter extends CustomPainter {
       );
     }
 
-    final from = routeFrom;
-    final to = routeTo;
-    if (from != null && to != null) _drawRoute(canvas, from, to);
+    if (routeStops.isNotEmpty) {
+      _drawMultiStopRoute(
+        canvas,
+        routeFrom ?? const Offset(500, 500),
+        routeStops,
+      );
+    } else {
+      final from = routeFrom;
+      final to = routeTo;
+      if (from != null && to != null) _drawRoute(canvas, from, to);
+    }
+  }
+
+  void _drawMultiStopRoute(
+    Canvas canvas,
+    Offset from,
+    List<Offset> stops,
+  ) {
+    final path = Path();
+    final start = _screen(from.dx, from.dy);
+    path.moveTo(start.dx, start.dy);
+    for (final stop in stops) {
+      final point = _screen(stop.dx, stop.dy);
+      path.lineTo(point.dx, point.dy);
+    }
+    _routeGlowPaint.color = _p.routeLine.withValues(alpha: 0.3);
+    canvas.drawPath(path, _routeGlowPaint);
+    _routeLinePaint.color = _p.routeLine;
+    canvas.drawPath(path, _routeLinePaint);
+    canvas.drawCircle(start, 5, Paint()..color = Colors.white);
+    final end = _screen(stops.last.dx, stops.last.dy);
+    canvas.drawCircle(
+      end,
+      10,
+      Paint()..color = _p.routeTarget.withValues(alpha: 0.34),
+    );
   }
 
   void _drawRoute(Canvas canvas, Offset from, Offset to) {
@@ -693,6 +739,7 @@ class LeonidaAtlasPainter extends CustomPainter {
       oldDelegate.includeNorthFog != includeNorthFog ||
       oldDelegate.style != style ||
       oldDelegate.routeFrom != routeFrom ||
-      oldDelegate.routeTo != routeTo;
+      oldDelegate.routeTo != routeTo ||
+      !listEquals(oldDelegate.routeStops, routeStops);
 }
 

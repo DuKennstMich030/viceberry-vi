@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -92,9 +94,11 @@ class ViceCustomsNotifier extends Notifier<ViceCustomsState> {
   static const String _plateDesignKey = 'vice_customs_plate_design';
   static const String _savedPresetsKey = 'vice_customs_saved_presets';
   static const String _activePresetKey = 'vice_customs_active_preset';
+  Timer? _plateWriteTimer;
 
   @override
   ViceCustomsState build() {
+    ref.onDispose(() => _plateWriteTimer?.cancel());
     final prefs = ref.watch(sharedPreferencesProvider);
     final savedDesign = prefs.getString(_plateDesignKey);
     final savedPresetNames =
@@ -121,10 +125,12 @@ class ViceCustomsNotifier extends Notifier<ViceCustomsState> {
     final plateText =
         normalized.length > 8 ? normalized.substring(0, 8) : normalized;
     state = state.copyWith(plateText: plateText);
-    await ref.read(sharedPreferencesProvider).setString(
-          _plateTextKey,
-          plateText,
-        );
+    _plateWriteTimer?.cancel();
+    _plateWriteTimer = Timer(const Duration(milliseconds: 300), () {
+      unawaited(
+        ref.read(sharedPreferencesProvider).setString(_plateTextKey, plateText),
+      );
+    });
   }
 
   Future<void> setPlateDesign(PlateDesign design) async {

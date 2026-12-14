@@ -7,42 +7,41 @@ import 'app.dart';
 import 'providers/database_providers.dart';
 import 'services/database/user_progress_db.dart';
 import 'services/json_catalog_service.dart';
+import 'services/storage_schema_migration.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-    SystemChrome.setSystemUIOverlayStyle(
-        const SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-                    statusBarIconBrightness: Brightness.light,
-                          statusBarBrightness: Brightness.dark,
-                                systemNavigationBarColor: PalmGridTheme.surfaceBg,
-                                      systemNavigationBarIconBrightness: Brightness.light,
-                                          ),
-                                            );
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+      systemNavigationBarColor: PalmGridTheme.surfaceBg,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
 
-                                              final userProgressDb = UserProgressDb();
+  final userProgressDb = UserProgressDb();
+  final results = await Future.wait<Object>(<Future<Object>>[
+    SharedPreferencesWithCache.create(
+      cacheOptions: const SharedPreferencesWithCacheOptions(),
+    ),
+    JsonCatalogService().loadAll(),
+    userProgressDb.getCompletedPoiIds(),
+  ]);
+  final prefs = results[0] as SharedPreferencesWithCache;
+  await StorageSchemaMigration.migrate(prefs);
+  final catalogBundle = results[1] as CatalogBundle;
 
-                                                final results = await Future.wait<Object>(<Future<Object>>[
-                                                    SharedPreferencesWithCache.create(
-                                                          cacheOptions: const SharedPreferencesWithCacheOptions(),
-                                                              ),
-                                                                  JsonCatalogService().loadAll(),
-                                                                      userProgressDb.getCompletedPoiIds(),
-                                                                        ]);
-
-                                                                          final prefs = results[0] as SharedPreferencesWithCache;
-                                                                            final catalogBundle = results[1] as CatalogBundle;
-
-                                                                              runApp(
-                                                                                  ProviderScope(
-                                                                                        overrides: <Override>[
-                                                                                                userProgressDbProvider.overrideWithValue(userProgressDb),
-                                                                                                        sharedPreferencesProvider.overrideWithValue(prefs),
-                                                                                                                catalogBundleProvider.overrideWithValue(catalogBundle),
-                                                                                                                      ],
-                                                                                                                            child: const PalmGridApp(),
-                                                                                                                                ),
-                                                                                                                                  );
-                                                                                                                                  }
-                                                                                                                                  
+  runApp(
+    ProviderScope(
+      overrides: <Override>[
+        userProgressDbProvider.overrideWithValue(userProgressDb),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        catalogBundleProvider.overrideWithValue(catalogBundle),
+      ],
+      child: const PalmGridApp(),
+    ),
+  );
+}

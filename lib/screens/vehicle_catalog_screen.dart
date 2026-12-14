@@ -68,6 +68,21 @@ List<({String name, String detail})> get vehicleSearchEntries => [
       for (final v in _vehicles) (name: v.name, detail: v.vehicleClass.label),
     ];
 
+({VehicleBlueprintKind kind, int speed, int acceleration, int handling})?
+    vehicleBlueprintInfo(String name) {
+  for (final vehicle in _vehicles) {
+    if (vehicle.name == name) {
+      return (
+        kind: VehicleBlueprintKind.values[vehicle.vehicleClass.index],
+        speed: vehicle.speed,
+        acceleration: vehicle.acceleration,
+        handling: vehicle.handling,
+      );
+    }
+  }
+  return null;
+}
+
 class VehicleCatalogScreen extends ConsumerStatefulWidget {
   const VehicleCatalogScreen({required this.onNavigate, super.key});
 

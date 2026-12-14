@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
+import '../providers/exchange_provider.dart';
 import '../providers/heist_events_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
@@ -49,6 +50,31 @@ enum _HeistApproach {
       };
 }
 
+enum _CrewTier {
+  rookie('Rookie'),
+  pro('Profi'),
+  legend('Legende');
+
+  const _CrewTier(this.label);
+
+  final String label;
+}
+
+enum _CrewRole {
+  driver('Fahrer', [3, 5, 8], [0, 4, 8]),
+  hacker('Hacker', [4, 6, 9], [2, 6, 10]),
+  shooter('Schütze', [5, 7, 10], [0, 3, 6]);
+
+  const _CrewRole(this.label, this.cuts, this.timeBonuses);
+
+  final String label;
+  final List<int> cuts;
+  final List<int> timeBonuses;
+
+  int cutFor(_CrewTier tier) => cuts[tier.index];
+  int timeBonusFor(_CrewTier tier) => timeBonuses[tier.index];
+}
+
 class HeistPlannerScreen extends ConsumerStatefulWidget {
   const HeistPlannerScreen({
     required this.onNavigate,
@@ -65,6 +91,9 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
   _HeistScenario _scenario = _HeistScenario.jewelHouse;
   _HeistApproach _approach = _HeistApproach.stealth;
   double _crewShare = 25;
+  final Map<_CrewRole, _CrewTier> _crewTiers = {
+    for (final role in _CrewRole.values) role: _CrewTier.rookie,
+  };
 
   String _formatMoney(double amount) {
     final grouped = amount.round().toString().replaceAllMapped(
@@ -101,6 +130,12 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
     if (executed && netProfit > 0) {
       await ref.read(viceCashProvider.notifier).deposit(netProfit.round());
     }
+    if (executed) {
+      await ref.read(exchangeProvider.notifier).applyCompletedActivity(
+            heist: true,
+            title: _scenario.label,
+          );
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -135,7 +170,19 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
     final expenses = _scenario.fixedCosts + (grossLoot * expenseRate);
     final availableLoot =
         (grossLoot - expenses).clamp(0, double.infinity).toDouble();
-    final crewPayout = availableLoot * (_crewShare / 100);
+    final roleCutPercent = _CrewRole.values.fold<int>(
+      0,
+      (total, role) =>
+          total + role.cutFor(_crewTiers[role] ?? _CrewTier.rookie),
+    );
+    final timeWindowBonus = _CrewRole.values.fold<int>(
+      0,
+      (total, role) =>
+          total + role.timeBonusFor(_crewTiers[role] ?? _CrewTier.rookie),
+    );
+    final totalCrewCutPercent =
+        (_crewShare + roleCutPercent).clamp(0, 95).toDouble();
+    final crewPayout = availableLoot * (totalCrewCutPercent / 100);
     final netProfit = availableLoot - crewPayout;
     final activePreset = customs.savedPresets.contains(customs.activePreset)
         ? customs.activePreset
@@ -233,7 +280,8 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
                 ),
                 _LedgerLine(
                   label:
-                      '${isGerman ? 'Crew-Anteil' : 'Crew share'} (${_crewShare.round()}%)',
+                      '${isGerman ? 'Crew-Anteil' : 'Crew share'} '
+                      '(${totalCrewCutPercent.round()} %)',
                   value: '− ${_formatMoney(crewPayout)}',
                 ),
                 const Divider(height: 22, color: Color(0xFF285046)),
@@ -339,6 +387,46 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
           Text(_approach.description,
               style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 18),
+          Text(
+            'Crew-Rollen · Zeitfenster +$timeWindowBonus Min.',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 6),
+          for (final role in _CrewRole.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${role.label} · +'
+                      '${role.cutFor(_crewTiers[role] ?? _CrewTier.rookie)} %',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                  DropdownButton<_CrewTier>(
+                    value: _crewTiers[role] ?? _CrewTier.rookie,
+                    items: [
+                      for (final tier in _CrewTier.values)
+                        DropdownMenuItem(
+                          value: tier,
+                          child: Text(tier.label),
+                        ),
+                    ],
+                    onChanged: (tier) {
+                      if (tier == null) return;
+                      setState(() => _crewTiers[role] = tier);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          Text(
+            'Rollenabzug: $roleCutPercent % · '
+            'Zeitbonus: $timeWindowBonus Min.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(

@@ -64,9 +64,8 @@ class GlobalCounters {
 /// Dynamischer Crew-Rang der Vice-ID.
 enum CrewRank {
   rookie('Rookie', 0),
-  streetHustler('Street Hustler', 15),
-  viceEnforcer('Vice Enforcer', 45),
-  leonidaKingpin('Leonida Kingpin', 90);
+  pro('Profi', 45),
+  legend('Legende', 90);
 
   const CrewRank(this.title, this.minScore);
 

@@ -9,6 +9,7 @@ import '../providers/session_profile_provider.dart';
 import '../screens/ammu_nation_screen.dart' show weaponSearchEntries;
 import '../screens/home_hub_screen.dart' show HubAction;
 import '../screens/vehicle_catalog_screen.dart' show vehicleSearchEntries;
+import '../services/json_catalog_service.dart' show CatalogBundle;
 import 'map/district_dossier.dart';
 import 'map/leonida_geometry.dart';
 
@@ -143,14 +144,10 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
   SpotlightKind? _kindFilter;
 
   final TextEditingController _controller = TextEditingController();
-  late final List<SpotlightHit> _index;
+  List<SpotlightHit> _index = const <SpotlightHit>[];
+  String? _indexedLanguage;
+  Object? _indexedBundle;
   String _query = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _index = _buildIndex();
-  }
 
   @override
   void dispose() {
@@ -158,9 +155,7 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
     super.dispose();
   }
 
-  List<SpotlightHit> _buildIndex() {
-    final lang = ref.read(appLocaleProvider).languageCode;
-    final bundle = ref.read(importedCatalogBundleProvider);
+  List<SpotlightHit> _buildIndex(String lang, CatalogBundle bundle) {
     final hits = <SpotlightHit>[];
 
     for (final poi in bundle.pois) {
@@ -281,6 +276,13 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final lang = ref.watch(appLocaleProvider).languageCode;
+    final bundle = ref.watch(importedCatalogBundleProvider);
+    if (_indexedLanguage != lang || !identical(_indexedBundle, bundle)) {
+      _indexedLanguage = lang;
+      _indexedBundle = bundle;
+      _index = _buildIndex(lang, bundle);
+    }
     final accent = Color(
       ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
     );
