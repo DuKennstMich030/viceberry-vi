@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'database_providers.dart';
 import 'ingame_apps_provider.dart';
+import '../utils/vehicle_stats.dart';
 import 'session_profile_provider.dart';
 import 'vice_empire_provider.dart';
 
@@ -32,6 +33,7 @@ class ViceCashState {
     required this.balance,
     required this.garage,
     this.arsenal = const <String>{},
+    this.tuning = const <String, VehicleTuning>{},
   });
 
   final int balance;
@@ -41,6 +43,26 @@ class ViceCashState {
 
   /// Namen der gekauften Fahrzeuge.
   final Set<String> garage;
+
+  /// Gespeicherte Tuning-Upgrades je Fahrzeugname (Vice Customs).
+  final Map<String, VehicleTuning> tuning;
+
+  VehicleTuning tuningFor(String vehicleName) =>
+      tuning[vehicleName] ?? VehicleTuning.stock;
+
+  ViceCashState copyWith({
+    int? balance,
+    Set<String>? garage,
+    Set<String>? arsenal,
+    Map<String, VehicleTuning>? tuning,
+  }) {
+    return ViceCashState(
+      balance: balance ?? this.balance,
+      garage: garage ?? this.garage,
+      arsenal: arsenal ?? this.arsenal,
+      tuning: tuning ?? this.tuning,
+    );
+  }
 
   bool owns(String vehicleName) => garage.contains(vehicleName);
 
@@ -52,6 +74,7 @@ class ViceCashNotifier extends Notifier<ViceCashState> {
   static const String _balanceKey = 'vice_cash_balance';
   static const String _garageKey = 'vice_cash_garage';
   static const String _arsenalKey = 'vice_cash_arsenal';
+  static const String _tuningKey = 'vice_cash_tuning';
 
   @override
   ViceCashState build() {
@@ -64,7 +87,40 @@ class ViceCashNotifier extends Notifier<ViceCashState> {
       arsenal: Set<String>.unmodifiable(
         prefs.getStringList(_arsenalKey) ?? const <String>[],
       ),
+      tuning: _decodeTuning(prefs.getStringList(_tuningKey)),
     );
+  }
+
+  static Map<String, VehicleTuning> _decodeTuning(List<String>? raw) {
+    final result = <String, VehicleTuning>{};
+    for (final entry in raw ?? const <String>[]) {
+      final decoded = VehicleTuning.decode(entry);
+      if (decoded != null) result[decoded.$1] = decoded.$2;
+    }
+    return Map<String, VehicleTuning>.unmodifiable(result);
+  }
+
+  /// Kauft das nächste Level eines Tuning-Teils für ein besessenes Fahrzeug.
+  Future<bool> upgradeTuning(String vehicleName, TuningPart part) async {
+    if (!state.owns(vehicleName)) return false;
+    final current = state.tuningFor(vehicleName);
+    final level = current.level(part);
+    if (level >= part.maxLevel) return false;
+    final cost = part.costForNext(level);
+    if (cost > state.balance) return false;
+    final next = Map<String, VehicleTuning>.from(state.tuning)
+      ..[vehicleName] = current.withLevel(part, level + 1);
+    state = state.copyWith(
+      balance: state.balance - cost,
+      tuning: Map<String, VehicleTuning>.unmodifiable(next),
+    );
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setInt(_balanceKey, state.balance);
+    await prefs.setStringList(
+      _tuningKey,
+      [for (final e in state.tuning.entries) e.value.encode(e.key)]..sort(),
+    );
+    return true;
   }
 
   Future<void> deposit(int amount) async {
@@ -82,11 +138,7 @@ class ViceCashNotifier extends Notifier<ViceCashState> {
   Future<bool> buyVehicle(String name, int price) async {
     if (state.owns(name) || price > state.balance) return false;
     final garage = Set<String>.unmodifiable({...state.garage, name});
-    state = ViceCashState(
-      balance: state.balance - price,
-      garage: garage,
-      arsenal: state.arsenal,
-    );
+    state = state.copyWith(balance: state.balance - price, garage: garage);
     final prefs = ref.read(sharedPreferencesProvider);
     await prefs.setInt(_balanceKey, state.balance);
     await prefs.setStringList(_garageKey, garage.toList()..sort());
@@ -96,11 +148,7 @@ class ViceCashNotifier extends Notifier<ViceCashState> {
   Future<bool> buyWeapon(String id, int price) async {
     if (state.ownsWeapon(id) || price > state.balance) return false;
     final arsenal = Set<String>.unmodifiable({...state.arsenal, id});
-    state = ViceCashState(
-      balance: state.balance - price,
-      garage: state.garage,
-      arsenal: arsenal,
-    );
+    state = state.copyWith(balance: state.balance - price, arsenal: arsenal);
     final prefs = ref.read(sharedPreferencesProvider);
     await prefs.setInt(_balanceKey, state.balance);
     await prefs.setStringList(_arsenalKey, arsenal.toList()..sort());
@@ -108,11 +156,7 @@ class ViceCashNotifier extends Notifier<ViceCashState> {
   }
 
   Future<void> _setBalance(int balance) async {
-    state = ViceCashState(
-      balance: balance,
-      garage: state.garage,
-      arsenal: state.arsenal,
-    );
+    state = state.copyWith(balance: balance);
     await ref.read(sharedPreferencesProvider).setInt(_balanceKey, balance);
   }
 }

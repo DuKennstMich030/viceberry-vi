@@ -5,8 +5,8 @@
 abstract final class AppConfig {
   static const String appName = 'ViceBerry VI';
   static const String appNameUpper = 'VICEBERRY VI';
-  static const String tagline = 'Century Companion Edition: Spotlight-Suche, Daily Contracts, scannbarer Vice-ID-QR & nativer Synth-Sound';
+  static const String tagline = 'AAA Studio Gold Edition: GPS-Radar, Vice Customs Tuning, Schießstand & Crew-Rang';
   static const String creatorHandle = '@DuKennstMich030';
-  static const String appVersion = '3.1.0-alpha.1';
+  static const String appVersion = '4.0.0';
   static const String backupFilePrefix = 'viceberry_vi_backup';
 }

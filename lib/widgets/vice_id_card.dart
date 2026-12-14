@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app.dart';
 import '../config/app_config.dart';
 import '../providers/database_providers.dart';
-import '../screens/code_vault_screen.dart' show favoriteCodeIdsProvider;
+import '../providers/global_counters_provider.dart';
 import '../providers/ingame_apps_provider.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/overall_progress_provider.dart';
@@ -267,31 +267,17 @@ class ViceIdCard extends ConsumerWidget {
     final profile = ref.watch(sessionProfileProvider);
     final customs = ref.watch(viceCustomsProvider);
     final vault = ref.watch(vaultStatsProvider);
-    final cash = ref.watch(viceCashProvider);
-    final safeCodesTotal = ref.watch(safeCodesCatalogProvider).length;
+    final counters = ref.watch(globalCountersProvider);
+    final safeCodesTotal = counters.codesTotal;
     final stalkedCount = ref.watch(lifeInvaderProvider).stalkedIds.length;
     final progress = ref.watch(overallProgressProvider);
     final mapFilters = ref.watch(mapFilterProvider);
     final storyShield = ref.watch(storyShieldProvider);
     final languageCode = ref.watch(appLocaleProvider).languageCode;
     final pois = ref.watch(poiIndexProvider);
-    final databaseFound =
-        ref.watch(completedPoiIdsProvider).valueOrNull ?? const <String>{};
-    final foundIds = <String>{...databaseFound, ...profile.checkedCardPins};
-    final validPoiIds = <String>{for (final poi in pois) poi.id};
-    foundIds.retainAll(validPoiIds);
-    final favoriteCodeIds =
-        ref.watch(favoriteCodeIdsProvider).valueOrNull ?? const <String>{};
-    final foundSafes = ref
-        .watch(safeCodesCatalogProvider)
-        .where(
-          (code) =>
-              favoriteCodeIds.contains(code.id) ||
-              foundIds.contains(code.id) ||
-              (code.linkedPoiId != null && foundIds.contains(code.linkedPoiId)),
-        )
-        .length;
-    final completedPoiIds = <String>{...foundIds}..retainAll(validPoiIds);
+    final foundIds = ref.watch(foundPoiIdsProvider);
+    final foundSafes = counters.codesFound;
+    final completedPoiIds = <String>{...foundIds};
     final syncCode = ProgressSyncPayload.encode(
       completedPoiIds: completedPoiIds,
       settings: <String, Object?>{
@@ -398,6 +384,13 @@ class ViceIdCard extends ConsumerWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    const SizedBox(height: 10),
+                    _CrewRankBadge(
+                      rank: counters.crewRank,
+                      score: counters.crewScore,
+                      accent: accent,
+                      isGerman: isGerman,
+                    ),
                     const Divider(height: 26),
                     _IdCardDetail(
                       icon: Icons.person_pin_circle_outlined,
@@ -409,6 +402,11 @@ class ViceIdCard extends ConsumerWidget {
                       label:
                           isGerman ? 'Aktives Kennzeichen' : 'Active plate',
                       value: plate,
+                    ),
+                    _IdCardDetail(
+                      icon: Icons.attach_money,
+                      label: 'Vice-Cash',
+                      value: formatViceCash(counters.balance),
                     ),
                     _IdCardDetail(
                       icon: Icons.lock_open_outlined,
@@ -478,7 +476,7 @@ class ViceIdCard extends ConsumerWidget {
                     child: _IdCardStat(
                       icon: Icons.garage_outlined,
                       label: 'Fahrzeuge',
-                      value: 'Garage: ${cash.garage.length}/$garageSize',
+                      value: 'Garage: ${counters.garageOwned}/${counters.garageTotal}',
                       accent: accent,
                       onTap: _closeAnd(context, onTapGarage),
                     ),
@@ -488,7 +486,7 @@ class ViceIdCard extends ConsumerWidget {
                     child: _IdCardStat(
                       icon: Icons.gps_fixed,
                       label: 'Waffen',
-                      value: 'Arsenal: ${cash.arsenal.length}/$arsenalSize',
+                      value: 'Arsenal: ${counters.arsenalOwned}/${counters.arsenalTotal}',
                       accent: accent,
                       onTap: _closeAnd(context, onTapArsenal),
                     ),
@@ -585,6 +583,24 @@ class ViceIdCard extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => _showProgressSyncDialog(
+                        context,
+                        ref,
+                        isGerman: isGerman,
+                        code: syncCode,
+                      ),
+                      icon: const Icon(Icons.sync_alt, size: 18),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          isGerman
+                              ? 'Crew-Sync-Code (Export/Import)'
+                              : 'Crew sync code (export/import)',
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -616,25 +632,86 @@ class ViceIdCard extends ConsumerWidget {
                   isGerman ? 'Crew-Status kopieren' : 'Copy crew status',
                 ),
               ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: () => _showProgressSyncDialog(
-                  context,
-                  ref,
-                  isGerman: isGerman,
-                  code: syncCode,
-                ),
-                icon: const Icon(Icons.sync_alt),
-                label: Text(
-                  isGerman
-                      ? 'Fortschritts-Code kopieren / einfügen'
-                      : 'Copy / paste progress code',
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CrewRankBadge extends StatelessWidget {
+  const _CrewRankBadge({
+    required this.rank,
+    required this.score,
+    required this.accent,
+    required this.isGerman,
+  });
+
+  final CrewRank rank;
+  final int score;
+  final Color accent;
+  final bool isGerman;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = rank.next;
+    final span = next == null ? 1 : next.minScore - rank.minScore;
+    final progress =
+        next == null ? 1.0 : ((score - rank.minScore) / span).clamp(0.0, 1.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: accent),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.military_tech, size: 18, color: accent),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  rank.title.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: accent,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ],
           ),
         ),
-      ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 5,
+            color: accent,
+            backgroundColor: Colors.white12,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          next == null
+              ? (isGerman ? 'Höchster Crew-Rang erreicht' : 'Top crew rank reached')
+              : (isGerman
+                  ? 'Nächster Rang: ${next.title} ab ${next.minScore} Crew-Punkten ($score)'
+                  : 'Next rank: ${next.title} at ${next.minScore} crew points ($score)'),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
     );
   }
 }

@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../providers/session_profile_provider.dart';
+import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
+import '../utils/vehicle_stats.dart';
 
 class ViceCustomsScreen extends ConsumerStatefulWidget {
   const ViceCustomsScreen({super.key});
@@ -125,6 +127,12 @@ class _ViceCustomsScreenState extends ConsumerState<ViceCustomsScreen> {
                     .setPlateDesign(design),
               );
             }).toList(growable: false),
+          ),
+          const SizedBox(height: 18),
+          _TuningGarage(
+            accent: accent,
+            isGerman: isGerman,
+            preferred: customsVehicle,
           ),
           const SizedBox(height: 18),
           Text(
@@ -274,6 +282,190 @@ class _PlatePreview extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Dauerhafte Tuning-Upgrades pro Fahrzeug (Motor, Turbo, Handling, Panzerung, Kennzeichen).
+class _TuningGarage extends ConsumerStatefulWidget {
+  const _TuningGarage({
+    required this.accent,
+    required this.isGerman,
+    required this.preferred,
+  });
+
+  final Color accent;
+  final bool isGerman;
+  final String? preferred;
+
+  @override
+  ConsumerState<_TuningGarage> createState() => _TuningGarageState();
+}
+
+class _TuningGarageState extends ConsumerState<_TuningGarage> {
+  String? _selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final isGerman = widget.isGerman;
+    final cash = ref.watch(viceCashProvider);
+    final owned = ownedRoadVehicles(cash.garage);
+    final theme = Theme.of(context);
+
+    final header = Text(
+      isGerman ? 'Leistungs-Tuning' : 'Performance tuning',
+      style: theme.textTheme.titleMedium,
+    );
+    if (owned.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          header,
+          const SizedBox(height: 4),
+          Text(
+            isGerman
+                ? 'Kaufe zuerst ein Fahrzeug im Autohaus, um es zu tunen.'
+                : 'Buy a vehicle at the dealership first to tune it.',
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      );
+    }
+
+    final vehicle = owned.firstWhere(
+      (v) => v.name == (_selected ?? widget.preferred),
+      orElse: () => owned.first,
+    );
+    final tuning = cash.tuningFor(vehicle.name);
+    final tuned = vehicle.tuned(tuning);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        header,
+        const SizedBox(height: 4),
+        Text(
+          isGerman
+              ? 'Upgrades gelten dauerhaft in Street Races und im Heist-Planer.'
+              : 'Upgrades persist in street races and the heist planner.',
+          style: theme.textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final v in owned)
+              ChoiceChip(
+                label: Text(v.name),
+                selected: v.name == vehicle.name,
+                onSelected: (_) => setState(() => _selected = v.name),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: PalmGridTheme.surfaceElevated,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: widget.accent.withValues(alpha: 0.5)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${vehicle.name} · ${tuned.topSpeedKmh} km/h · '
+                'Handling ${tuned.handling}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${isGerman ? 'Preisgeld' : 'Prize money'} '
+                '+${((tuning.prizeFactor - 1) * 100).round()} %  ·  '
+                'Crew +${tuning.crewBonusPct.toStringAsFixed(1).replaceAll('.', ',')} %',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 6),
+              for (final part in TuningPart.values)
+                _partRow(context, vehicle.name, part, tuning, cash.balance),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _partRow(
+    BuildContext context,
+    String vehicleName,
+    TuningPart part,
+    VehicleTuning tuning,
+    int balance,
+  ) {
+    final level = tuning.level(part);
+    final maxed = level >= part.maxLevel;
+    final cost = part.costForNext(level);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  part.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                LinearProgressIndicator(
+                  value: level / part.maxLevel,
+                  minHeight: 5,
+                  color: widget.accent,
+                  backgroundColor: PalmGridTheme.borderSubtle,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 112,
+            child: FilledButton.tonal(
+              onPressed: maxed || cost > balance
+                  ? null
+                  : () async {
+                      final ok = await ref
+                          .read(viceCashProvider.notifier)
+                          .upgradeTuning(vehicleName, part);
+                      if (!ok || !mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            '${part.label} ${widget.isGerman ? 'Stufe' : 'level'} '
+                            '${level + 1}/${part.maxLevel}',
+                          ),
+                        ),
+                      );
+                    },
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 36),
+              ),
+              child: Text(
+                maxed ? 'MAX' : formatViceCash(cost),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

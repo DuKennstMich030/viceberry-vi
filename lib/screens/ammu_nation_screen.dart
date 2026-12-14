@@ -8,6 +8,7 @@ import '../providers/session_profile_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../services/ifruit_feedback_service.dart';
 import '../widgets/vehicle_blueprint_painter.dart';
+import 'shooting_range_screen.dart';
 
 enum WeaponClass {
   pistol('Pistolen'),
@@ -298,6 +299,20 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
     );
   }
 
+  void _openRange(_Weapon weapon) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => ShootingRangeScreen(
+          weaponName: weapon.name,
+          damage: _stat(weapon, weapon.damage, 'damage'),
+          rate: _stat(weapon, weapon.rate, 'rate'),
+          accuracy: _stat(weapon, weapon.accuracy, 'accuracy'),
+        ),
+      ),
+    );
+  }
+
   Widget _bar(String label, int value, Color color) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -439,6 +454,8 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
                         Expanded(
                           child: Text(
                             weapon.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
@@ -497,6 +514,18 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
                           label: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text('Kaufen · ${formatViceCash(_price(weapon))}'),
+                          ),
+                        ),
+                      ),
+                    if (cash.ownsWeapon(weapon.id))
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => _openRange(weapon),
+                          icon: const Icon(Icons.track_changes, size: 18),
+                          label: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('Schießstand-Challenge · 30 s'),
                           ),
                         ),
                       ),

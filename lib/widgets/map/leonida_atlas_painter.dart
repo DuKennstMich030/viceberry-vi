@@ -7,17 +7,191 @@ import 'package:latlong2/latlong.dart' hide Path;
 import '../../app.dart';
 import 'leonida_geometry.dart';
 
+/// Render-Modi der Leonida-Karte (1-Tap-Stilwechsel).
+enum AtlasStyle { gtaClassic, neonBlueprint, nightSatellite }
+
+/// Vollständige Farbpalette eines [AtlasStyle].
+class AtlasPalette {
+  const AtlasPalette({
+    required this.water,
+    required this.contour,
+    required this.shallow,
+    required this.sand,
+    required this.foam,
+    required this.mainland,
+    required this.barrier,
+    required this.keys,
+    required this.starfish,
+    required this.swamp,
+    required this.swampEdge,
+    required this.reed,
+    required this.park,
+    required this.urban,
+    required this.street,
+    required this.barrierStreet,
+    required this.river,
+    required this.riverCore,
+    required this.casing,
+    required this.highway,
+    required this.mainRoad,
+    required this.bridge,
+    required this.pier,
+    required this.label,
+    required this.labelMinor,
+    required this.labelShadow,
+    required this.compassAccent,
+    required this.routeLine,
+    required this.routeTarget,
+  });
+
+  final Color water;
+  final Color contour;
+  final Color shallow;
+  final Color sand;
+  final Color foam;
+  final Color mainland;
+  final Color barrier;
+  final Color keys;
+  final Color starfish;
+  final Color swamp;
+  final Color swampEdge;
+  final Color reed;
+  final Color park;
+  final Color urban;
+  final Color street;
+  final Color barrierStreet;
+  final Color river;
+  final Color riverCore;
+  final Color casing;
+  final Color highway;
+  final Color mainRoad;
+  final Color bridge;
+  final Color pier;
+  final Color label;
+  final Color labelMinor;
+  final Color labelShadow;
+  final Color compassAccent;
+  final Color routeLine;
+  final Color routeTarget;
+
+  static const AtlasPalette gtaClassic = AtlasPalette(
+    water: Color(0xFF082233),
+    contour: Color(0xFF4E8792),
+    shallow: Color(0xFF2E9CAA),
+    sand: Color(0xFFE2C98A),
+    foam: Color(0xFFBFE7E2),
+    mainland: Color(0xFF27403A),
+    barrier: Color(0xFF304A41),
+    keys: Color(0xFF2F5240),
+    starfish: Color(0xFF365A44),
+    swamp: Color(0xFF1E4A3C),
+    swampEdge: Color(0xFF58A07E),
+    reed: Color(0xFF79C79A),
+    park: Color(0xFF2F6B45),
+    urban: Color(0xFF2A3A3C),
+    street: Color(0xFF6F8C86),
+    barrierStreet: Color(0xFF8AA6A0),
+    river: Color(0xFF3A93A0),
+    riverCore: Color(0xFF0F3547),
+    casing: Color(0xFF182A2B),
+    highway: Color(0xFFE0B77A),
+    mainRoad: Color(0xFFB9C5B2),
+    bridge: Color(0xFF89968B),
+    pier: Color(0xFF9A8763),
+    label: Color(0xFFE7F2EE),
+    labelMinor: Color(0xFFB2C7C4),
+    labelShadow: Color(0xFF040C13),
+    compassAccent: Color(0xFFFF758E),
+    routeLine: Color(0xFF00F0FF),
+    routeTarget: Color(0xFFFF4FA3),
+  );
+
+  static const AtlasPalette neonBlueprint = AtlasPalette(
+    water: Color(0xFF06122E),
+    contour: Color(0xFF3D6DFF),
+    shallow: Color(0xFF2F7BFF),
+    sand: Color(0xFF00E5FF),
+    foam: Color(0xFF7FDBFF),
+    mainland: Color(0xFF0B1F4D),
+    barrier: Color(0xFF0E2A63),
+    keys: Color(0xFF0D2B5E),
+    starfish: Color(0xFF123578),
+    swamp: Color(0xFF14397A),
+    swampEdge: Color(0xFF4DA3FF),
+    reed: Color(0xFF6CC4FF),
+    park: Color(0xFF0F3C8A),
+    urban: Color(0xFF0A2457),
+    street: Color(0xFF3F7DFF),
+    barrierStreet: Color(0xFF4F8CFF),
+    river: Color(0xFF00B8FF),
+    riverCore: Color(0xFF04163A),
+    casing: Color(0xFF041032),
+    highway: Color(0xFFFF2BD6),
+    mainRoad: Color(0xFF00E5FF),
+    bridge: Color(0xFF8FB8FF),
+    pier: Color(0xFFFFD84D),
+    label: Color(0xFFD6F4FF),
+    labelMinor: Color(0xFF8CC8FF),
+    labelShadow: Color(0xFF020818),
+    compassAccent: Color(0xFFFF2BD6),
+    routeLine: Color(0xFFFFE600),
+    routeTarget: Color(0xFFFF2BD6),
+  );
+
+  static const AtlasPalette nightSatellite = AtlasPalette(
+    water: Color(0xFF02070D),
+    contour: Color(0xFF1F3A44),
+    shallow: Color(0xFF14505A),
+    sand: Color(0xFF6B6048),
+    foam: Color(0xFF5C7C80),
+    mainland: Color(0xFF111A14),
+    barrier: Color(0xFF151F18),
+    keys: Color(0xFF16231A),
+    starfish: Color(0xFF1B2B1F),
+    swamp: Color(0xFF0B1F18),
+    swampEdge: Color(0xFF2E5A47),
+    reed: Color(0xFF3F7A5C),
+    park: Color(0xFF123320),
+    urban: Color(0xFF3A2F18),
+    street: Color(0xFFFFB347),
+    barrierStreet: Color(0xFFFFA726),
+    river: Color(0xFF1B5E6B),
+    riverCore: Color(0xFF040E14),
+    casing: Color(0xFF050A0A),
+    highway: Color(0xFFFFC857),
+    mainRoad: Color(0xFFFFE9B0),
+    bridge: Color(0xFF8A8F96),
+    pier: Color(0xFFB59A62),
+    label: Color(0xFFF2E9D0),
+    labelMinor: Color(0xFFB7AE94),
+    labelShadow: Color(0xFF000000),
+    compassAccent: Color(0xFFFF6B6B),
+    routeLine: Color(0xFF7CFFB2),
+    routeTarget: Color(0xFFFF6B6B),
+  );
+
+  static AtlasPalette of(AtlasStyle style) => switch (style) {
+        AtlasStyle.gtaClassic => gtaClassic,
+        AtlasStyle.neonBlueprint => neonBlueprint,
+        AtlasStyle.nightSatellite => nightSatellite,
+      };
+}
+
 /// Detailed, screen-space vector base map for the Leonida guide.
 class LeonidaAtlasPainter extends CustomPainter {
   const LeonidaAtlasPainter({
     required this.camera,
     required this.includeNorthFog,
+    this.style = AtlasStyle.gtaClassic,
     this.routeFrom,
     this.routeTo,
   });
 
   final MapCamera camera;
   final bool includeNorthFog;
+  final AtlasStyle style;
+
+  AtlasPalette get _p => AtlasPalette.of(style);
 
   /// Optionale Neon-GPS-Route (Karten-Koordinaten 0..1000).
   final Offset? routeFrom;
@@ -54,7 +228,7 @@ class LeonidaAtlasPainter extends CustomPainter {
         ..strokeWidth = 12
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = const Color(0xFF17272A),
+        ..color = _p.casing,
     );
     _line(
       canvas,
@@ -64,7 +238,7 @@ class LeonidaAtlasPainter extends CustomPainter {
         ..strokeWidth = 8
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = const Color(0xFF89968B),
+        ..color = _p.bridge,
     );
     _line(
       canvas,
@@ -73,7 +247,7 @@ class LeonidaAtlasPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..strokeCap = StrokeCap.round
-        ..color = const Color(0xFFE0B77A),
+        ..color = _p.highway,
     );
 
     for (final point in points.skip(1).take(points.length - 2)) {
@@ -81,7 +255,7 @@ class LeonidaAtlasPainter extends CustomPainter {
       canvas.drawCircle(
         support,
         2.5,
-        Paint()..color = const Color(0xFFBAC2B5).withValues(alpha: 0.75),
+        Paint()..color = _p.bridge.withValues(alpha: 0.75),
       );
     }
   }
@@ -106,61 +280,9 @@ class LeonidaAtlasPainter extends CustomPainter {
     }
   }
 
-  /// Stadtblöcke: Lücken zwischen den Rechtecken bilden das Straßennetz.
-  void _drawCompassRose(Canvas canvas, Offset center) {
-    final radius = 23.0;
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()..color = const Color(0xCC0A1820),
-    );
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = const Color(0xFFB7CFBE).withValues(alpha: 0.7),
-    );
-    final rosePaint = Paint()
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFD8E1D2);
-    canvas.drawLine(
-      Offset(center.dx, center.dy - radius + 7),
-      Offset(center.dx, center.dy + radius - 7),
-      rosePaint,
-    );
-    canvas.drawLine(
-      Offset(center.dx - radius + 7, center.dy),
-      Offset(center.dx + radius - 7, center.dy),
-      rosePaint,
-    );
-    final north = Path()
-      ..moveTo(center.dx, center.dy - radius + 5)
-      ..lineTo(center.dx - 5, center.dy + 1)
-      ..lineTo(center.dx + 5, center.dy + 1)
-      ..close();
-    canvas.drawPath(north, Paint()..color = const Color(0xFFFF758E));
-    final northLabel = TextPainter(
-      text: const TextSpan(
-        text: 'N',
-        style: TextStyle(
-          color: Color(0xFFE7F2EE),
-          fontSize: 8,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    northLabel.paint(
-      canvas,
-      Offset(center.dx - northLabel.width / 2, center.dy - radius - 12),
-    );
-  }
-
   void _label(
     Canvas canvas,
+    List<Rect> placed,
     String text,
     Offset at, {
     double size = 12,
@@ -171,17 +293,18 @@ class LeonidaAtlasPainter extends CustomPainter {
         text: text.toUpperCase(),
         style: TextStyle(
           color: major
-              ? const Color(0xFFE7F2EE)
-              : const Color(0xFFB2C7C4).withValues(alpha: 0.84),
+              ? _p.label
+              : _p.labelMinor.withValues(alpha: 0.84),
           fontSize: size,
           fontWeight: major ? FontWeight.w800 : FontWeight.w600,
           letterSpacing: major ? 1.5 : 1.1,
-          shadows: const <Shadow>[
-            Shadow(color: Color(0xFF040C13), offset: Offset(-1.2, -1.2)),
-            Shadow(color: Color(0xFF040C13), offset: Offset(1.2, -1.2)),
-            Shadow(color: Color(0xFF040C13), offset: Offset(-1.2, 1.2)),
-            Shadow(color: Color(0xFF040C13), offset: Offset(1.2, 1.2)),
-            Shadow(color: Color(0xE6040C13), blurRadius: 5),
+          shadows: <Shadow>[
+            Shadow(color: _p.labelShadow, offset: const Offset(-1.2, -1.2)),
+            Shadow(color: _p.labelShadow, offset: const Offset(1.2, -1.2)),
+            Shadow(color: _p.labelShadow, offset: const Offset(-1.2, 1.2)),
+            Shadow(color: _p.labelShadow, offset: const Offset(1.2, 1.2)),
+            Shadow(
+                color: _p.labelShadow.withValues(alpha: 0.9), blurRadius: 5),
           ],
         ),
       ),
@@ -189,6 +312,14 @@ class LeonidaAtlasPainter extends CustomPainter {
       maxLines: 1,
     )..layout();
     final position = _screen(at.dx, at.dy);
+    final box = Rect.fromCenter(
+      center: position,
+      width: painter.width + 6,
+      height: painter.height + 4,
+    );
+    // Überlappende Beschriftungen entfallen (größere Namen werden zuerst gesetzt).
+    if (placed.any(box.overlaps)) return;
+    placed.add(box);
     painter.paint(
       canvas,
       Offset(position.dx - painter.width / 2, position.dy - painter.height / 2),
@@ -240,8 +371,6 @@ class LeonidaAtlasPainter extends CustomPainter {
       _jag(LeonidaGeometry.islets[i], seed: 40 + i, amp: 1.5, step: 7),
   ];
 
-  static const Color _water = Color(0xFF082233);
-
   Paint _stroke(double width, Color color, {StrokeCap cap = StrokeCap.round}) =>
       Paint()
         ..style = PaintingStyle.stroke
@@ -251,7 +380,7 @@ class LeonidaAtlasPainter extends CustomPainter {
         ..color = color;
 
   void _drawOceanDepth(Canvas canvas) {
-    final contour = _stroke(1, const Color(0xFF4E8792).withValues(alpha: 0.2));
+    final contour = _stroke(1, _p.contour.withValues(alpha: 0.2));
     for (var k = 0; k < 4; k++) {
       final points = <Offset>[
         for (var y = -500.0; y <= 1100.0; y += 100)
@@ -298,14 +427,14 @@ class LeonidaAtlasPainter extends CustomPainter {
     canvas.clipPath(_path(_mainlandJ, close: true));
 
     // Sumpf der Grassrivers
-    final swampFill = Paint()..color = const Color(0xFF1E4A3C);
-    final swampEdge = _stroke(1.2, const Color(0xFF58A07E).withValues(alpha: 0.5));
+    final swampFill = Paint()..color = _p.swamp;
+    final swampEdge = _stroke(1.2, _p.swampEdge.withValues(alpha: 0.5));
     for (final swamp in LeonidaGeometry.swamps) {
       final path = _path(_jag(swamp, seed: 61, amp: 6, step: 10), close: true);
       canvas.drawPath(path, swampFill);
       canvas.drawPath(path, swampEdge);
     }
-    final reed = _stroke(1, const Color(0xFF79C79A).withValues(alpha: 0.5));
+    final reed = _stroke(1, _p.reed.withValues(alpha: 0.5));
     final rnd = math.Random(99);
     for (final swamp in LeonidaGeometry.swamps) {
       final cx = swamp.map((p) => p.dx).reduce((a, b) => a + b) / swamp.length;
@@ -320,7 +449,7 @@ class LeonidaAtlasPainter extends CustomPainter {
     }
 
     // Parks und Golfplatz in Ambrosia
-    final park = Paint()..color = const Color(0xFF2F6B45).withValues(alpha: 0.8);
+    final park = Paint()..color = _p.park.withValues(alpha: 0.8);
     for (final rect in const <Rect>[
       Rect.fromLTRB(190, 110, 270, 150),
       Rect.fromLTRB(330, 250, 392, 292),
@@ -338,7 +467,7 @@ class LeonidaAtlasPainter extends CustomPainter {
     }
 
     // Stadtraster: Downtown, Port Vice und Vororte von Ambrosia
-    final urban = Paint()..color = const Color(0xFF2A3A3C);
+    final urban = Paint()..color = _p.urban;
     for (final rect in const <Rect>[
       Rect.fromLTRB(380, 372, 560, 580),
       Rect.fromLTRB(470, 585, 600, 730),
@@ -354,21 +483,21 @@ class LeonidaAtlasPainter extends CustomPainter {
         urban,
       );
     }
-    final street = _stroke(1.6, const Color(0xFF6F8C86).withValues(alpha: 0.75));
+    final street = _stroke(1.6, _p.street.withValues(alpha: 0.75));
     _grid(canvas, const Rect.fromLTRB(380, 372, 560, 580), 18, street);
     _grid(canvas, const Rect.fromLTRB(470, 585, 600, 730), 24, street);
     _grid(
       canvas,
       const Rect.fromLTRB(250, 205, 470, 345),
       30,
-      _stroke(1.2, const Color(0xFF6F8C86).withValues(alpha: 0.45)),
+      _stroke(1.2, _p.street.withValues(alpha: 0.45)),
     );
 
     // Flüsse und Kanäle
     for (final river in LeonidaGeometry.rivers) {
       _line(canvas, river,
-          _stroke(8, const Color(0xFF3A93A0).withValues(alpha: 0.45)));
-      _line(canvas, river, _stroke(5, const Color(0xFF0F3547)));
+          _stroke(8, _p.river.withValues(alpha: 0.45)));
+      _line(canvas, river, _stroke(5, _p.riverCore));
     }
     canvas.restore();
   }
@@ -381,7 +510,7 @@ class LeonidaAtlasPainter extends CustomPainter {
       canvas.save();
       canvas.clipPath(_path(entry.$1, close: true));
       final rect = entry.$2;
-      final street = _stroke(1.4, const Color(0xFF8AA6A0).withValues(alpha: 0.6));
+      final street = _stroke(1.4, _p.barrierStreet.withValues(alpha: 0.6));
       _grid(canvas, rect, 14, street, vertical: false);
       _grid(canvas, rect, 26, street, horizontal: false);
       canvas.restore();
@@ -389,8 +518,8 @@ class LeonidaAtlasPainter extends CustomPainter {
   }
 
   void _drawPiers(Canvas canvas) {
-    final casing = _stroke(7, const Color(0xFF1C2425), cap: StrokeCap.butt);
-    final plank = _stroke(4, const Color(0xFF9A8763), cap: StrokeCap.butt);
+    final casing = _stroke(7, _p.casing, cap: StrokeCap.butt);
+    final plank = _stroke(4, _p.pier, cap: StrokeCap.butt);
     for (final pier in <List<Offset>>[
       ...LeonidaGeometry.piers,
       ...LeonidaGeometry.docks,
@@ -400,7 +529,7 @@ class LeonidaAtlasPainter extends CustomPainter {
       final tip = _screen(pier.last.dx, pier.last.dy);
       canvas.drawRect(
         Rect.fromCenter(center: tip, width: 8, height: 8),
-        Paint()..color = const Color(0xFFD7A15E),
+        Paint()..color = _p.pier,
       );
     }
   }
@@ -414,13 +543,13 @@ class LeonidaAtlasPainter extends CustomPainter {
         ),
     ];
     final road = <Offset>[const Offset(560, 842), ...centers];
-    _dashed(canvas, road, _stroke(3, const Color(0xFFE0B77A).withValues(alpha: 0.9)),
+    _dashed(canvas, road, _stroke(3, _p.highway.withValues(alpha: 0.9)),
         dash: 7, gap: 4);
   }
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = _water);
+    canvas.drawRect(Offset.zero & size, Paint()..color = _p.water);
     _drawOceanDepth(canvas);
 
     final lands = <List<Offset>>[
@@ -443,28 +572,28 @@ class LeonidaAtlasPainter extends CustomPainter {
     for (final band in shallow) {
       final paint = _stroke(
         band.$1,
-        const Color(0xFF2E9CAA).withValues(alpha: band.$2),
+        _p.shallow.withValues(alpha: band.$2),
       );
       for (final path in paths) {
         canvas.drawPath(path, paint);
       }
     }
     // goldener Sandstrand
-    final sand = _stroke(9, const Color(0xFFE2C98A).withValues(alpha: 0.95));
+    final sand = _stroke(9, _p.sand.withValues(alpha: 0.95));
     for (final path in paths) {
       canvas.drawPath(path, sand);
     }
 
     for (var i = 0; i < paths.length; i++) {
       final fill = i == 0
-          ? const Color(0xFF27403A)
+          ? _p.mainland
           : i == 1 || i == 2
-              ? const Color(0xFF304A41)
-              : const Color(0xFF2F5240);
+              ? _p.barrier
+              : _p.keys;
       canvas.drawPath(paths[i], Paint()..color = fill);
     }
     // Schaumkante
-    final foam = _stroke(1.6, const Color(0xFFBFE7E2).withValues(alpha: 0.8));
+    final foam = _stroke(1.6, _p.foam.withValues(alpha: 0.8));
     for (final path in paths) {
       canvas.drawPath(path, foam);
     }
@@ -475,17 +604,17 @@ class LeonidaAtlasPainter extends CustomPainter {
     // Kanal um Starfish Island
     canvas.drawPath(
       _path(_starfishJ, close: true),
-      _stroke(10, _water.withValues(alpha: 0.85)),
+      _stroke(10, _p.water.withValues(alpha: 0.85)),
     );
-    canvas.drawPath(paths[3], Paint()..color = const Color(0xFF365A44));
+    canvas.drawPath(paths[3], Paint()..color = _p.starfish);
     canvas.drawPath(paths[3], foam);
 
     // Straßennetz
-    final casing = _stroke(7, const Color(0xFF182A2B));
-    final highway = _stroke(3.2, const Color(0xFFE0B77A).withValues(alpha: 0.92));
-    final mainRoad = _stroke(2, const Color(0xFFB9C5B2).withValues(alpha: 0.8));
+    final casing = _stroke(7, _p.casing);
+    final highway = _stroke(3.2, _p.highway.withValues(alpha: 0.92));
+    final mainRoad = _stroke(2, _p.mainRoad.withValues(alpha: 0.8));
     for (final road in LeonidaGeometry.mainRoads) {
-      _line(canvas, road, _stroke(5, const Color(0xFF182A2B)));
+      _line(canvas, road, _stroke(5, _p.casing));
       _line(canvas, road, mainRoad);
     }
     for (final road in LeonidaGeometry.highways) {
@@ -498,19 +627,18 @@ class LeonidaAtlasPainter extends CustomPainter {
       _bridge(canvas, bridge);
     }
 
-    _drawCompassRose(canvas, Offset(36, size.height - 96));
-
-    _label(canvas, 'Vice Beach', const Offset(865, 205), size: 14, major: true);
-    _label(canvas, 'Ocean Drive', const Offset(852, 430), size: 11, major: true);
-    _label(canvas, 'Downtown Vice', const Offset(420, 440), size: 12, major: true);
-    _label(canvas, 'Port Vice', const Offset(700, 785), size: 12, major: true);
-    _label(canvas, 'Grassrivers', const Offset(300, 745), size: 12, major: true);
-    _label(canvas, 'Ambrosia', const Offset(270, 245), size: 12, major: true);
-    _label(canvas, 'Leonida Keys', const Offset(330, 1000), size: 11, major: true);
-    _label(canvas, 'STARFISH ISLAND', const Offset(627, 520), size: 8);
-    _label(canvas, 'BISCAYNE BAY', const Offset(655, 335), size: 8);
-    _label(canvas, 'ATLANTIC OCEAN', const Offset(915, 330), size: 9);
-    _label(canvas, 'GULF OF LEONIDA', const Offset(240, 915), size: 8);
+    final placed = <Rect>[];
+    _label(canvas, placed, 'Vice Beach', const Offset(865, 205), size: 14, major: true);
+    _label(canvas, placed, 'Ocean Drive', const Offset(852, 430), size: 11, major: true);
+    _label(canvas, placed, 'Downtown Vice', const Offset(420, 440), size: 12, major: true);
+    _label(canvas, placed, 'Port Vice', const Offset(700, 785), size: 12, major: true);
+    _label(canvas, placed, 'Grassrivers', const Offset(300, 745), size: 12, major: true);
+    _label(canvas, placed, 'Ambrosia', const Offset(270, 245), size: 12, major: true);
+    _label(canvas, placed, 'Leonida Keys', const Offset(330, 1000), size: 11, major: true);
+    _label(canvas, placed, 'STARFISH ISLAND', const Offset(627, 520), size: 8);
+    _label(canvas, placed, 'BISCAYNE BAY', const Offset(655, 335), size: 8);
+    _label(canvas, placed, 'ATLANTIC OCEAN', const Offset(915, 330), size: 9);
+    _label(canvas, placed, 'GULF OF LEONIDA', const Offset(240, 915), size: 8);
 
     if (includeNorthFog) {
       final fog = Path()
@@ -540,7 +668,7 @@ class LeonidaAtlasPainter extends CustomPainter {
       ..moveTo(a.dx, a.dy)
       ..quadraticBezierTo(control.dx, control.dy, b.dx, b.dy);
 
-    const neon = Color(0xFF00F0FF);
+    final neon = _p.routeLine;
     canvas.drawPath(path, _stroke(14, neon.withValues(alpha: 0.18)));
     canvas.drawPath(path, _stroke(7, neon.withValues(alpha: 0.28)));
 
@@ -556,13 +684,14 @@ class LeonidaAtlasPainter extends CustomPainter {
 
     canvas.drawCircle(a, 9, Paint()..color = neon.withValues(alpha: 0.25));
     canvas.drawCircle(a, 5, Paint()..color = Colors.white);
-    canvas.drawCircle(b, 11, Paint()..color = const Color(0xFFFF4FA3).withValues(alpha: 0.3));
+    canvas.drawCircle(b, 11, Paint()..color = _p.routeTarget.withValues(alpha: 0.3));
   }
 
   @override
   bool shouldRepaint(covariant LeonidaAtlasPainter oldDelegate) =>
       oldDelegate.camera != camera ||
       oldDelegate.includeNorthFog != includeNorthFog ||
+      oldDelegate.style != style ||
       oldDelegate.routeFrom != routeFrom ||
       oldDelegate.routeTo != routeTo;
 }

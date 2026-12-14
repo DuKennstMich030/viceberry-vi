@@ -43,12 +43,16 @@ class RouteInfo {
   }
 }
 
-/// Berechnet Route vom aktiven Safehouse ([origin]) bzw. nächstgelegenen Hub zum Ziel mit dem schnellsten
-/// gekauften Straßenfahrzeug (sonst Mietwagen).
+/// Berechnet Route vom aktiven Safehouse ([origin]) bzw. nächstgelegenen Hub zum Ziel.
+///
+/// Ohne [vehicle] wird das schnellste gekaufte Straßenfahrzeug genutzt (sonst
+/// Mietwagen). Gespeichertes [tuning] erhöht die Höchstgeschwindigkeit.
 RouteInfo computeRoute({
   required Offset target,
   required Set<String> garage,
   RouteHub? origin,
+  VehicleStat? vehicle,
+  Map<String, VehicleTuning> tuning = const <String, VehicleTuning>{},
 }) {
   var hub = kRouteHubs.first;
   var best = double.infinity;
@@ -60,15 +64,16 @@ RouteInfo computeRoute({
     }
   }
   final owned = ownedRoadVehicles(garage);
-  final vehicle = owned.isEmpty ? kRentalCar : owned.first;
+  final base = vehicle ?? (owned.isEmpty ? kRentalCar : owned.first);
+  final chosen = base.tuned(tuning[base.name] ?? VehicleTuning.stock);
   // Straßen sind kurvig (+25 %); Stadtdurchschnitt ≈ 45 % der Höchstgeschwindigkeit.
   final km = best * kKmPerMapUnit * 1.25;
-  final avgKmh = vehicle.topSpeedKmh * 0.45;
+  final avgKmh = chosen.topSpeedKmh * 0.45;
   return RouteInfo(
     hub: hub,
     target: target,
     km: km,
     minutes: km / avgKmh * 60,
-    vehicleName: vehicle.name,
+    vehicleName: chosen.name,
   );
 }

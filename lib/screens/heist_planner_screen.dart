@@ -6,6 +6,7 @@ import '../app.dart';
 import '../providers/heist_events_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
+import '../utils/vehicle_stats.dart';
 import 'home_hub_screen.dart';
 
 enum _HeistScenario {
@@ -124,7 +125,13 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
     final baseLoot = _scenario.estimatedLoot.toDouble();
     final grossMultiplier = _approach == _HeistApproach.stealth ? 0.9 : 1.15;
     final expenseRate = _approach == _HeistApproach.stealth ? 0.05 : 0.18;
-    final grossLoot = baseLoot * grossMultiplier;
+    final cashState = ref.watch(viceCashProvider);
+    final crewBonus = crewBonusPercent(
+      garage: cashState.garage,
+      tuning: cashState.tuning,
+      weaponCount: cashState.arsenal.length,
+    );
+    final grossLoot = baseLoot * grossMultiplier * (1 + crewBonus / 100);
     final expenses = _scenario.fixedCosts + (grossLoot * expenseRate);
     final availableLoot =
         (grossLoot - expenses).clamp(0, double.infinity).toDouble();
@@ -212,6 +219,13 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
                 _LedgerLine(
                   label: isGerman ? 'Brutto-Beute' : 'Gross take',
                   value: _formatMoney(grossLoot),
+                ),
+                _LedgerLine(
+                  label: isGerman
+                      ? 'Crew-Bonus (Tuning + Waffen)'
+                      : 'Crew bonus (tuning + weapons)',
+                  value:
+                      '+${crewBonus.toStringAsFixed(1).replaceAll('.', ',')} %',
                 ),
                 _LedgerLine(
                   label: isGerman ? 'Einsatzkosten' : 'Operating costs',
@@ -442,6 +456,8 @@ class _LedgerLine extends StatelessWidget {
           Expanded(
             child: Text(
               label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: color,
                 fontWeight: highlight ? FontWeight.w800 : FontWeight.w500,

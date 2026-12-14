@@ -38,6 +38,9 @@ double _winChance(VehicleStat v, _Race race) =>
 /// Durchschnittstempo auf der Rennstrecke in km/h.
 double _raceSpeed(VehicleStat v) => v.topSpeedKmh * 0.62;
 
+int _prizeFor(_Race race, VehicleTuning tuning) =>
+    (race.prize * tuning.prizeFactor).round();
+
 String _lapTime(double seconds) {
   final total = seconds.round();
   return '${total ~/ 60}:${(total % 60).toString().padLeft(2, '0')}';
@@ -84,7 +87,10 @@ class _ViceEmpireScreenState extends ConsumerState<ViceEmpireScreen> {
     return options.first;
   }
 
-  Future<void> _race(_Race race, VehicleStat vehicle) async {
+  Future<void> _race(_Race race, VehicleStat baseVehicle) async {
+    final tuning = ref.read(viceCashProvider).tuningFor(baseVehicle.name);
+    final vehicle = baseVehicle.tuned(tuning);
+    final prize = _prizeFor(race, tuning);
     final paid = await ref.read(viceCashProvider.notifier).spend(race.fee);
     if (!paid) {
       _toast('Nicht genug Vice-Cash für die Startgebühr.');
@@ -94,13 +100,13 @@ class _ViceEmpireScreenState extends ConsumerState<ViceEmpireScreen> {
     final base = race.km / _raceSpeed(vehicle) * 3600;
     final seconds = base * (0.96 + _random.nextDouble() * 0.08) *
         (won ? 0.98 : 1.04);
-    if (won) await ref.read(viceCashProvider.notifier).deposit(race.prize);
+    if (won) await ref.read(viceCashProvider.notifier).deposit(prize);
     await ref.read(viceEmpireProvider.notifier).recordRace(won: won);
     if (!mounted) return;
     setState(() {
       _lastResult = won
           ? '🏁 Sieg in ${race.name}! Rundenzeit ${_lapTime(seconds)} · '
-              '+${formatViceCash(race.prize)}'
+              '+${formatViceCash(prize)}'
           : '💥 Verloren in ${race.name}. Rundenzeit ${_lapTime(seconds)} · '
               '-${formatViceCash(race.fee)} Startgebühr';
     });
@@ -118,7 +124,9 @@ class _ViceEmpireScreenState extends ConsumerState<ViceEmpireScreen> {
       ...ownedRoadVehicles(cash.garage),
       kRentalCar,
     ];
-    final vehicle = _activeVehicle(options);
+    final baseVehicle = _activeVehicle(options);
+    final tuning = cash.tuningFor(baseVehicle.name);
+    final vehicle = baseVehicle.tuned(tuning);
 
     return SafeArea(
       child: ListView(
@@ -179,6 +187,16 @@ class _ViceEmpireScreenState extends ConsumerState<ViceEmpireScreen> {
             '${vehicle.handling} · Rating ${_rating(vehicle).round()}',
             style: theme.textTheme.bodySmall,
           ),
+          if (!tuning.isStock)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                'Tuning-Bonus: +${vehicle.topSpeedKmh - baseVehicle.topSpeedKmh} '
+                'km/h · +${vehicle.handling - baseVehicle.handling} Handling · '
+                '+${((tuning.prizeFactor - 1) * 100).round()} % Preisgeld',
+                style: theme.textTheme.bodySmall?.copyWith(color: accent),
+              ),
+            ),
           if (options.length == 1)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -202,7 +220,7 @@ class _ViceEmpireScreenState extends ConsumerState<ViceEmpireScreen> {
             ),
           ],
           const SizedBox(height: 10),
-          for (final race in _races) _raceCard(theme, accent, race, vehicle, cash),
+          for (final race in _races) _raceCard(theme, accent, race, vehicle, baseVehicle, tuning, cash),
           const SizedBox(height: 18),
           _sectionTitle(theme, accent, Icons.nightlife, 'Vice Club Imperium'),
           const SizedBox(height: 8),
@@ -239,6 +257,8 @@ class _ViceEmpireScreenState extends ConsumerState<ViceEmpireScreen> {
     Color accent,
     _Race race,
     VehicleStat vehicle,
+    VehicleStat baseVehicle,
+    VehicleTuning tuning,
     ViceCashState cash,
   ) {
     final chance = _winChance(vehicle, race);
@@ -286,10 +306,10 @@ class _ViceEmpireScreenState extends ConsumerState<ViceEmpireScreen> {
               alignment: Alignment.centerRight,
               child: FilledButton.icon(
                 onPressed: cash.balance >= race.fee
-                    ? () => _race(race, vehicle)
+                    ? () => _race(race, baseVehicle)
                     : null,
                 icon: const Icon(Icons.flag),
-                label: Text('Starten · Preis ${formatViceCash(race.prize)}'),
+                label: Text('Starten · Preis ${formatViceCash(_prizeFor(race, tuning))}'),
               ),
             ),
           ],

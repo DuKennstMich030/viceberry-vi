@@ -9,7 +9,7 @@ import '../config/app_config.dart';
 import '../models/mission_model.dart';
 import '../models/safe_code_model.dart';
 import '../providers/database_providers.dart';
-import '../providers/map_filter_provider.dart';
+import '../providers/global_counters_provider.dart';
 import '../providers/overall_progress_provider.dart';
 import '../providers/ingame_apps_provider.dart';
 import '../providers/session_profile_provider.dart';
@@ -187,13 +187,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
   String? _badgeFor(HubAction action) {
     switch (action) {
       case HubAction.map:
-        final pinIds = ref.watch(
-          poiIndexProvider.select((pois) => pois.map((poi) => poi.id).toSet()),
-        );
-        final found = ref.watch(
-          sessionProfileProvider.select((p) => p.checkedCardPins),
-        );
-        final open = pinIds.length - found.intersection(pinIds).length;
+        final open = ref.watch(globalCountersProvider.select((c) => c.pinsOpen));
         return open > 0 ? '$open' : null;
       case HubAction.vaultCracker:
         return _compactCash(ref.watch(viceCashProvider).balance);
@@ -661,15 +655,11 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     int chapter,
     String languageCode,
   ) {
-    final profile = ref.watch(sessionProfileProvider);
     final shield = ref.watch(storyShieldProvider);
     final completedMissions =
         ref.watch(completedMissionIdsProvider).valueOrNull ??
             const <String>{};
-    final foundPois = <String>{
-      ...(ref.watch(completedPoiIdsProvider).valueOrNull ?? const <String>{}),
-      ...profile.checkedCardPins,
-    };
+    final foundPois = ref.watch(foundPoiIdsProvider);
     final unlockedTrophies =
         ref.watch(unlockedTrophyIdsProvider).valueOrNull ?? const <String>{};
 
