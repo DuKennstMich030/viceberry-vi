@@ -40,7 +40,6 @@ flutter:
   assets:
     - assets/data/
     - assets/sprites/
-    - assets/images/
     - assets/icon/
 
   fonts:
@@ -60,6 +59,6 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/icon/app_icon.jpg"
-  adaptive_icon_background: "#160B28"
-  adaptive_icon_foreground: "assets/icon/app_icon.jpg"
+  image_path: "assets/icon/fieldguide_icon.png"
+  adaptive_icon_background: "#0B0F19"
+  adaptive_icon_foreground: "assets/icon/fieldguide_icon.png"

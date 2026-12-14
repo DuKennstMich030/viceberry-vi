@@ -7,8 +7,7 @@ import '../providers/session_profile_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../services/ifruit_feedback_service.dart';
 
-/// „Daily Leonida Contracts“: 3 automatisch erkannte Tagesaufträge mit
-/// 1-Tap-Claim für Vice-Cash.
+/// Drei automatisch erkannte Tagesaufträge mit Ein-Tipp-Einlösung.
 class DailyContractsCard extends ConsumerStatefulWidget {
   const DailyContractsCard({this.collapsible = false, super.key});
 
@@ -93,7 +92,7 @@ class _DailyContractsCardState extends ConsumerState<DailyContractsCard> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Daily Leonida Contracts',
+                    'Tagesaufträge',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

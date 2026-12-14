@@ -141,7 +141,7 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
       _streak++;
       _runScore += gained;
       _message =
-          'Tresor offen! +$gained Punkte (x${_multiplier.toStringAsFixed(1)}) · +${formatViceCash(payout)} Vice-Cash';
+          'Tresor offen! +$gained Punkte (x${_multiplier.toStringAsFixed(1)}) · +${formatViceCash(payout)} Crew-Guthaben';
     });
     await ref.read(viceCashProvider.notifier).deposit(payout);
     await notifier.recordRound(
@@ -175,7 +175,7 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Neon Vault Cracker',
+                  'Tresortraining',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: accent,
                         fontWeight: FontWeight.w900,
@@ -192,7 +192,7 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
           ),
           const SizedBox(height: 4),
           Text(
-            'Vice-Cash: ${formatViceCash(ref.watch(viceCashProvider).balance)}',
+            'Crew-Guthaben: ${formatViceCash(ref.watch(viceCashProvider).balance)}',
             style: TextStyle(color: accent, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
@@ -394,8 +394,7 @@ class _VaultPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 10
           ..strokeCap = StrokeCap.round
-          ..color = color
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+          ..color = color,
       );
 
       final angle = locked || !running
@@ -410,8 +409,7 @@ class _VaultPainter extends CustomPainter {
       center,
       maxRadius / 6,
       Paint()
-        ..color = lockedRings >= 3 ? const Color(0xFF6BFF9E) : accent
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+        ..color = lockedRings >= 3 ? const Color(0xFF6BFF9E) : accent,
     );
   }
 

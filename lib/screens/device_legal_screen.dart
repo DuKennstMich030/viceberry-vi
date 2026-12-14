@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -16,10 +15,12 @@ import '../providers/database_providers.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../services/json_catalog_service.dart';
-import '../services/update_checker.dart';
 import '../utils/backup_download_stub.dart'
     if (dart.library.html) '../utils/backup_download_web.dart'
     as backup_download;
+import '../utils/backup_file_stub.dart'
+    if (dart.library.io) '../utils/backup_file_io.dart'
+    as backup_file;
 
 /// Tab 5: Geräte-Einstellungen (DE/EN-Sprache, Story-Shield-Reset,
 /// Offline-Fortschritts-Backups (SQLite nativ, JSON im Web) sowie 100 % offline
@@ -35,7 +36,6 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
   bool _isExportingBackup = false;
   bool _isImportingBackup = false;
   bool _isImportingJsonPackage = false;
-  bool _isCheckingUpdate = false;
   late final TextEditingController _fieldNotesController;
 
   static const List<int> _sqliteHeader = <int>[
@@ -144,7 +144,7 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
       return;
     }
     setState(() => _isImportingBackup = true);
-    File? temporaryCopy;
+    String? temporaryCopyPath;
 
     try {
       HapticFeedback.mediumImpact();
@@ -177,16 +177,17 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
 
         final tempDir = await getTemporaryDirectory();
         final stamp = DateTime.now().toUtc().millisecondsSinceEpoch;
-        temporaryCopy = File(
-          p.join(
-            tempDir.path,
-            '${AppConfig.backupFilePrefix}_import_$stamp.sqlite',
-          ),
+        temporaryCopyPath = p.join(
+          tempDir.path,
+          '${AppConfig.backupFilePrefix}_import_$stamp.sqlite',
         );
-        await temporaryCopy.writeAsBytes(bytes, flush: true);
+        await backup_file.writeBackupBytes(
+          temporaryCopyPath,
+          bytes,
+        );
         await ref
             .read(userProgressDbProvider)
-            .importBackupFile(temporaryCopy.path);
+            .importBackupFile(temporaryCopyPath);
       }
 
       if (!mounted) return;
@@ -219,9 +220,8 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
     } finally {
       try {
         if (!kIsWeb &&
-            temporaryCopy != null &&
-            await temporaryCopy.exists()) {
-          await temporaryCopy.delete();
+            temporaryCopyPath != null) {
+          await backup_file.deleteBackupFileIfExists(temporaryCopyPath);
         }
       } finally {
         if (mounted) setState(() => _isImportingBackup = false);
@@ -240,33 +240,6 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
     if (!mounted) return;
     HapticFeedback.lightImpact();
     messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _checkForUpdates() async {
-    if (_isCheckingUpdate) return;
-    setState(() => _isCheckingUpdate = true);
-    String message;
-    try {
-      final result = await checkForUpdate();
-      message = switch (result.status) {
-        UpdateStatus.upToDate =>
-          'Alles aktuell: Version ${AppConfig.appVersion}.',
-        UpdateStatus.updateAvailable =>
-          'Update verfügbar: ${result.remoteVersion} (installiert: '
-              '${AppConfig.appVersion}). Lade die neue APK von '
-              '$_actionsUrl (Link über „Actions-Link kopieren“).',
-        UpdateStatus.ahead =>
-          'Dev-Build ${AppConfig.appVersion} ist neuer als main '
-              '(${result.remoteVersion}).',
-      };
-    } catch (error) {
-      message = 'Update-Prüfung fehlgeschlagen: $error';
-    }
-    if (!mounted) return;
-    setState(() => _isCheckingUpdate = false);
-    ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
   }
@@ -561,27 +534,6 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
               ),
               const Divider(),
               ListTile(
-                leading: _isCheckingUpdate
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(
-                        Icons.system_update_alt,
-                        color: PalmGridTheme.oceanAccent,
-                      ),
-                title: Text(
-                  isGerman ? 'Nach Updates suchen' : 'Check for updates',
-                  style: theme.textTheme.titleMedium,
-                ),
-                subtitle: Text(
-                  'Version ${AppConfig.appVersion} · vergleicht mit main auf GitHub.',
-                  style: theme.textTheme.bodySmall,
-                ),
-                onTap: _checkForUpdates,
-              ),
-              ListTile(
                 leading: const Icon(
                   Icons.open_in_new,
                   color: PalmGridTheme.oceanAccent,
@@ -764,7 +716,7 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    '${AppConfig.appName} v7.0 · Created by ${AppConfig.creatorHandle}',
+                    '${AppConfig.appName} v${AppConfig.appVersion} · von ${AppConfig.creatorHandle}',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -858,41 +810,35 @@ class _LegalTextBottomSheet extends StatelessWidget {
 const String _germanDisclaimerText = '''
 HAFTUNGSAUSSCHLUSS & MARKENRECHTLICHER HINWEIS (INOFFIZIELLE FAN-APP)
 
-${AppConfig.appName} ist eine unabhängige, inoffizielle Begleit- und Informations-App von ${AppConfig.creatorHandle} für Spieler von Grand Theft Auto VI. Diese App steht in keinerlei Verbindung zu Rockstar Games, Take-Two Interactive Software, Inc. oder deren Tochtergesellschaften und wird von diesen weder unterstützt, gesponsert noch genehmigt.
+${AppConfig.appName} ist ein unabhängiges, inoffizielles Fanprojekt von ${AppConfig.creatorHandle}. Es steht in keiner Verbindung zu Take-Two Interactive Software, Inc. oder deren Tochtergesellschaften und wird von diesen weder unterstützt, gesponsert noch genehmigt.
 
-„Grand Theft Auto“, „Grand Theft Auto VI“, „GTA“, „GTA VI“, „Vice City“, „Leonida“ sowie alle zugehörigen Namen, Begriffe und Marken sind eingetragene oder geschützte Marken der Take-Two Interactive Software, Inc. Alle Nennungen in dieser App erfolgen ausschließlich beschreibend zur sachlichen Identifikation des Spiels (§ 23 Abs. 1 Nr. 3 MarkenG / Art. 14 Abs. 1 lit. c UMV).
+„Grand Theft Auto“, „Grand Theft Auto VI“, „GTA“, „GTA VI“, „Vice City“, „Vice City Leonida“ und „Leonida“ sind Marken der Take-Two Interactive Software, Inc. Die Nennung erfolgt ausschließlich beschreibend gemäß § 23 Abs. 1 Nr. 3 MarkenG und Art. 14 Abs. 1 lit. c UMV.
 
-Sämtliche Benutzeroberflächen, Icons, Illustrationen, Texte und Karten-Grafiken dieser App wurden eigenständig erstellt. Diese App enthält kein Spiel und ermöglicht kein Spielen von Grand Theft Auto VI.
-
-Urheberrechts- oder Markenhinweise (Notice & Takedown) richten Sie bitte direkt an: [legal@deine-domain.de]. Berechtigte Beanstandungen werden unverzüglich geprüft und entfernt.
+Diese App enthält kein Spiel.
 ''';
 
 const String _englishDisclaimerText = '''
 DISCLAIMER & INTELLECTUAL PROPERTY NOTICE (UNOFFICIAL FAN APP)
 
-${AppConfig.appName} is an independent, unofficial companion and reference app created by ${AppConfig.creatorHandle} for players of Grand Theft Auto VI. This app is not affiliated with, endorsed, sponsored, or approved by Rockstar Games, Take-Two Interactive Software, Inc., or any of their subsidiaries.
+${AppConfig.appName} is an independent, unofficial fan project created by ${AppConfig.creatorHandle}. It is not affiliated with, endorsed, sponsored, or approved by Take-Two Interactive Software, Inc. or its subsidiaries.
 
-"Grand Theft Auto," "Grand Theft Auto VI," "GTA," "GTA VI," "Vice City," "Leonida," and all related titles, names, and indicia are trademarks or registered trademarks of Take-Two Interactive Software, Inc. All references to third-party trademarks are made strictly for nominative, informational, and descriptive identification purposes.
+"Grand Theft Auto," "Grand Theft Auto VI," "GTA," "GTA VI," "Vice City," "Vice City Leonida," and "Leonida" are trademarks of Take-Two Interactive Software, Inc. References are solely descriptive under § 23(1)(3) MarkenG / Art. 14(1)(c) EUTMR.
 
-All user interface elements, icons, original artwork, guides, and map renderings in this app are independently created. This app is a companion utility only and does not include or run the game Grand Theft Auto VI.
-
-For copyright, trademark, or DMCA inquiries, please contact [legal@your-domain.com]. Valid notices will be reviewed and addressed promptly.
+This app does not contain a game.
 ''';
 
 const String _imprintText = '''
-Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG):
+Angaben gemäß § 5 DDG:
 
-[Vorname Nachname / Firmenname]
-[Ladungsfähige Straße und Hausnummer]
-[PLZ Ort, Deutschland]
+${AppConfig.operatorName}
+${AppConfig.operatorAddress}
 
 Kontakt:
-E-Mail: [kontakt@deine-domain.de]
-Telefon: [+49 (0) ...]
+E-Mail: ${AppConfig.operatorEmail}
+Telefon: ${AppConfig.operatorPhone}
 
 Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:
-[Vorname Nachname]
-[Anschrift wie oben]
+${AppConfig.responsibleMStV}
 
 Hinweis: Dieses Impressum ist 100 % offline in der App hinterlegt und auch im Flugmodus jederzeit abrufbar.
 ''';

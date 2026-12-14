@@ -143,7 +143,7 @@ class ViceEmpireNotifier extends Notifier<EmpireState> {
     return true;
   }
 
-  /// Zahlt das aufgelaufene Einkommen aufs Vice-Cash-Konto aus.
+  /// Zahlt das aufgelaufene Einkommen aufs Crew-Guthaben aus.
   Future<int> collect() async {
     final now = DateTime.now();
     final amount = state.pending(now);

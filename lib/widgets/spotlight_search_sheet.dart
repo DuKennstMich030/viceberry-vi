@@ -28,7 +28,7 @@ enum SpotlightKind {
   final IconData icon;
 }
 
-/// Ein Treffer der Spotlight-Suche (bereits sprachaufgelöst).
+/// Ein Treffer der Taktik-Suche (bereits sprachaufgelöst).
 class SpotlightHit {
   const SpotlightHit({
     required this.kind,
@@ -47,7 +47,7 @@ class SpotlightHit {
   final String haystack;
 }
 
-/// Blitzschnelles „iFruit Spotlight“-Overlay: durchsucht Pins, Codes,
+/// Schnelles Such-Overlay für Pins, Codes,
 /// Fahrzeuge, Waffen, Trophäen, Cheats und Bezirks-Dossiers gleichzeitig.
 class SpotlightSearchSheet extends ConsumerStatefulWidget {
   const SpotlightSearchSheet({super.key});
@@ -315,7 +315,7 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
                 onChanged: (value) => setState(() => _query = value),
                 decoration: InputDecoration(
                   prefixIcon: Icon(Icons.search, color: accent),
-                  hintText: 'Spotlight: Pin, Code, Auto, Waffe, Cheat …',
+                  hintText: 'Taktik-Suche: Pin, Code, Auto, Waffe, Cheat …',
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(

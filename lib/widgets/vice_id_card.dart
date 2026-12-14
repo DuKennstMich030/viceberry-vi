@@ -349,8 +349,8 @@ class ViceIdCard extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             isGerman
-                                ? 'VICE-ID · CREW-PASS'
-                                : 'VICE ID · CREW PASS',
+                                ? 'CREW-PASS'
+                                : 'CREW PASS',
                             style: TextStyle(
                               color: accent,
                               fontWeight: FontWeight.w900,
@@ -402,19 +402,19 @@ class ViceIdCard extends ConsumerWidget {
                     ),
                     _IdCardDetail(
                       icon: Icons.attach_money,
-                      label: 'Vice-Cash',
+                      label: 'Crew-Guthaben',
                       value: formatViceCash(counters.balance),
                     ),
                     _IdCardDetail(
                       icon: Icons.lock_open_outlined,
-                      label: 'Neon Vault',
+                      label: 'Tresortraining',
                       value: vault.rankTitle,
                     ),
                     _IdCardDetail(
                       icon: Icons.visibility_outlined,
                       label: isGerman
-                          ? 'LifeInvader gestalkt'
-                          : 'LifeInvader stalked',
+                          ? 'Meldungen verfolgt'
+                          : 'Posts followed',
                       value: '$stalkedCount',
                     ),
                   ],
@@ -520,7 +520,7 @@ class ViceIdCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Vice-ID QR-Code',
+                      'Crew-Pass-QR-Code',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: accent,

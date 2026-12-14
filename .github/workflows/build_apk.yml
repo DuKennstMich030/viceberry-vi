@@ -1,4 +1,4 @@
-name: Build ViceBerry VI RedMagic APK
+name: Build BLNVI ARM64 APK
 
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p assets/fonts assets/sprites assets/icon
           flutter create --platforms=android --org de.dukennstmich030 --project-name viceberry .
-          sed -i 's/android:label="[^"]*"/android:label="ViceBerry VI"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="[^"]*"/android:label="BLNVI"/' android/app/src/main/AndroidManifest.xml
           # Nativer Synth-Sound (MethodChannel viceberry/synth) statt Standard-MainActivity
           kotlin_dir=android/app/src/main/kotlin/de/dukennstmich030/viceberry
           mkdir -p "$kotlin_dir"
@@ -121,11 +121,11 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
-      - name: Build ViceBerry VI ARM64 Release APK
+      - name: Build BLNVI ARM64 Release APK
         run: flutter build apk --release --split-per-abi
 
-      - name: Upload ViceBerry VI RedMagic APK
+      - name: Upload BLNVI ARM64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: ViceBerry-VI-RedMagic-ARM64-APK
+          name: BLNVI-ARM64-APK
           path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk

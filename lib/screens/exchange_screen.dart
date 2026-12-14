@@ -45,7 +45,7 @@ class _ExchangeScreenState extends ConsumerState<ExchangeScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            buy ? 'Nicht genug Vice-Cash auf dem Konto.' : 'Nicht genug Aktien im Depot.',
+            buy ? 'Nicht genug Crew-Guthaben auf dem Konto.' : 'Nicht genug Aktien im Depot.',
           ),
         ),
       );
@@ -93,7 +93,7 @@ class _ExchangeScreenState extends ConsumerState<ExchangeScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Leonida Exchange (BAWSAQ)',
+                  'Syndikat-Börse',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: accent,
                         fontWeight: FontWeight.w900,
@@ -107,7 +107,7 @@ class _ExchangeScreenState extends ConsumerState<ExchangeScreen> {
             children: [
               Expanded(
                 child: _ExchangeStat(
-                  label: 'Vice-Cash',
+                  label: 'Crew-Guthaben',
                   value: _money(exchange.cash),
                   accent: accent,
                 ),

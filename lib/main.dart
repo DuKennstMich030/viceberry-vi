@@ -7,7 +7,7 @@ import 'app.dart';
 import 'providers/database_providers.dart';
 import 'services/database/user_progress_db.dart';
 import 'services/json_catalog_service.dart';
-import 'services/storage_schema_migration.dart';
+import 'services/save_migration_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +31,7 @@ Future<void> main() async {
     userProgressDb.getCompletedPoiIds(),
   ]);
   final prefs = results[0] as SharedPreferencesWithCache;
-  await StorageSchemaMigration.migrate(prefs);
+  await SaveMigrationService.migrate(prefs);
   final catalogBundle = results[1] as CatalogBundle;
 
   runApp(

@@ -26,6 +26,7 @@ import '../widgets/hub_tabbed_host.dart';
 import 'ammu_nation_screen.dart';
 import 'survival_lexicon_screen.dart';
 import 'vice_empire_screen.dart';
+import 'legal_screen.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
@@ -45,6 +46,42 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   Timer? _quickResumeWrite;
 
   static const String _quickResumeKey = 'viceberry_quick_resume';
+  static const String _onboardingDisclaimerKey =
+      'session_first_launch_disclaimer_shown';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_showFirstLaunchDisclaimer());
+    });
+  }
+
+  Future<void> _showFirstLaunchDisclaimer() async {
+    if (!mounted) return;
+    final preferences = ref.read(sharedPreferencesProvider);
+    if (preferences.getBool(_onboardingDisclaimerKey) == true) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('Hinweis zum Fanprojekt'),
+        content: const Text(
+          '${AppConfig.appName} ist ein unabhängiger Offline-Guide, enthält kein Spiel und '
+          'steht in keiner Verbindung zu Take-Two Interactive Software, Inc. '
+          'Weiterführende Marken- und Rechtshinweise findest du unter '
+          '„Rechtliches & Backup“.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Verstanden'),
+          ),
+        ],
+      ),
+    );
+    if (mounted) await preferences.setBool(_onboardingDisclaimerKey, true);
+  }
 
   void _scheduleQuickResumeWrite() {
     _quickResumeWrite?.cancel();
@@ -69,7 +106,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     final parsed = stored?.split(';').map(int.tryParse).toList();
     final values = parsed?.map((value) => value ?? -1).toList();
     final route = values != null && values.isNotEmpty ? values[0] : 1;
-    if (route < 0 || route > 9) {
+    final hiddenStoreModule =
+        (!AppConfig.enableSimulationModules && route == 8) ||
+            (!AppConfig.enablePlayableMinigames && route == 9);
+    if (route < 0 || route > 10 || hiddenStoreModule) {
       setState(() => _selectedIndex = 1);
       return;
     }
@@ -102,6 +142,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       HubAction.viceFm => 7,
       HubAction.lifeInvader || HubAction.exchange => 8,
       HubAction.vaultCracker => 9,
+      HubAction.legal => 10,
     };
     setState(() {
       switch (action) {
@@ -156,6 +197,12 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         _scheduleQuickResumeWrite();
       }
     });
+    final selectedSaveTab = _savesTab >
+            (AppConfig.enableSimulationModules ? 2 : 1)
+        ? (AppConfig.enableSimulationModules ? 2 : 1)
+        : _savesTab;
+    final selectedLifeTab =
+        AppConfig.enableSimulationModules ? _lifeTab : 0;
 
     return Scaffold(
       extendBodyBehindAppBar: _selectedIndex == 1,
@@ -176,27 +223,26 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 switch (_selectedIndex) {
                   1 => isGerman ? 'Karte' : 'Map',
                   2 => switch (_codexTab) {
-                      0 => 'Codex & Codes',
-                      1 => 'Ammu-Nation Arsenal',
-                      _ => 'Survival-Lexikon',
+                      0 => 'Codes & Tresore',
+                      1 => 'Ausrüstung',
+                      _ => 'Überlebenswissen',
                     },
-                  3 => isGerman
-                      ? '100 % · Cheats · Guides'
-                      : 'Progress & Guides',
-                  4 => switch (_savesTab) {
-                      0 => 'Saves & Story',
-                      1 => 'Heist-Planer',
-                      _ => 'Vice Empire',
+                  3 => 'Fortschritt · Cheats · Guides',
+                  4 => switch (selectedSaveTab) {
+                      0 => 'Spielstände & Story',
+                      1 => 'Einsatzplanung',
+                      _ => 'Crew-Verwaltung',
                     },
-                  5 => isGerman ? 'Gerät & Backup' : 'Device & Backup',
+                  5 => 'Gerät & Einstellungen',
                   6 => _customsTab == 0
-                      ? 'Vice Customs'
-                      : 'Leonida Autohaus & Fleet',
-                  7 => 'Vice-FM Radio',
-                  8 => _lifeTab == 0
-                      ? 'LifeInvader Leonida'
-                      : 'Leonida Exchange (BAWSAQ)',
-                  9 => 'Neon Vault Cracker',
+                      ? 'Taktik-Werkstatt'
+                      : 'Fuhrpark',
+                  7 => 'Funk-Kanal',
+                  8 => selectedLifeTab == 0
+                      ? 'Einsatz-Ticker'
+                      : 'Syndikat-Börse',
+                  9 => 'Tresortraining',
+                  10 => 'Rechtliches & Backup',
                   _ => AppConfig.appNameUpper,
                 },
               ),
@@ -242,27 +288,28 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 ),
                 ProgressGuidesScreen(initialSegment: _guideSegment),
                 HubTabbedHost(
-                  selected: _savesTab,
+                  selected: selectedSaveTab,
                   onChanged: (tab) {
                     setState(() => _savesTab = tab);
                     _scheduleQuickResumeWrite();
                   },
                   tabs: [
                     HubTab(
-                      label: 'Saves',
+                      label: 'Spielstände',
                       icon: Icons.save_outlined,
                       child: const SavesStoryScreen(),
                     ),
                     HubTab(
-                      label: 'Heists',
+                      label: 'Einsätze',
                       icon: Icons.account_balance_wallet_outlined,
                       child: HeistPlannerScreen(onNavigate: _navigateFromHub),
                     ),
-                    const HubTab(
-                      label: 'Empire',
-                      icon: Icons.nightlife_outlined,
-                      child: ViceEmpireScreen(),
-                    ),
+                    if (AppConfig.enableSimulationModules)
+                      const HubTab(
+                        label: 'Crew',
+                        icon: Icons.nightlife_outlined,
+                        child: ViceEmpireScreen(),
+                      ),
                   ],
                 ),
                 const DeviceLegalScreen(),
@@ -274,38 +321,45 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                   },
                   tabs: [
                     const HubTab(
-                      label: 'Vice Customs',
+                      label: 'Taktik-Werkstatt',
                       icon: Icons.directions_car_filled_outlined,
                       child: ViceCustomsScreen(),
                     ),
                     HubTab(
-                      label: 'Autohaus & Fleet',
+                      label: 'Fuhrpark',
                       icon: Icons.garage_outlined,
                       child: VehicleCatalogScreen(onNavigate: _navigateFromHub),
                     ),
                   ],
                 ),
                 ViceFmScreen(onNavigate: _navigateFromHub),
-                HubTabbedHost(
-                  selected: _lifeTab,
-                  onChanged: (tab) {
-                    setState(() => _lifeTab = tab);
-                    _scheduleQuickResumeWrite();
-                  },
-                  tabs: const [
-                    HubTab(
-                      label: 'LifeInvader',
-                      icon: Icons.dynamic_feed,
-                      child: LifeInvaderScreen(),
-                    ),
-                    HubTab(
-                      label: 'Leonida Exchange',
-                      icon: Icons.candlestick_chart_outlined,
-                      child: ExchangeScreen(),
-                    ),
-                  ],
-                ),
-                const VaultGameScreen(),
+                if (AppConfig.enableSimulationModules)
+                  HubTabbedHost(
+                    selected: selectedLifeTab,
+                    onChanged: (tab) {
+                      setState(() => _lifeTab = tab);
+                      _scheduleQuickResumeWrite();
+                    },
+                    tabs: const [
+                      HubTab(
+                        label: 'Einsatz-Ticker',
+                        icon: Icons.dynamic_feed,
+                        child: LifeInvaderScreen(),
+                      ),
+                      HubTab(
+                        label: 'Syndikat-Börse',
+                        icon: Icons.candlestick_chart_outlined,
+                        child: ExchangeScreen(),
+                      ),
+                    ],
+                  )
+                else
+                  const SizedBox.shrink(),
+                if (AppConfig.enablePlayableMinigames)
+                  const VaultGameScreen()
+                else
+                  const SizedBox.shrink(),
+                const LegalScreen(),
               ],
             ),
     );

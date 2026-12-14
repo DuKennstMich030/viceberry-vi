@@ -94,7 +94,7 @@ class _ViceEmpireScreenState extends ConsumerState<ViceEmpireScreen> {
     final prize = _prizeFor(race, tuning);
     final paid = await ref.read(viceCashProvider.notifier).spend(race.fee);
     if (!paid) {
-      _toast('Nicht genug Vice-Cash für die Startgebühr.');
+      _toast('Nicht genug Crew-Guthaben für die Startgebühr.');
       return;
     }
     final won = _random.nextDouble() < _winChance(vehicle, race);
@@ -346,7 +346,7 @@ class _ViceEmpireScreenState extends ConsumerState<ViceEmpireScreen> {
               const SizedBox(height: 4),
               const Text(
                 'Kaufe deinen eigenen Nachtclub und kassiere passives '
-                'Vice-Cash – auch wenn du offline bist (max. 8 Std.).',
+                'Crew-Guthaben – auch offline (max. 8 Std.).',
               ),
               const SizedBox(height: 10),
               FilledButton.icon(

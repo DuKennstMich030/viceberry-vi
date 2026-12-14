@@ -48,7 +48,7 @@ class _ViceCustomsScreenState extends ConsumerState<ViceCustomsScreen> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
           Text(
-            'VICE CUSTOMS',
+            'TAKTIK-WERKSTATT',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: accent,
                   letterSpacing: 1.5,
@@ -57,8 +57,8 @@ class _ViceCustomsScreenState extends ConsumerState<ViceCustomsScreen> {
           const SizedBox(height: 4),
           Text(
             isGerman
-                ? 'Dein Kennzeichen. Dein Setup. Dein Leonida.'
-                : 'Your plate. Your setup. Your Leonida.',
+                ? 'Dein Fahrzeug. Dein Setup. Dein Fortschritt.'
+                : 'Your vehicle. Your setup. Your progress.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           if (customsVehicle != null) ...[
@@ -104,7 +104,7 @@ class _ViceCustomsScreenState extends ConsumerState<ViceCustomsScreen> {
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
               labelText: isGerman ? 'Wunsch-Kennzeichen' : 'Custom plate',
-              hintText: 'VICE 030',
+              hintText: 'BLN 030',
               prefixIcon: const Icon(Icons.directions_car_outlined),
             ),
             onChanged: (value) => ref
@@ -286,7 +286,7 @@ class _VehicleBlueprintPreview extends StatelessWidget {
                 border: Border.all(color: plateAccent, width: 1.5),
               ),
               child: Text(
-                plateText.isEmpty ? 'VICE 030' : plateText,
+                plateText.isEmpty ? 'BLN 030' : plateText,
                 style: TextStyle(
                   color: plateForeground,
                   fontSize: 11,

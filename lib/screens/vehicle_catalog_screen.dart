@@ -63,7 +63,7 @@ const List<_Vehicle> _vehicles = [
   _Vehicle('Buckingham Sunset Heli', _VehicleClass.helicopter, 265, 1780000, 70, 58, 66, 60),
 ];
 
-/// Name und Klasse aller Fahrzeuge (für die Spotlight-Suche).
+/// Name und Klasse aller Fahrzeuge (für die Taktik-Suche).
 List<({String name, String detail})> get vehicleSearchEntries => [
       for (final v in _vehicles) (name: v.name, detail: v.vehicleClass.label),
     ];
@@ -118,7 +118,7 @@ class _VehicleCatalogScreenState extends ConsumerState<VehicleCatalogScreen> {
         content: Text(
           ok
               ? '${vehicle.name} steht jetzt in deiner Garage.'
-              : 'Nicht genug Vice-Cash – knack Tresore, plane Heists oder handle an der BAWSAQ.',
+              : 'Nicht genug Crew-Guthaben – öffne Tresore oder plane Einsätze.',
         ),
       ),
     );
@@ -144,7 +144,7 @@ class _VehicleCatalogScreenState extends ConsumerState<VehicleCatalogScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Leonida Autohaus & Fleet',
+                  'Fuhrpark',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: accent,
                         fontWeight: FontWeight.w900,
@@ -168,7 +168,7 @@ class _VehicleCatalogScreenState extends ConsumerState<VehicleCatalogScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Vice-Cash ${formatViceCash(cash.balance)}',
+                    'Crew-Guthaben ${formatViceCash(cash.balance)}',
                     style: const TextStyle(
                       color: Color(0xFF6BFF9E),
                       fontWeight: FontWeight.w900,
@@ -275,7 +275,7 @@ class _VehicleCatalogScreenState extends ConsumerState<VehicleCatalogScreen> {
                         child: FilledButton.icon(
                           onPressed: () => _handOver(vehicle),
                           icon: const Icon(Icons.build_outlined, size: 18),
-                          label: const Text('An Vice Customs übergeben'),
+                          label: const Text('An die Taktik-Werkstatt übergeben'),
                         ),
                       )
                     else

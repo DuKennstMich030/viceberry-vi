@@ -33,7 +33,7 @@ const Map<String, DistrictDossierData> kDistrictDossiers = {
         'jedem zweiten Café dröhnt Synthwave.',
     characters: [
       'Lucia & Jason – Stammgäste an den Strandbars',
-      'Influencer-Schwärme, die für LifeInvader posten',
+      'Influencer-Schwärme, die im Einsatz-Ticker posten',
     ],
     secrets: [
       'Unter dem Pier versteckt sich oft ein Bargeld-Päckchen.',
@@ -64,7 +64,7 @@ const Map<String, DistrictDossierData> kDistrictDossiers = {
     ],
     activities: [
       'Cruisen entlang der Strandpromenade',
-      'Fahrzeugdiebstähle für Vice Customs',
+      'Fahrzeugdiebstähle für die Taktik-Werkstatt',
       'Nächtliche Straßenrennen',
     ],
     vehicles: ['Supersportwagen', 'Muscle-Car', 'Luxus-Limousine'],

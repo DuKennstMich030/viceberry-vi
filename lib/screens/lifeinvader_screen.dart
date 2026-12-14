@@ -31,7 +31,7 @@ const List<_FeedPost> _feed = [
     'vip_creator',
     'VIP-Insider',
     AppConfig.creatorHandle,
-    'Exklusiver Insider-Tipp: Kauf Ammu-Nation (AMMU) im BAWSAQ vor dem nächsten Heist – die Crews decken sich ein, der Kurs zieht an. Und in Vice Customs: Neon-Kennzeichen + Midnight-Cyan-Preset, damit dein Wagen bei Nacht am hellsten leuchtet. Du hast es nicht von mir.',
+    'Exklusiver Insider-Tipp: Beobachte die Syndikat-Börse vor dem nächsten Einsatz – die Kurse reagieren auf Crew-Aktivitäten. In der Taktik-Werkstatt gibt es passende Fahrzeug-Presets.',
     Icons.workspace_premium,
     verified: true,
   ),
@@ -44,8 +44,8 @@ const List<_FeedPost> _feed = [
   ),
   _FeedPost(
     'customs_1',
-    'Vice Customs',
-    '@ViceCustoms',
+    'Taktik-Werkstatt',
+    '@TaktikWerkstatt',
     'Neon-Unterboden zum Aktionspreis! Dein Auto leuchtet, die Cops blinzeln. Nur diese Woche.',
     Icons.directions_car_filled_outlined,
   ),
@@ -79,8 +79,8 @@ const List<_FeedPost> _feed = [
   ),
   _FeedPost(
     'customs_2',
-    'Vice Customs',
-    '@ViceCustoms',
+    'Taktik-Werkstatt',
+    '@TaktikWerkstatt',
     'Kennzeichen "SUNSET" ist leider vergeben. Kennzeichen "SUNSET2" auch. Wir arbeiten an "SUNSET3".',
     Icons.directions_car_filled_outlined,
   ),
@@ -114,8 +114,8 @@ const List<_FeedPost> _feed = [
   ),
   _FeedPost(
     'customs_3',
-    'Vice Customs',
-    '@ViceCustoms',
+    'Taktik-Werkstatt',
+    '@TaktikWerkstatt',
     'Kunde fragt: "Kann man den Turbo auch am Fahrrad montieren?" Antwort: Ja. Wir haben es getan. Es war ein Fehler.',
     Icons.directions_car_filled_outlined,
   ),
@@ -215,7 +215,7 @@ class _LifeInvaderScreenState extends ConsumerState<LifeInvaderScreen> {
                   Icon(Icons.dynamic_feed, color: accent),
                   const SizedBox(width: 8),
                   Text(
-                    'LifeInvader Leonida',
+                    'Einsatz-Ticker',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: accent,
                           fontWeight: FontWeight.w900,
@@ -230,7 +230,7 @@ class _LifeInvaderScreenState extends ConsumerState<LifeInvaderScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  'Stalk-Counter: ${state.stalkedIds.length} gestalkt',
+                  '${state.stalkedIds.length} Meldungen verfolgt',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -296,7 +296,7 @@ class _LifeInvaderScreenState extends ConsumerState<LifeInvaderScreen> {
                   minLines: 1,
                   maxLines: 3,
                   decoration: const InputDecoration(
-                    hintText: 'Was geht gerade in Leonida?',
+                    hintText: 'Was gibt es Neues in der Crew?',
                   ),
                 ),
                 Align(
@@ -449,7 +449,7 @@ class _PostAvatar extends StatelessWidget {
         'Sprunk' => const [Color(0xFF7CFF4D), Color(0xFF00A650)],
         'Pisswasser' => const [Color(0xFFFFC21A), Color(0xFFE56B00)],
         'Ammu-Nation' => const [Color(0xFFFF9A3D), Color(0xFF9E2A00)],
-        'Vice Customs' => const [Color(0xFF38F2FF), Color(0xFF8A3DFF)],
+        'Taktik-Werkstatt' => const [Color(0xFF38F2FF), Color(0xFF8A3DFF)],
         'Leonida-Klatsch' => const [Color(0xFFFF7AD9), Color(0xFF7A3DFF)],
         _ => [accent, accent.withValues(alpha: 0.5)],
       };

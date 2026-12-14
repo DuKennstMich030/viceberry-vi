@@ -44,7 +44,7 @@ class ViceCashState {
   /// Namen der gekauften Fahrzeuge.
   final Set<String> garage;
 
-  /// Gespeicherte Tuning-Upgrades je Fahrzeugname (Vice Customs).
+  /// Gespeicherte Tuning-Upgrades je Fahrzeugname (Taktik-Werkstatt).
   final Map<String, VehicleTuning> tuning;
 
   VehicleTuning tuningFor(String vehicleName) =>
@@ -191,8 +191,8 @@ class DailyContract {
   bool get claimable => done && !claimed;
 }
 
-/// 3 tägliche „Leonida Contracts“: automatisch erkannt (Zähler-Differenz zum
-/// Tagesbeginn), per 1-Tap-Claim als Vice-Cash ausgezahlt.
+/// Drei tägliche Aufträge, automatisch aus dem Zählerstand seit Tagesbeginn
+/// erkannt und mit einem Tipp eingelöst.
 class DailyContractsNotifier extends Notifier<List<DailyContract>> {
   static const String _dayKey = 'contracts_day';
   static const String _baseVaultKey = 'contracts_base_vault';
@@ -228,12 +228,12 @@ class DailyContractsNotifier extends Notifier<List<DailyContract>> {
     switch (kind) {
       case ContractKind.vaultCrack:
         return target == 1
-            ? 'Knacke 1 Tresor im Neon Vault'
-            : 'Knacke $target Tresore im Neon Vault';
+            ? 'Knacke 1 Tresor im Tresortraining'
+            : 'Knacke $target Tresore im Tresortraining';
       case ContractKind.raceWin:
         return target == 1
-            ? 'Gewinne 1 Street Race in Vice Empire'
-            : 'Gewinne $target Street Races in Vice Empire';
+            ? 'Gewinne 1 Straßenrennen'
+            : 'Gewinne $target Straßenrennen';
       case ContractKind.pinCheck:
         return target == 1
             ? 'Markiere 1 Karten-Pin als erledigt'

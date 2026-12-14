@@ -92,11 +92,17 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
     _selectionPulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 2500),
     )
-      ..repeat(reverse: true)
       ..addListener(() {
-        _pinController.setSelectionPulse(_selectionPulseController.value);
+        _pinController.setSelectionPulse(
+          math.sin(_selectionPulseController.value * math.pi * 4).abs(),
+        );
+      })
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed) {
+          _pinController.setSelectionPulse(0);
+        }
       });
     _cameraController = AnimationController(
       vsync: this,
@@ -181,7 +187,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   static String _styleLabel(AtlasStyle style, bool isGerman) => switch (style) {
-        AtlasStyle.gtaClassic => 'GTA Classic',
+        AtlasStyle.gtaClassic => 'Klassisch',
         AtlasStyle.neonBlueprint => 'Neon Blueprint',
         AtlasStyle.nightSatellite => isGerman ? 'Nacht-Satellit' : 'Night Satellite',
       };
@@ -312,6 +318,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
     setState(() => _routeTarget = poi == null ? null : Offset(poi.x, poi.y));
   }
 
+  void _selectPoi(String? poiId) {
+    _pinController.setSelectedPoi(poiId);
+    _selectionPulseController.stop();
+    if (poiId == null) {
+      _pinController.setSelectionPulse(0);
+      return;
+    }
+    _selectionPulseController.forward(from: 0);
+  }
+
   _MapRouteSummary _summarizeRoute({
     required List<Offset> stops,
     required Safehouse safehouse,
@@ -381,7 +397,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     if (hit == null) {
       _setRoute(null);
-      _pinController.setSelectedPoi(null);
+      _selectPoi(null);
       _syncPinLayer(
         visiblePois: ref.read(filteredPoisProvider),
         completedBitset: ref.read(completedPoiBitsetProvider),
@@ -390,7 +406,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
 
     HapticFeedback.selectionClick();
-    _pinController.setSelectedPoi(hit.id);
+    _selectPoi(hit.id);
     _setRoute(hit);
     _showPoiDetailSheet(hit.id);
   }
@@ -428,7 +444,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (detail == null) return;
 
     _focusMapPoint(Offset(detail.x, detail.y), minScaleMultiple: 3.5);
-    _pinController.setSelectedPoi(detail.id);
+    _selectPoi(detail.id);
     _setRoute(detail);
     _syncPinLayer(
       visiblePois: ref.read(filteredPoisProvider),
@@ -454,7 +470,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     ).whenComplete(() {
       if (mounted) {
         _setRoute(null);
-        _pinController.setSelectedPoi(null);
+        _selectPoi(null);
         _syncPinLayer(
           visiblePois: ref.read(filteredPoisProvider),
           completedBitset: ref.read(completedPoiBitsetProvider),
@@ -739,7 +755,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void _focusPoiFromRadar(PoiIndexEntry poi) {
     HapticFeedback.lightImpact();
     _focusMapPoint(Offset(poi.x, poi.y), minScaleMultiple: 3.5);
-    _pinController.setSelectedPoi(poi.id);
+    _selectPoi(poi.id);
     _setRoute(poi);
     _syncPinLayer(
       visiblePois: ref.read(filteredPoisProvider),
@@ -807,7 +823,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final nextPin = candidates.first;
     HapticFeedback.lightImpact();
     _focusMapPoint(Offset(nextPin.x, nextPin.y), minScaleMultiple: 3.5);
-    _pinController.setSelectedPoi(nextPin.id);
+    _selectPoi(nextPin.id);
     _setRoute(nextPin);
     _syncPinLayer(
       visiblePois: ref.read(filteredPoisProvider),
@@ -1005,20 +1021,17 @@ class _MapScreenState extends ConsumerState<MapScreen>
     EdgeInsets padding = EdgeInsets.zero,
     double radius = 12,
   }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: const Color(0xFF0B1620).withValues(alpha: 0.52),
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-          ),
-          child: child,
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: const Color(0xF00B0F19),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.22),
+          width: 1.5,
         ),
       ),
+      child: child,
     );
   }
 
@@ -1300,7 +1313,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           ),
         ),
 
-        // Oberes HUD (flacher Scrim statt BackdropFilter zur Vulkan-VRAM-Schonung)
+        // Oberes HUD mit opaker, GPU-schonender Fläche.
         Positioned(
           top: MediaQuery.paddingOf(context).top + kToolbarHeight + 4,
           left: 12,
