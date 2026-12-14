@@ -280,14 +280,27 @@ class LeonidaAtlasPainter extends CustomPainter {
     double dash = 9,
     double gap = 6,
   }) {
-    for (final metric in _path(points).computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        canvas.drawPath(
-          metric.extractPath(distance, distance + dash),
-          paint,
-        );
-        distance += dash + gap;
+    var phase = 0.0;
+    for (var i = 1; i < points.length; i++) {
+      final a = _screen(points[i - 1].dx, points[i - 1].dy);
+      final b = _screen(points[i].dx, points[i].dy);
+      final length = (b - a).distance;
+      if (length == 0) continue;
+      var position = 0.0;
+      while (position < length) {
+        final drawing = phase < dash;
+        final remaining = (drawing ? dash : dash + gap) - phase;
+        final end = math.min(length, position + remaining);
+        if (end <= position) {
+          phase = drawing ? dash : 0;
+          continue;
+        }
+        if (drawing) {
+          canvas.drawLine(Offset.lerp(a, b, position / length)!,
+              Offset.lerp(a, b, end / length)!, paint);
+        }
+        phase = (phase + end - position) % (dash + gap);
+        position = end;
       }
     }
   }
@@ -382,6 +395,29 @@ class LeonidaAtlasPainter extends CustomPainter {
     for (var i = 0; i < LeonidaGeometry.islets.length; i++)
       _jag(LeonidaGeometry.islets[i], seed: 40 + i, amp: 1.5, step: 7),
   ];
+  static final List<List<Offset>> _swampsJ = [
+    for (final swamp in LeonidaGeometry.swamps)
+      _jag(swamp, seed: 61, amp: 6, step: 10),
+  ];
+  static final List<List<Offset>> _lands = [
+    _mainlandJ, _barrierNJ, _barrierSJ, _starfishJ, ..._keysJ, ..._isletsJ,
+  ];
+  static final List<List<Offset>> _oceanContours = [
+    for (var k = 0; k < 4; k++)
+      [for (var y = -500.0; y <= 1100.0; y += 100)
+        Offset(850 + k * 42 + math.sin(y / 140 + k) * 18, y)],
+    for (var k = 0; k < 2; k++)
+      [for (var x = -300.0; x <= 1300.0; x += 100)
+        Offset(x, 1005 + k * 45 + math.sin(x / 120 + k) * 12)],
+  ];
+  static final List<Offset> _keysRoad = [
+    const Offset(560, 842),
+    for (final key in LeonidaGeometry.keys)
+      Offset(
+        key.map((p) => p.dx).reduce((a, b) => a + b) / key.length,
+        key.map((p) => p.dy).reduce((a, b) => a + b) / key.length,
+      ),
+  ];
 
   Paint _stroke(double width, Color color, {StrokeCap cap = StrokeCap.round}) =>
       Paint()
@@ -393,21 +429,7 @@ class LeonidaAtlasPainter extends CustomPainter {
 
   void _drawOceanDepth(Canvas canvas) {
     final contour = _stroke(1, _p.contour.withValues(alpha: 0.2));
-    for (var k = 0; k < 4; k++) {
-      final points = <Offset>[
-        for (var y = -500.0; y <= 1100.0; y += 100)
-          Offset(
-            850 + k * 42 + math.sin(y / 140 + k) * 18,
-            y,
-          ),
-      ];
-      _line(canvas, points, contour);
-    }
-    for (var k = 0; k < 2; k++) {
-      final points = <Offset>[
-        for (var x = -300.0; x <= 1300.0; x += 100)
-          Offset(x, 1005 + k * 45 + math.sin(x / 120 + k) * 12),
-      ];
+    for (final points in _oceanContours) {
       _line(canvas, points, contour);
     }
   }
@@ -422,14 +444,12 @@ class LeonidaAtlasPainter extends CustomPainter {
   }) {
     if (vertical) {
       for (var x = rect.left; x <= rect.right; x += step) {
-        _line(canvas, <Offset>[Offset(x, rect.top), Offset(x, rect.bottom)],
-            paint);
+        canvas.drawLine(_screen(x, rect.top), _screen(x, rect.bottom), paint);
       }
     }
     if (horizontal) {
       for (var y = rect.top; y <= rect.bottom; y += step) {
-        _line(canvas, <Offset>[Offset(rect.left, y), Offset(rect.right, y)],
-            paint);
+        canvas.drawLine(_screen(rect.left, y), _screen(rect.right, y), paint);
       }
     }
   }
@@ -441,8 +461,8 @@ class LeonidaAtlasPainter extends CustomPainter {
     // Sumpf der Grassrivers
     final swampFill = Paint()..color = _p.swamp;
     final swampEdge = _stroke(1.2, _p.swampEdge.withValues(alpha: 0.5));
-    for (final swamp in LeonidaGeometry.swamps) {
-      final path = _path(_jag(swamp, seed: 61, amp: 6, step: 10), close: true);
+    for (final swamp in _swampsJ) {
+      final path = _path(swamp, close: true);
       canvas.drawPath(path, swampFill);
       canvas.drawPath(path, swampEdge);
     }
@@ -547,15 +567,7 @@ class LeonidaAtlasPainter extends CustomPainter {
   }
 
   void _drawKeysHighway(Canvas canvas) {
-    final centers = <Offset>[
-      for (final key in LeonidaGeometry.keys)
-        Offset(
-          key.map((p) => p.dx).reduce((a, b) => a + b) / key.length,
-          key.map((p) => p.dy).reduce((a, b) => a + b) / key.length,
-        ),
-    ];
-    final road = <Offset>[const Offset(560, 842), ...centers];
-    _dashed(canvas, road, _stroke(3, _p.highway.withValues(alpha: 0.9)),
+    _dashed(canvas, _keysRoad, _stroke(3, _p.highway.withValues(alpha: 0.9)),
         dash: 7, gap: 4);
   }
 
@@ -565,15 +577,7 @@ class LeonidaAtlasPainter extends CustomPainter {
     canvas.drawRect(Offset.zero & size, Paint()..color = _p.water);
     _drawOceanDepth(canvas);
 
-    final lands = <List<Offset>>[
-      _mainlandJ,
-      _barrierNJ,
-      _barrierSJ,
-      _starfishJ,
-      ..._keysJ,
-      ..._isletsJ,
-    ];
-    final paths = <Path>[for (final l in lands) _path(l, close: true)];
+    final paths = <Path>[for (final land in _lands) _path(land, close: true)];
 
     // Flachwasser-Verläufe (Tiefenlinien) rund um jede Küste
     final shallow = <(double, double)>[
@@ -650,8 +654,8 @@ class LeonidaAtlasPainter extends CustomPainter {
     _label(canvas, placed, 'Leonida Keys', const Offset(330, 1000), size: 11, major: true);
     _label(canvas, placed, 'STARFISH ISLAND', const Offset(627, 520), size: 8);
     _label(canvas, placed, 'BISCAYNE BAY', const Offset(655, 335), size: 8);
-    _label(canvas, placed, 'ATLANTIC OCEAN', const Offset(915, 330), size: 9);
-    _label(canvas, placed, 'GULF OF LEONIDA', const Offset(240, 915), size: 8);
+    _label(canvas, placed, 'ATLANTIK', const Offset(915, 330), size: 9);
+    _label(canvas, placed, 'GOLF VON LEONIDA', const Offset(240, 915), size: 8);
 
     if (includeNorthFog) {
       final fog = Path()
@@ -718,15 +722,7 @@ class LeonidaAtlasPainter extends CustomPainter {
     canvas.drawPath(path, _stroke(14, neon.withValues(alpha: 0.18)));
     canvas.drawPath(path, _stroke(7, neon.withValues(alpha: 0.28)));
 
-    final dashed = Path();
-    for (final metric in path.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        dashed.addPath(metric.extractPath(d, d + 14), Offset.zero);
-        d += 24;
-      }
-    }
-    canvas.drawPath(dashed, _stroke(3.2, neon));
+    canvas.drawPath(path, _stroke(3.2, neon));
 
     canvas.drawCircle(a, 9, Paint()..color = neon.withValues(alpha: 0.25));
     canvas.drawCircle(a, 5, Paint()..color = Colors.white);

@@ -1,6 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'database_providers.dart';
 import 'map_filter_provider.dart';
@@ -11,11 +11,10 @@ class RouteStopsNotifier extends Notifier<List<String>> {
   static const String _key = 'map_route_stops';
   static const int maxStops = 5;
 
-  Timer? _persistTimer;
+  Future<void> _pendingWrite = Future<void>.value();
 
   @override
   List<String> build() {
-    ref.onDispose(() => _persistTimer?.cancel());
     final preferences = ref.watch(sharedPreferencesProvider);
     final validStops = _validOpenPoiIds();
     final stops = <String>[];
@@ -33,7 +32,7 @@ class RouteStopsNotifier extends Notifier<List<String>> {
       (_, __) => _removeCompletedStops(),
     );
     if (preferences.getStringList(_key)?.length != stops.length) {
-      _schedulePersistence(stops);
+      _persist(stops);
     }
     return List<String>.unmodifiable(stops);
   }
@@ -60,7 +59,7 @@ class RouteStopsNotifier extends Notifier<List<String>> {
     final next = state.where(validStops.contains).toList(growable: false);
     if (next.length == state.length) return;
     state = List<String>.unmodifiable(next);
-    _schedulePersistence(next);
+    _persist(next);
   }
 
   bool addStop(String poiId) {
@@ -71,7 +70,7 @@ class RouteStopsNotifier extends Notifier<List<String>> {
     }
     final next = List<String>.unmodifiable([...state, poiId]);
     state = next;
-    _schedulePersistence(next);
+    _persist(next);
     return true;
   }
 
@@ -79,20 +78,29 @@ class RouteStopsNotifier extends Notifier<List<String>> {
     if (!state.contains(poiId)) return;
     final next = state.where((id) => id != poiId).toList(growable: false);
     state = List<String>.unmodifiable(next);
-    _schedulePersistence(next);
+    _persist(next);
   }
 
   void clearStops() {
     if (state.isEmpty) return;
     state = const <String>[];
-    _schedulePersistence(state);
+    _persist(state);
   }
 
-  void _schedulePersistence(List<String> stops) {
-    _persistTimer?.cancel();
+  void _persist(List<String> stops) {
     final snapshot = List<String>.unmodifiable(stops.take(maxStops));
-    _persistTimer = Timer(const Duration(milliseconds: 300), () {
-      unawaited(ref.read(sharedPreferencesProvider).setStringList(_key, snapshot));
+    final SharedPreferencesWithCache preferences = ref.read(sharedPreferencesProvider);
+    _pendingWrite = _pendingWrite.then((_) async {
+      try {
+        await preferences.setStringList(_key, snapshot);
+      } catch (error, stack) {
+        FlutterError.reportError(FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'Routenplanung',
+          context: ErrorDescription('beim Speichern der Route'),
+        ));
+      }
     });
   }
 }
