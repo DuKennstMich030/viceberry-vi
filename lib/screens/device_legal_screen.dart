@@ -905,6 +905,6 @@ Eigenständige Assets & Typografie:
 Community-Daten & Open-Source-Lizenzen:
 • Ausgewählte Community-Koordinaten: gtadb.org (Lizenz: CC BY 4.0).
 • Redaktionelle Fakten-Abgleiche: Community-Wikis (Lizenz: CC BY-SA).
-• Karten-Engine: flutter_map (BSD-3-Clause).
+• Karten-Engine: Flutter InteractiveViewer (BSD-3-Clause, Flutter SDK).
 • Lokale Datenbank: Drift / SQLite (MIT / Public Domain).
 ''';

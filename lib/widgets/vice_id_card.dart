@@ -14,6 +14,7 @@ import '../providers/story_shield_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
 import '../services/progress_sync_service.dart';
+import '../services/sync_codec.dart';
 import 'crew_qr.dart';
 import 'daily_contracts_card.dart';
 
@@ -516,7 +517,7 @@ class ViceIdCard extends ConsumerWidget {
                           child: SizedBox(
                             width: 160,
                             height: 160,
-                            child: CrewQrBlock(data: kViceBerryWebUrl, size: 160),
+                            child: CrewQrWidget(data: kViceBerryWebUrl, size: 160),
                           ),
                         ),
                       ),
@@ -572,7 +573,11 @@ class ViceIdCard extends ConsumerWidget {
                           tooltip: 'QR vergrößern',
                           onPressed: () => showCrewQrDialog(
                             context,
-                            data: kViceBerryWebUrl,
+                            data: SyncCodec.crewQrData(
+                              kViceBerryWebUrl,
+                              name: profile.playerName,
+                              percentage: progress.percentage,
+                            ),
                             playerName: profile.playerName.isEmpty
                                 ? AppConfig.appName
                                 : profile.playerName,

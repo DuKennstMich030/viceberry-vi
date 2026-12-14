@@ -2,12 +2,11 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart' hide Path;
 
 import '../../app.dart';
 import '../../models/poi_model.dart';
 import '../../providers/map_filter_provider.dart';
+import 'atlas_projection.dart';
 
 /// Hochperformanter Custom-Canvas-Pin-Layer für 500 bis 5.000+ Karten-Marker.
 ///
@@ -16,47 +15,33 @@ import '../../providers/map_filter_provider.dart';
 class AtlasPinLayer extends StatelessWidget {
   const AtlasPinLayer({
     required this.controller,
+    required this.transform,
     super.key,
     this.spriteAtlas,
     this.atlasGridSize = 8,
     this.pinSize = 28.0,
-    this.coordinateMapper,
   });
 
-  /// Skaliert das normierte `0..1000`-Raster exakt in den gültigen `latlong2`-Bereich
-  /// (`lat: -80..0`, `lng: 0..80`), damit `CrsSimple` nichts abschneidet.
-  static const double crsScale = 0.08;
-
   final PinLayerController controller;
+  final TransformationController transform;
   final ui.Image? spriteAtlas;
   final int atlasGridSize;
   final double pinSize;
-  final LatLng Function(PoiIndexEntry poi)? coordinateMapper;
-
-  /// Konvertiert ein Karten-Koordinatenpaar (`0..1000`) in ein gültiges `LatLng`.
-  static LatLng toLatLng(double x, double y) =>
-      LatLng(-y * crsScale, x * crsScale);
-
-  /// Standard-Projektion vom normierten `0..1000`-Raster auf `CrsSimple`.
-  static LatLng defaultPoiToLatLng(PoiIndexEntry poi) => toLatLng(poi.x, poi.y);
 
   /// Ermittelt den nächstgelegenen sichtbaren Pin innerhalb von [hitRadiusPx].
   static PoiIndexEntry? hitTestPoi({
-    required MapCamera camera,
+    required AtlasProjection projection,
     required Offset tapScreenOffset,
     required List<PoiIndexEntry> visiblePois,
     double hitRadiusPx = 28.0,
-    LatLng Function(PoiIndexEntry poi)? coordinateMapper,
   }) {
     if (visiblePois.isEmpty) return null;
 
-    final mapper = coordinateMapper ?? defaultPoiToLatLng;
-    final maxDistSq = hitRadiusPx * hitRadiusPx;
+    var bestDistSq = hitRadiusPx * hitRadiusPx;
     PoiIndexEntry? nearest;
-    var bestDistSq = maxDistSq;
 
     for (final poi in visiblePois) {
-      final screenPos = camera.latLngToScreenOffset(mapper(poi));
+      final screenPos = projection.project(poi.x, poi.y);
       final dx = screenPos.dx - tapScreenOffset.dx;
       final dy = screenPos.dy - tapScreenOffset.dy;
       final distSq = (dx * dx) + (dy * dy);
@@ -70,19 +55,16 @@ class AtlasPinLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final camera = MapCamera.of(context);
-
     return IgnorePointer(
       child: RepaintBoundary(
         child: CustomPaint(
           size: Size.infinite,
           painter: _AtlasPinPainter(
-            camera: camera,
+            transform: transform,
             controller: controller,
             spriteAtlas: spriteAtlas,
             atlasGridSize: atlasGridSize,
             pinSize: pinSize,
-            coordinateMapper: coordinateMapper ?? defaultPoiToLatLng,
           ),
         ),
       ),
@@ -92,20 +74,19 @@ class AtlasPinLayer extends StatelessWidget {
 
 class _AtlasPinPainter extends CustomPainter {
   _AtlasPinPainter({
-    required this.camera,
+    required this.transform,
     required this.controller,
     required this.spriteAtlas,
     required this.atlasGridSize,
     required this.pinSize,
-    required this.coordinateMapper,
-  }) : super(repaint: controller);
+  }) : super(repaint: Listenable.merge(<Listenable>[controller, transform]));
 
-  final MapCamera camera;
+  final TransformationController transform;
   final PinLayerController controller;
   final ui.Image? spriteAtlas;
   final int atlasGridSize;
   final double pinSize;
-  final LatLng Function(PoiIndexEntry poi) coordinateMapper;
+  AtlasProjection _proj = AtlasProjection(Matrix4.identity());
 
   static Float32List _rstBuffer = Float32List(0);
   static Float32List _rectBuffer = Float32List(0);
@@ -146,6 +127,7 @@ class _AtlasPinPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    _proj = AtlasProjection(transform.value);
     final pois = controller.visiblePois;
     if (pois.isEmpty) return;
 
@@ -211,7 +193,7 @@ class _AtlasPinPainter extends CustomPainter {
     Offset? selectedOffset;
 
     for (final poi in pois) {
-      final pos = camera.latLngToScreenOffset(coordinateMapper(poi));
+      final pos = _proj.project(poi.x, poi.y);
       if (pos.dx < minX || pos.dx > maxX || pos.dy < minY || pos.dy > maxY) {
         continue;
       }
@@ -257,7 +239,7 @@ class _AtlasPinPainter extends CustomPainter {
     );
 
     for (final poi in pois) {
-      final pos = camera.latLngToScreenOffset(coordinateMapper(poi));
+      final pos = _proj.project(poi.x, poi.y);
       if (pos.dx < minX || pos.dx > maxX || pos.dy < minY || pos.dy > maxY) {
         continue;
       }
@@ -392,7 +374,7 @@ class _AtlasPinPainter extends CustomPainter {
     Offset? selectedOffset;
 
     for (final poi in pois) {
-      final pos = camera.latLngToScreenOffset(coordinateMapper(poi));
+      final pos = _proj.project(poi.x, poi.y);
       if (pos.dx < minX || pos.dx > maxX || pos.dy < minY || pos.dy > maxY) {
         continue;
       }
@@ -445,7 +427,7 @@ class _AtlasPinPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _AtlasPinPainter oldDelegate) {
-    return oldDelegate.camera != camera ||
+    return oldDelegate.transform != transform ||
         oldDelegate.spriteAtlas != spriteAtlas ||
         oldDelegate.pinSize != pinSize;
   }

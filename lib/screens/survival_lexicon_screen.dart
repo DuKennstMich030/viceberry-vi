@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../app.dart';
+import '../models/bug_workaround_model.dart';
+import '../providers/database_providers.dart';
+import '../providers/story_shield_provider.dart';
 
 class _LexiconTopic {
   const _LexiconTopic(this.title, this.icon, this.color, this.tips);
@@ -78,14 +84,15 @@ const List<_LexiconTopic> _topics = [
 ];
 
 /// Kompaktes Survival- & Taktik-Lexikon (Offline-Wissensdatenbank).
-class SurvivalLexiconScreen extends StatefulWidget {
+class SurvivalLexiconScreen extends ConsumerStatefulWidget {
   const SurvivalLexiconScreen({super.key});
 
   @override
-  State<SurvivalLexiconScreen> createState() => _SurvivalLexiconScreenState();
+  ConsumerState<SurvivalLexiconScreen> createState() =>
+      _SurvivalLexiconScreenState();
 }
 
-class _SurvivalLexiconScreenState extends State<SurvivalLexiconScreen> {
+class _SurvivalLexiconScreenState extends ConsumerState<SurvivalLexiconScreen> {
   String _query = '';
 
   bool _matches(_LexiconTopic topic) {
@@ -95,9 +102,86 @@ class _SurvivalLexiconScreenState extends State<SurvivalLexiconScreen> {
         topic.tips.any((tip) => tip.toLowerCase().contains(q));
   }
 
+  Widget _bugCard(BugWorkaroundModel bug, bool isGerman, ThemeData theme) {
+    final lang = isGerman ? 'de' : 'en';
+    const color = Color(0xFFFF8A65);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        initiallyExpanded: _query.isNotEmpty,
+        leading: Icon(
+          bug.isActive ? Icons.bug_report_outlined : Icons.check_circle_outline,
+          color: bug.isActive ? color : const Color(0xFF69F0AE),
+        ),
+        title: Text(
+          bug.hasErrorCode
+              ? '${bug.errorCode} · ${bug.title.resolve(lang)}'
+              : bug.title.resolve(lang),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(
+          '${bug.platform.label.resolve(lang)} · ${bug.severity.label.resolve(lang)}'
+          ' · ${bug.isActive ? (isGerman ? 'aktiv' : 'active') : (isGerman ? 'behoben' : 'fixed')}',
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(bug.symptom.resolve(lang), style: theme.textTheme.bodyMedium),
+          if (bug.dangerWarning.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                '⚠ ${bug.dangerWarning.resolve(lang)}',
+                style: const TextStyle(
+                  color: Color(0xFFFF5252),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          for (final option in bug.solutions) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                '${option.isEmergencyBypass ? '🚑 ' : ''}${option.title.resolve(lang)}',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            for (var i = 0; i < option.steps.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '${i + 1}. ${option.steps[i].resolve(lang)}',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+            if (option.warning.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  option.warning.resolve(lang),
+                  style: const TextStyle(color: Color(0xFFFFB300)),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
+    final maxChapter = ref.watch(
+      storyShieldProvider.select((s) => s.maxStoryChapter),
+    );
+    final bugs = ref
+        .watch(bugWorkaroundsCatalogProvider)
+        .where((bug) =>
+            bug.isVisibleForChapter(maxChapter) &&
+            (_query.isEmpty || bug.matchesSearch(_query)))
+        .toList(growable: false);
     final topics = _topics.where(_matches).toList();
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
@@ -124,7 +208,23 @@ class _SurvivalLexiconScreenState extends State<SurvivalLexiconScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        if (topics.isEmpty)
+        if (bugs.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              isGerman
+                  ? 'Patch 1.003.001 · Bug-Hilfe (offline)'
+                  : 'Patch 1.003.001 · Bug help (offline)',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFFFF8A65),
+              ),
+            ),
+          ),
+          for (final bug in bugs) _bugCard(bug, isGerman, theme),
+          const SizedBox(height: 6),
+        ],
+        if (topics.isEmpty && bugs.isEmpty)
           const Padding(
             padding: EdgeInsets.all(24),
             child: Center(child: Text('Keine Treffer.')),

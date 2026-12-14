@@ -5,19 +5,40 @@ import '../utils/qr_code.dart';
 
 const String kViceBerryWebUrl = 'https://dukennstmich030.github.io/viceberry-vi/';
 
-/// QR-Code als echtes Widget-Grid (Column aus Rows), ohne CustomPaint.
-class CrewQrBlock extends StatelessWidget {
-  const CrewQrBlock({required this.data, this.size = 96, super.key});
+/// QR-Code als echtes Widget-Grid aus explizit schwarzen/weißen [SizedBox]-
+/// Modulen auf weißem Grund (12 px Quiet-Zone), ohne CustomPaint.
+///
+/// Fehler beim Kodieren oder Aufbauen werden abgefangen; statt eines grauen
+/// ErrorWidgets erscheint immer ein neutraler Link-Fallback.
+class CrewQrWidget extends StatelessWidget {
+  const CrewQrWidget({required this.data, this.size = 96, super.key});
 
-  static const double quietZone = 10;
+  static const double quietZone = 12;
 
   final String data;
   final double size;
 
   @override
   Widget build(BuildContext context) {
+    Widget child;
+    try {
+      child = _buildGrid();
+    } catch (_) {
+      child = _fallback();
+    }
+    return SizedBox(
+      width: size,
+      height: size,
+      child: ColoredBox(color: Colors.white, child: child),
+    );
+  }
+
+  Widget _buildGrid() {
     final qr = QrCode.encode(data);
-    final cell = ((size - quietZone * 2) / qr.size).floorToDouble().clamp(1.0, 64.0);
+    final inner = size - quietZone * 2;
+    final cell = (inner / qr.size).floorToDouble().clamp(1.0, 64.0);
+    const black = ColoredBox(color: Color(0xFF000000));
+    const white = ColoredBox(color: Color(0xFFFFFFFF));
     final rows = <Widget>[
       for (var r = 0; r < qr.size; r++)
         Row(
@@ -27,24 +48,36 @@ class CrewQrBlock extends StatelessWidget {
               SizedBox(
                 width: cell,
                 height: cell,
-                child: ColoredBox(
-                  color: qr.isDark(c, r)
-                      ? const Color(0xFF000000)
-                      : const Color(0xFFFFFFFF),
-                ),
+                child: qr.isDark(c, r) ? black : white,
               ),
           ],
         ),
     ];
-    return Container(
-      width: size,
-      height: size,
-      color: Colors.white,
+    return Padding(
       padding: const EdgeInsets.all(quietZone),
-      alignment: Alignment.center,
-      child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+        ),
+      ),
     );
   }
+
+  Widget _fallback() => const Padding(
+        padding: EdgeInsets.all(quietZone),
+        child: Center(
+          child: Text(
+            kViceBerryWebUrl,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFF000000),
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      );
 }
 
 Future<void> showCrewQrDialog(
@@ -61,7 +94,7 @@ Future<void> showCrewQrDialog(
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CrewQrBlock(data: data, size: 240),
+          CrewQrWidget(data: data, size: 240),
           const SizedBox(height: 12),
           Text(
             '$playerName · $percentage % Fortschritt',

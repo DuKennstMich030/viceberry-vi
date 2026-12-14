@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:palmgrid_guide/services/sync_codec.dart';
 import 'package:palmgrid_guide/utils/qr_code.dart';
 
 void main() {
@@ -50,5 +51,16 @@ void main() {
 
   test('Zu lange Texte werden abgelehnt', () {
     expect(() => QrCode.encode('x' * 200), throwsArgumentError);
+  });
+
+  test('Längere Nutzdaten (Version 5/6, mehrere Blöcke) werfen keinen Fehler', () {
+    expect(QrCode.encode('x' * 64).version, 5);
+    expect(QrCode.encode('x' * 106).version, 6);
+  });
+
+  test('Crew-Sync-Code passt immer in die QR-Kapazität', () {
+    final data = SyncCodec.crewQrData(url, name: 'Ä' * 40, percentage: 57);
+    expect(() => QrCode.encode(data), returnsNormally);
+    expect(SyncCodec.decodeCrewQr(data)?.percentage, 57);
   });
 }

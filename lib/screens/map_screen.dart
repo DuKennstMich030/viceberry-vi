@@ -4,9 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:latlong2/latlong.dart' hide Path;
 
 import '../app.dart';
 import '../models/custom_map_pin.dart';
@@ -21,60 +19,43 @@ import '../providers/vice_cash_provider.dart';
 import '../utils/route_radar.dart';
 import '../utils/vehicle_stats.dart';
 import '../widgets/map/atlas_pin_layer.dart';
+import '../widgets/map/atlas_projection.dart';
 import '../widgets/map/district_dossier.dart';
 import '../widgets/map/leonida_atlas_painter.dart';
 import '../widgets/map/leonida_geometry.dart';
 
-/// Interaktive Offline-Spielkarte auf Basis von `flutter_map` (`CrsSimple`)
-/// mit automatischer Start-Einpassung (`CameraFit.bounds`), entkoppeltem
-/// GPU-Canvas-Pin-Layer und vulkan-sicherem HUD ohne `BackdropFilter`.
+/// Deterministische Offline-Spielkarte: `InteractiveViewer` +
+/// `TransformationController` (Matrix4) auf einem festen 1200 x 1200-Weltraum
+/// (Kartenraum 0..1000 x 1,2). Basiskarte, GPS-Route und alle Pins werden
+/// über dieselbe Matrix ([AtlasProjection]) gezeichnet, sodass „Zentrieren"
+/// und „Nächstes Ziel" die Insel nie aus dem Sichtfeld schieben.
 class MapScreen extends ConsumerStatefulWidget {
-  const MapScreen({
-    super.key,
-    this.tileProvider,
-  });
-
-  final TileProvider? tileProvider;
+  const MapScreen({super.key});
 
   @override
   ConsumerState<MapScreen> createState() => _MapScreenState();
 }
 
 class _MapScreenState extends ConsumerState<MapScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   static const String _atlasAssetPath = 'assets/sprites/pin_atlas_512.png';
-  static const double _minZoom = -10.0;
-  static const double _maxZoom = 7.0;
+  static const double _maxScale = 8.0;
 
-  static final LatLngBounds _mapBounds = LatLngBounds(
-    AtlasPinLayer.toLatLng(0.0, 1000.0),
-    AtlasPinLayer.toLatLng(1000.0, 0.0),
-  );
-
-  // Karte füllt den gesamten Bildschirm von Rand zu Rand (kein Letterbox-Rahmen).
-  static final CameraFit _initialCameraFit = CameraFit.insideBounds(
-    bounds: _mapBounds,
-    minZoom: _minZoom,
-    maxZoom: _maxZoom,
-  );
-
-  /// Startansicht: Mitte von Leonida + Fit-Zoom (wird in onMapReady gesetzt).
-  static final LatLng _defaultCenter = AtlasPinLayer.toLatLng(500.0, 500.0);
-  double get _defaultZoom => _fitZoom ?? _minZoomLimit;
-
-  final MapController _mapController = MapController();
+  final TransformationController _transform = TransformationController();
   final PinLayerController _pinController = PinLayerController();
   final TextEditingController _searchController = TextEditingController();
   late final AnimationController _selectionPulseController;
+  late final AnimationController _cameraController;
+  Matrix4? _cameraFrom;
+  Matrix4? _cameraTo;
 
   ui.Image? _spriteAtlas;
+  Size? _viewport;
   bool _mapReady = false;
   bool _legendOpen = false;
-  double? _fitZoom;
   AtlasStyle _atlasStyle = AtlasStyle.gtaClassic;
   String? _radarVehicle;
   Offset? _routeTarget;
-  double _minZoomLimit = _minZoom;
 
   @override
   void initState() {
@@ -91,6 +72,26 @@ class _MapScreenState extends ConsumerState<MapScreen>
       ..repeat(reverse: true)
       ..addListener(() {
         _pinController.setSelectionPulse(_selectionPulseController.value);
+      });
+    _cameraController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+    )
+      ..addListener(() {
+        final from = _cameraFrom;
+        final to = _cameraTo;
+        if (from == null || to == null) return;
+        _transform.value = AtlasProjection.lerp(
+          from,
+          to,
+          Curves.easeInOutCubic.transform(_cameraController.value),
+        );
+      })
+      ..addStatusListener((status) {
+        final to = _cameraTo;
+        if (status == AnimationStatus.completed && to != null) {
+          _transform.value = to;
+        }
       });
     _syncPinLayer(
       visiblePois: ref.read(filteredPoisProvider),
@@ -138,7 +139,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
     _searchController.dispose();
     _selectionPulseController.dispose();
     _pinController.dispose();
-    _mapController.dispose();
+    _cameraController.dispose();
+    _transform.dispose();
     _spriteAtlas?.dispose();
     super.dispose();
   }
@@ -186,43 +188,97 @@ class _MapScreenState extends ConsumerState<MapScreen>
       );
   }
 
-  /// Klemmt jede Zielkoordinate auf gültige Werte innerhalb von [_mapBounds]
-  /// (Breite -85..85, Länge -180..180); NaN/Infinity fallen auf die Kartenmitte.
-  static LatLng _clampLatLng(LatLng point) {
-    final centerLat = (_mapBounds.south + _mapBounds.north) / 2;
-    final centerLng = (_mapBounds.west + _mapBounds.east) / 2;
-    final south = math.max(-85.0, _mapBounds.south);
-    final north = math.min(85.0, _mapBounds.north);
-    final west = math.max(-180.0, _mapBounds.west);
-    final east = math.min(180.0, _mapBounds.east);
-    final lat = point.latitude.isFinite ? point.latitude : centerLat;
-    final lng = point.longitude.isFinite ? point.longitude : centerLng;
-    return LatLng(
-      lat.clamp(south, north).toDouble(),
-      lng.clamp(west, east).toDouble(),
-    );
+  Size? get _usableViewport {
+    final v = _viewport;
+    if (!_mapReady || v == null) return null;
+    return v;
   }
 
-  /// Einziger Einstieg für Kamerafahrten: validiert Ziel und Zoom und fängt
-  /// jede Exception ab, damit die Karte nie abstürzt oder leer bleibt.
-  void _safeMove(LatLng target, [double? zoom]) {
-    if (!mounted || !_mapReady) return;
-    try {
-      final requested = zoom ?? _mapController.camera.zoom;
-      final safeZoom = requested.isFinite
-          ? requested.clamp(_minZoomLimit, _maxZoom).toDouble()
-          : (_fitZoom ?? _minZoomLimit);
-      _mapController.move(_clampLatLng(target), safeZoom);
-    } catch (_) {
-      _recoverCamera();
+  AtlasProjection get _projection => AtlasProjection(_transform.value);
+
+  double _clampScale(double scale, Size viewport) {
+    final fit = AtlasProjection.fitScale(viewport);
+    final upper = math.max(_maxScale, fit * 4);
+    if (!scale.isFinite) return fit;
+    return scale.clamp(fit * 0.5, upper).toDouble();
+  }
+
+  static bool _isFiniteMatrix(Matrix4 m) =>
+      m.storage.every((value) => value.isFinite);
+
+  /// Einziger Einstieg für Kamerafahrten: validiert Ziel und Skalierung und
+  /// fällt bei ungültigen Werten auf die exakte Gesamtansicht zurück.
+  void _moveCamera(Matrix4 target, {bool animate = true}) {
+    final viewport = _usableViewport;
+    if (!mounted || viewport == null) return;
+    var safe = target;
+    if (!_isFiniteMatrix(safe)) safe = AtlasProjection.fitMatrix(viewport);
+    _cameraController.stop();
+    if (!animate) {
+      _transform.value = safe;
+      return;
     }
+    _cameraFrom = Matrix4.copy(_transform.value);
+    _cameraTo = safe;
+    _cameraController.forward(from: 0);
   }
 
-  void _recoverCamera() {
-    try {
-      _mapController.fitCamera(_initialCameraFit);
-    } catch (_) {
-      // Kamera ist noch nicht bereit – nächster Aufruf versucht es erneut.
+  /// Zentriert den Kartenpunkt [mapPoint] (0..1000); ohne [scale] bleibt der
+  /// Zoom erhalten, mindestens aber [minScaleMultiple] x Fit-Skalierung.
+  void _focusMapPoint(
+    Offset mapPoint, {
+    double? scale,
+    double minScaleMultiple = 3.0,
+  }) {
+    final viewport = _usableViewport;
+    if (viewport == null) return;
+    final fit = AtlasProjection.fitScale(viewport);
+    final target = _clampScale(
+      scale ?? math.max(_projection.scale, fit * minScaleMultiple),
+      viewport,
+    );
+    final point = Offset(
+      mapPoint.dx.isFinite ? mapPoint.dx.clamp(0.0, 1000.0).toDouble() : 500,
+      mapPoint.dy.isFinite ? mapPoint.dy.clamp(0.0, 1000.0).toDouble() : 500,
+    );
+    _moveCamera(AtlasProjection.focusMatrix(viewport, point, target));
+  }
+
+  /// 1-Tap „Zentrieren / Fit": setzt die Matrix exakt auf die ganze Insel.
+  void _fitWholeIsland({bool animate = false}) {
+    final viewport = _usableViewport;
+    if (viewport == null) return;
+    _moveCamera(AtlasProjection.fitMatrix(viewport), animate: animate);
+  }
+
+  /// Erstes Layout setzt die Matrix sofort (noch ohne Listener), spätere
+  /// Größenänderungen (Drehen, Fenstergröße) passen die Insel neu ein.
+  void _syncViewport(Size viewport) {
+    if (!viewport.width.isFinite ||
+        !viewport.height.isFinite ||
+        viewport.isEmpty ||
+        _viewport == viewport) {
+      return;
+    }
+    final first = _viewport == null;
+    _viewport = viewport;
+    if (first) {
+      _transform.value = AtlasProjection.fitMatrix(viewport);
+      _mapReady = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final pendingFocus = ref.read(mapFocusRequestProvider);
+        if (pendingFocus != null && pendingFocus.isNotEmpty) {
+          _focusOnPoiId(pendingFocus);
+          ref.read(mapFocusRequestProvider.notifier).clear();
+        }
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _cameraController.stop();
+        _transform.value = AtlasProjection.fitMatrix(viewport);
+      });
     }
   }
 
@@ -231,13 +287,20 @@ class _MapScreenState extends ConsumerState<MapScreen>
     setState(() => _routeTarget = poi == null ? null : Offset(poi.x, poi.y));
   }
 
-  void _handleMapTap(TapPosition tapPosition, LatLng _) {
-    final offset = tapPosition.relative;
-    if (offset == null || !_mapReady) return;
+  void _handleMapTap(Offset screen) {
+    if (!_mapReady) return;
+    final projection = _projection;
+
+    final customPin = _hitTestCustomPin(projection, screen);
+    if (customPin != null) {
+      HapticFeedback.selectionClick();
+      _showCustomPinDetailSheet(customPin);
+      return;
+    }
 
     final hit = AtlasPinLayer.hitTestPoi(
-      camera: _mapController.camera,
-      tapScreenOffset: offset,
+      projection: projection,
+      tapScreenOffset: screen,
       visiblePois: _pinController.visiblePois,
       hitRadiusPx: 28.0,
     );
@@ -258,14 +321,39 @@ class _MapScreenState extends ConsumerState<MapScreen>
     _showPoiDetailSheet(hit.id);
   }
 
+  CustomMapPin? _hitTestCustomPin(AtlasProjection projection, Offset screen) {
+    CustomMapPin? best;
+    var bestDistSq = 26.0 * 26.0;
+    for (final pin in ref.read(customMapPinsProvider)) {
+      // Spitze des Pin-Symbols liegt auf der Koordinate, Symbol ragt nach oben.
+      final pos = projection.project(pin.x, pin.y) - const Offset(0, 14);
+      final distSq = (pos - screen).distanceSquared;
+      if (distSq <= bestDistSq) {
+        bestDistSq = distSq;
+        best = pin;
+      }
+    }
+    return best;
+  }
+
+  void _handleMapLongPress(Offset screen) {
+    if (!_mapReady) return;
+    final point = _projection.unproject(screen);
+    if (point == null ||
+        point.dx < 0 ||
+        point.dy < 0 ||
+        point.dx > AtlasProjection.mapExtent ||
+        point.dy > AtlasProjection.mapExtent) {
+      return;
+    }
+    unawaited(_promptCustomMapPin(point));
+  }
+
   void _focusOnPoiId(String poiId) {
     final detail = ref.read(poiByIdProvider)[poiId];
     if (detail == null) return;
 
-    final target = AtlasPinLayer.defaultPoiToLatLng(detail);
-    if (_mapReady) {
-      _safeMove(target, _mapController.camera.zoom + 1.2);
-    }
+    _focusMapPoint(Offset(detail.x, detail.y), minScaleMultiple: 3.5);
     _pinController.setSelectedPoi(detail.id);
     _setRoute(detail);
     _syncPinLayer(
@@ -301,7 +389,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     });
   }
 
-  Future<void> _promptCustomMapPin(LatLng point) async {
+  Future<void> _promptCustomMapPin(Offset point) async {
     final controller = TextEditingController();
     final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
     final name = await showDialog<String>(
@@ -337,8 +425,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     await ref.read(customMapPinsProvider.notifier).addPin(
           name: name,
-          x: point.longitude / AtlasPinLayer.crsScale,
-          y: -point.latitude / AtlasPinLayer.crsScale,
+          x: point.dx,
+          y: point.dy,
         );
     if (!mounted) return;
     HapticFeedback.lightImpact();
@@ -419,19 +507,26 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
   }
 
-  void _zoomBy(double delta) {
-    if (!_mapReady) return;
-    final cam = _mapController.camera;
-    _safeMove(cam.center, cam.zoom + delta);
+  void _zoomBy(double factor) {
+    final viewport = _usableViewport;
+    if (viewport == null) return;
+    final center = _projection.unproject(
+      Offset(viewport.width / 2, viewport.height / 2),
+    );
+    if (center == null) {
+      _fitWholeIsland();
+      return;
+    }
+    _focusMapPoint(center, scale: _projection.scale * factor);
   }
 
   void _goToDistrict(LeonidaDistrict district) {
-    if (!_mapReady) return;
+    final viewport = _usableViewport;
+    if (viewport == null) return;
     HapticFeedback.selectionClick();
-    final base = _fitZoom ?? _mapController.camera.zoom;
-    _safeMove(
-      AtlasPinLayer.toLatLng(district.center.dx, district.center.dy),
-      base + district.zoomBoost,
+    _focusMapPoint(
+      district.center,
+      scale: AtlasProjection.fitScale(viewport) * math.pow(2, district.zoomBoost),
     );
   }
 
@@ -542,21 +637,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void _resetCamera() {
     if (!mounted || !_mapReady) return;
     HapticFeedback.selectionClick();
-    final fitZoom = _fitZoom;
-    if (fitZoom == null || !fitZoom.isFinite) {
-      _recoverCamera();
-      return;
-    }
-    // Exakte Mitte von Leonida + Standard-Zoom (nie in einen leeren Bereich).
-    _safeMove(_defaultCenter, _defaultZoom);
+    _fitWholeIsland();
   }
 
   /// Offene, sichtbare Pins nach Luftlinie ab dem aktiven Safehouse (max. [limit]).
-  List<PoiIndexEntry> _nearestOpenPins(int limit) {
+  List<PoiIndexEntry> _nearestOpenPins(int limit, {Offset? from}) {
     final shield = ref.read(storyShieldProvider);
     final bitset = ref.read(completedPoiBitsetProvider);
     final found = ref.read(foundPoiIdsProvider);
-    final origin = ref.read(sessionProfileProvider).activeSafehouse.point;
+    final origin =
+        from ?? ref.read(sessionProfileProvider).activeSafehouse.point;
     double distSq(PoiIndexEntry poi) =>
         (poi.x - origin.dx) * (poi.x - origin.dx) +
         (poi.y - origin.dy) * (poi.y - origin.dy);
@@ -574,10 +664,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   void _focusPoiFromRadar(PoiIndexEntry poi) {
     HapticFeedback.lightImpact();
-    _safeMove(
-      AtlasPinLayer.defaultPoiToLatLng(poi),
-      _defaultZoom + 0.6,
-    );
+    _focusMapPoint(Offset(poi.x, poi.y), minScaleMultiple: 3.5);
     _pinController.setSelectedPoi(poi.id);
     _setRoute(poi);
     _syncPinLayer(
@@ -621,41 +708,22 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
   }
 
+  /// 1-Tap „Nächstes Ziel": sanfte Zentrierung auf den nächstgelegenen offenen
+  /// Pin (ab Bildschirmmitte); die Route startet im aktiven Safehouse.
   void _focusNextOpenPin() {
-    if (!_mapReady) return;
-    final shield = ref.read(storyShieldProvider);
-    final bitset = ref.read(completedPoiBitsetProvider);
-    final completedIds =
-        ref.read(completedPoiIdsProvider).valueOrNull ?? const <String>{};
-    final sessionPins = ref.read(sessionProfileProvider).checkedCardPins;
-    final center = _mapController.camera.center;
-    final centerX = center.longitude / AtlasPinLayer.crsScale;
-    final centerY = -center.latitude / AtlasPinLayer.crsScale;
-    final candidates = ref.read(poiIndexProvider).where((poi) {
-      return poi.storyChapter == shield.maxStoryChapter &&
-          shield.isVisible(
-            storyChapter: poi.storyChapter,
-            spoilerTier: poi.spoilerTier,
-          ) &&
-          !isPoiCompletedInBitset(bitset, poi.idx) &&
-          !completedIds.contains(poi.id) &&
-          !sessionPins.contains(poi.id);
-    }).toList()
-      ..sort((a, b) {
-        final aDistance =
-            (a.x - centerX) * (a.x - centerX) + (a.y - centerY) * (a.y - centerY);
-        final bDistance =
-            (b.x - centerX) * (b.x - centerX) + (b.y - centerY) * (b.y - centerY);
-        return aDistance.compareTo(bDistance);
-      });
+    final viewport = _usableViewport;
+    if (viewport == null) return;
+    final viewCenter = _projection.unproject(
+          Offset(viewport.width / 2, viewport.height / 2),
+        ) ??
+        const Offset(500, 500);
+    final candidates = _nearestOpenPins(1, from: viewCenter);
     if (candidates.isEmpty) {
       final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            isGerman
-                ? 'Keine offenen Pins in Kapitel ${shield.maxStoryChapter}.'
-                : 'No open pins in Chapter ${shield.maxStoryChapter}.',
+            isGerman ? 'Keine offenen Ziele mehr.' : 'No open targets left.',
           ),
         ),
       );
@@ -664,14 +732,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     final nextPin = candidates.first;
     HapticFeedback.lightImpact();
-    _safeMove(
-      AtlasPinLayer.defaultPoiToLatLng(nextPin),
-      _defaultZoom + 0.6,
-    );
+    _focusMapPoint(Offset(nextPin.x, nextPin.y), minScaleMultiple: 3.5);
     _pinController.setSelectedPoi(nextPin.id);
+    _setRoute(nextPin);
     _syncPinLayer(
       visiblePois: ref.read(filteredPoisProvider),
-      completedBitset: bitset,
+      completedBitset: ref.read(completedPoiBitsetProvider),
     );
   }
 
@@ -697,6 +763,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
       case 'open':
         await notifier.setCategoryMask(PoiCategory.allMask);
         await notifier.setHideCompleted(true);
+        break;
+      case 'hideDone':
+        await notifier.toggleHideCompleted();
         break;
       default:
         await notifier.setCategoryMask(PoiCategory.allMask);
@@ -954,6 +1023,95 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
   }
 
+  Widget _buildAtlas({
+    required List<CustomMapPin> customPins,
+    required bool includeNorthFog,
+    required RouteInfo? route,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewport = Size(constraints.maxWidth, constraints.maxHeight);
+        _syncViewport(viewport);
+        final fit = AtlasProjection.fitScale(
+          viewport.isEmpty ? const Size(400, 400) : viewport,
+        );
+        return ColoredBox(
+          color: AtlasPalette.of(_atlasStyle).water,
+          child: ClipRect(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                RepaintBoundary(
+                  child: CustomPaint(
+                    size: Size.infinite,
+                    painter: LeonidaAtlasPainter(
+                      transform: _transform,
+                      includeNorthFog: includeNorthFog,
+                      style: _atlasStyle,
+                      routeFrom: route?.hub.point,
+                      routeTo: route?.target,
+                    ),
+                  ),
+                ),
+                AtlasPinLayer(
+                  controller: _pinController,
+                  transform: _transform,
+                  spriteAtlas: _spriteAtlas,
+                  pinSize: 28.0,
+                ),
+                IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _transform,
+                    builder: (context, _) {
+                      final projection = _projection;
+                      return Stack(
+                        clipBehavior: Clip.hardEdge,
+                        children: [
+                          for (final pin in customPins)
+                            Positioned(
+                              left: projection.project(pin.x, pin.y).dx - 21,
+                              top: projection.project(pin.x, pin.y).dy - 40,
+                              width: 42,
+                              height: 46,
+                              child: const Icon(
+                                Icons.push_pin,
+                                color: PalmGridTheme.coralAccent,
+                                size: 31,
+                                shadows: [
+                                  Shadow(color: Colors.black87, blurRadius: 5),
+                                ],
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                GestureDetector(
+                  onTapUp: (details) => _handleMapTap(details.localPosition),
+                  onLongPressStart: (details) =>
+                      _handleMapLongPress(details.localPosition),
+                  child: InteractiveViewer(
+                    transformationController: _transform,
+                    constrained: false,
+                    boundaryMargin: const EdgeInsets.all(double.infinity),
+                    minScale: fit * 0.5,
+                    maxScale: math.max(_maxScale, fit * 4),
+                    onInteractionStart: (_) => _cameraController.stop(),
+                    child: const SizedBox(
+                      width: AtlasProjection.worldSize,
+                      height: AtlasProjection.worldSize,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
@@ -1016,101 +1174,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
       }
     });
 
-    final activeTileProvider = widget.tileProvider;
-
     return Stack(
       children: [
-        FlutterMap(
-          mapController: _mapController,
-          options: MapOptions(
-            crs: const CrsSimple(),
-            initialCameraFit: _initialCameraFit,
-            minZoom: _minZoomLimit,
-            maxZoom: _maxZoom,
-            backgroundColor: const Color(0xFF0A141F),
-            cameraConstraint: CameraConstraint.containCenter(
-              bounds: _mapBounds,
-            ),
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-            ),
-            onMapReady: () {
-              _mapReady = true;
-              final fit = _mapController.camera.zoom;
-              _fitZoom = fit;
-              // Entspricht minScale 0.9: nie weiter als 90 % der Fit-Ansicht heraus.
-              setState(() {
-                _minZoomLimit = (fit + math.log(0.9) / math.ln2)
-                    .clamp(_minZoom, _maxZoom)
-                    .toDouble();
-              });
-              final pendingFocus = ref.read(mapFocusRequestProvider);
-              if (pendingFocus != null && pendingFocus.isNotEmpty) {
-                _focusOnPoiId(pendingFocus);
-                ref.read(mapFocusRequestProvider.notifier).clear();
-              }
-            },
-            onTap: _handleMapTap,
-            onLongPress: (_, point) =>
-                unawaited(_promptCustomMapPin(point)),
+        Positioned.fill(
+          child: _buildAtlas(
+            customPins: customPins,
+            includeNorthFog: maxStoryChapter < 3,
+            route: route,
           ),
-          children: [
-            if (activeTileProvider != null)
-              TileLayer(
-                tileProvider: activeTileProvider,
-                tileDimension: 512,
-                zoomOffset: -1,
-                maxNativeZoom: 5,
-                panBuffer: 0,
-                keepBuffer: 1,
-                tileUpdateTransformer: TileUpdateTransformers.debounce(
-                  const Duration(milliseconds: 120),
-                ),
-              )
-            else ...[
-              Builder(
-                builder: (mapContext) => CustomPaint(
-                  size: Size.infinite,
-                  painter: LeonidaAtlasPainter(
-                    camera: MapCamera.of(mapContext),
-                    includeNorthFog: maxStoryChapter < 3,
-                    style: _atlasStyle,
-                    routeFrom: route?.hub.point,
-                    routeTo: route?.target,
-                  ),
-                ),
-              ),
-            ],
-            AtlasPinLayer(
-              controller: _pinController,
-              spriteAtlas: _spriteAtlas,
-              pinSize: 28.0,
-            ),
-            MarkerLayer(
-              markers: customPins.map((pin) {
-                return Marker(
-                  point: AtlasPinLayer.toLatLng(pin.x, pin.y),
-                  width: 42,
-                  height: 46,
-                  alignment: Alignment.topCenter,
-                  child: Tooltip(
-                    message: pin.name,
-                    child: GestureDetector(
-                      onTap: () => _showCustomPinDetailSheet(pin),
-                      child: const Icon(
-                        Icons.push_pin,
-                        color: PalmGridTheme.coralAccent,
-                        size: 31,
-                        shadows: [
-                          Shadow(color: Colors.black87, blurRadius: 5),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(growable: false),
-            ),
-          ],
         ),
 
         // Oberes HUD (flacher Scrim statt BackdropFilter zur Vulkan-VRAM-Schonung)
@@ -1251,8 +1322,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 collectiblesMask,
                           ),
                           _quickFilterChip(
-                            label: isGerman ? 'Offen' : 'Open',
-                            filterKey: 'open',
+                            label: isGerman
+                                ? 'Abgehakte ausblenden'
+                                : 'Hide completed',
+                            filterKey: 'hideDone',
                             selected: mapFilters.hideCompleted,
                           ),
                         ],
@@ -1299,33 +1372,31 @@ class _MapScreenState extends ConsumerState<MapScreen>
               const SizedBox(height: 6),
               _MapControlButton(
                 icon: Icons.navigation,
-                tooltip: isGerman ? 'Nächstes Ziel · GPS-Radar' : 'Next target · GPS radar',
+                tooltip: isGerman ? 'GPS-Radar (5 nächste Ziele)' : 'GPS radar (5 nearest targets)',
                 onPressed: _openGpsRadar,
               ),
               const SizedBox(height: 6),
               _MapControlButton(
                 icon: Icons.my_location,
-                tooltip: isGerman
-                    ? 'Nächsten offenen Pin finden'
-                    : 'Find next open pin',
+                tooltip: isGerman ? 'Nächstes Ziel' : 'Next target',
                 onPressed: _focusNextOpenPin,
               ),
               const SizedBox(height: 6),
               _MapControlButton(
                 icon: Icons.add,
                 tooltip: isGerman ? 'Hineinzoomen' : 'Zoom in',
-                onPressed: () => _zoomBy(0.7),
+                onPressed: () => _zoomBy(1.6),
               ),
               const SizedBox(height: 6),
               _MapControlButton(
                 icon: Icons.remove,
                 tooltip: isGerman ? 'Herauszoomen' : 'Zoom out',
-                onPressed: () => _zoomBy(-0.7),
+                onPressed: () => _zoomBy(1 / 1.6),
               ),
               const SizedBox(height: 6),
               _MapControlButton(
-                icon: Icons.zoom_out_map,
-                tooltip: isGerman ? 'Ansicht zurücksetzen' : 'Reset view',
+                icon: Icons.center_focus_strong,
+                tooltip: isGerman ? 'Zentrieren / Fit' : 'Center / Fit',
                 onPressed: _resetCamera,
               ),
             ],

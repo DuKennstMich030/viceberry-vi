@@ -148,8 +148,11 @@ class QrCode {
   static List<int> _remainder(List<int> data, List<int> divisor) {
     final result = List<int>.filled(divisor.length, 0);
     for (final b in data) {
-      final factor = b ^ result.removeAt(0);
-      result.add(0);
+      final factor = b ^ result[0];
+      for (var i = 0; i < result.length - 1; i++) {
+        result[i] = result[i + 1];
+      }
+      result[result.length - 1] = 0;
       for (var i = 0; i < divisor.length; i++) {
         result[i] ^= _gfMul(divisor[i], factor);
       }
@@ -169,7 +172,7 @@ class QrCode {
     var k = 0;
     for (var i = 0; i < numBlocks; i++) {
       final len = shortLen - eccLen + (i < numShort ? 0 : 1);
-      final dat = data.sublist(k, k + len);
+      final dat = List<int>.of(data.sublist(k, k + len));
       k += len;
       final ecc = _remainder(dat, divisor);
       if (i < numShort) dat.add(0); // Platzhalter, wird beim Verschränken übersprungen

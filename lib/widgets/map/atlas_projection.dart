@@ -1,0 +1,75 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+
+/// Einzige Koordinatenebene der Leonida-Karte.
+///
+/// Kartenraum `0..1000` wird mit [worldScale] (1,2) in den festen
+/// 1200 x 1200-Weltraum skaliert. Basiskarte, Route, Pins und Hit-Tests
+/// projizieren ausschließlich über dieselbe [TransformationController]-Matrix.
+class AtlasProjection {
+  const AtlasProjection(this.matrix);
+
+  static const double mapExtent = 1000;
+  static const double worldScale = 1.2;
+  static const double worldSize = mapExtent * worldScale;
+
+  final Matrix4 matrix;
+
+  double get scale => matrix.getMaxScaleOnAxis();
+
+  /// Kartenkoordinate (0..1000) -> Bildschirmposition im Viewport.
+  Offset project(double x, double y) => MatrixUtils.transformPoint(
+        matrix,
+        Offset(x * worldScale, y * worldScale),
+      );
+
+  /// Bildschirmposition -> Kartenkoordinate (0..1000); `null` bei singulärer Matrix.
+  Offset? unproject(Offset screen) {
+    final inverse = Matrix4.tryInvert(matrix);
+    if (inverse == null) return null;
+    final world = MatrixUtils.transformPoint(inverse, screen);
+    return Offset(world.dx / worldScale, world.dy / worldScale);
+  }
+
+  /// Skalierung, bei der die ganze Welt (mit [padding] Rand) im Viewport liegt.
+  static double fitScale(Size viewport, {double padding = 0.04}) {
+    final shortest = math.min(viewport.width, viewport.height);
+    if (!shortest.isFinite || shortest <= 0) return 1;
+    return shortest * (1 - padding * 2) / worldSize;
+  }
+
+  /// Matrix: Skalierung [scale], Kartenpunkt [mapPoint] exakt in der Viewport-Mitte.
+  static Matrix4 focusMatrix(Size viewport, Offset mapPoint, double scale) {
+    final tx = viewport.width / 2 - mapPoint.dx * worldScale * scale;
+    final ty = viewport.height / 2 - mapPoint.dy * worldScale * scale;
+    return Matrix4(
+      scale, 0, 0, 0, //
+      0, scale, 0, 0,
+      0, 0, 1, 0,
+      tx, ty, 0, 1,
+    );
+  }
+
+  /// Mathematisch exakte Einpassung der gesamten Leonida-Insel.
+  static Matrix4 fitMatrix(Size viewport) => focusMatrix(
+        viewport,
+        const Offset(mapExtent / 2, mapExtent / 2),
+        fitScale(viewport),
+      );
+
+  /// Lineare Interpolation zweier Skalierungs-/Translations-Matrizen.
+  static Matrix4 lerp(Matrix4 a, Matrix4 b, double t) {
+    final sa = a.storage[0];
+    final sb = b.storage[0];
+    final s = sa + (sb - sa) * t;
+    final tx = a.storage[12] + (b.storage[12] - a.storage[12]) * t;
+    final ty = a.storage[13] + (b.storage[13] - a.storage[13]) * t;
+    return Matrix4(
+      s, 0, 0, 0, //
+      0, s, 0, 0,
+      0, 0, 1, 0,
+      tx, ty, 0, 1,
+    );
+  }
+}

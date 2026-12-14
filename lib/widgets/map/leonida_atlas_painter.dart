@@ -1,10 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart' hide Path;
 
 import '../../app.dart';
+import 'atlas_projection.dart';
 import 'leonida_geometry.dart';
 
 /// Render-Modi der Leonida-Karte (1-Tap-Stilwechsel).
@@ -179,15 +178,17 @@ class AtlasPalette {
 
 /// Detailed, screen-space vector base map for the Leonida guide.
 class LeonidaAtlasPainter extends CustomPainter {
-  const LeonidaAtlasPainter({
-    required this.camera,
+  LeonidaAtlasPainter({
+    required this.transform,
     required this.includeNorthFog,
     this.style = AtlasStyle.gtaClassic,
     this.routeFrom,
     this.routeTo,
-  });
+  }) : super(repaint: transform);
 
-  final MapCamera camera;
+  /// Gemeinsame Kamera-Matrix (1200 x 1200-Weltraum) des InteractiveViewer.
+  final TransformationController transform;
+  AtlasProjection _proj = AtlasProjection(Matrix4.identity());
   final bool includeNorthFog;
   final AtlasStyle style;
 
@@ -198,9 +199,7 @@ class LeonidaAtlasPainter extends CustomPainter {
   final Offset? routeTo;
 
 
-  Offset _screen(double x, double y) => camera.latLngToScreenOffset(
-        LatLng(-y * 0.08, x * 0.08),
-      );
+  Offset _screen(double x, double y) => _proj.project(x, y);
 
   Path _path(List<Offset> points, {bool close = false}) {
     final path = Path();
@@ -549,6 +548,7 @@ class LeonidaAtlasPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    _proj = AtlasProjection(transform.value);
     canvas.drawRect(Offset.zero & size, Paint()..color = _p.water);
     _drawOceanDepth(canvas);
 
@@ -689,7 +689,7 @@ class LeonidaAtlasPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant LeonidaAtlasPainter oldDelegate) =>
-      oldDelegate.camera != camera ||
+      oldDelegate.transform != transform ||
       oldDelegate.includeNorthFog != includeNorthFog ||
       oldDelegate.style != style ||
       oldDelegate.routeFrom != routeFrom ||
