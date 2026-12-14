@@ -45,7 +45,7 @@ class _ExchangeScreenState extends ConsumerState<ExchangeScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            buy ? 'Nicht genug Spielgeld im Depot.' : 'Nicht genug Aktien im Depot.',
+            buy ? 'Nicht genug Vice-Cash auf dem Konto.' : 'Nicht genug Aktien im Depot.',
           ),
         ),
       );
@@ -107,7 +107,7 @@ class _ExchangeScreenState extends ConsumerState<ExchangeScreen> {
             children: [
               Expanded(
                 child: _ExchangeStat(
-                  label: 'Spielgeld',
+                  label: 'Vice-Cash',
                   value: _money(exchange.cash),
                   accent: accent,
                 ),
@@ -244,10 +244,10 @@ class _ExchangeScreenState extends ConsumerState<ExchangeScreen> {
             child: TextButton.icon(
               onPressed: () {
                 ref.read(iFruitFeedbackProvider).tap();
-                ref.read(exchangeProvider.notifier).resetDepot();
+                ref.read(exchangeProvider.notifier).liquidateAll();
               },
               icon: const Icon(Icons.restart_alt, size: 18),
-              label: const Text('Depot zurücksetzen'),
+              label: const Text('Depot auflösen'),
             ),
           ),
         ],

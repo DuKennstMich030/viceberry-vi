@@ -5,8 +5,8 @@
 abstract final class AppConfig {
   static const String appName = 'ViceBerry VI';
   static const String appNameUpper = 'VICEBERRY VI';
-  static const String tagline = 'VicePhone OS Director\'s Cut – Zero Duplicates & Connected World';
+  static const String tagline = 'VicePhone OS Next-Gen – Fullscreen GTA Map, iFruit Icon Launcher & Shared Vice-Cash Economy';
   static const String creatorHandle = '@DuKennstMich030';
-  static const String appVersion = '8.0.0';
+  static const String appVersion = '9.0.0';
   static const String backupFilePrefix = 'viceberry_vi_backup';
 }

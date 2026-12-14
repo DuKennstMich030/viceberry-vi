@@ -16,7 +16,48 @@ enum _ViceFmStation {
   viceWave,
 }
 
+class _Track {
+  const _Track(this.title, this.artist, this.vibe);
+
+  final String title;
+  final String artist;
+  final String vibe;
+}
+
 extension on _ViceFmStation {
+  List<_Track> get playlist => switch (this) {
+        _ViceFmStation.flashFm => const [
+            _Track('Sunset Drive', 'Coral Static', 'Warm Synth-Pop · 118 BPM'),
+            _Track('Palm Tree Heartbeat', 'The Pastel Hours', 'Retro Gloss · 112 BPM'),
+            _Track('Ocean Ave 1986', 'Miami Mirage', 'Neon Funk · 124 BPM'),
+            _Track('Last Call, First Light', 'Lucy & The Lasers', 'Dreamy Pop · 108 BPM'),
+          ],
+        _ViceFmStation.emotion983 => const [
+            _Track('Hold the Skyline', 'Velvet Harbor', 'Power-Ballade · 72 BPM'),
+            _Track('Tears in Turbo', 'Dana Crest', 'Soft Synth · 80 BPM'),
+            _Track('Midnight Promise', 'Heartline 84', 'Slow Burn · 68 BPM'),
+            _Track('Rain on Collins Ave', 'Silk Cassette', 'Analog Strings · 74 BPM'),
+          ],
+        _ViceFmStation.vRock => const [
+            _Track('Burnout Boulevard', 'Iron Flamingo', 'Riff-Gewitter · 146 BPM'),
+            _Track('Dust & Chrome', 'Gator Highway', 'Southern Rock · 132 BPM'),
+            _Track('Thunder in the Everglades', 'Black Marlin', 'Stadium Rock · 138 BPM'),
+            _Track('Eleven', 'The Amp Bandits', 'Garage Punk · 160 BPM'),
+          ],
+        _ViceFmStation.fever105 => const [
+            _Track('Glitterball Getaway', 'Disco Duchess', 'Disco-Bass · 122 BPM'),
+            _Track('Saturday Night Siren', 'Funk Patrol', 'Groove · 116 BPM'),
+            _Track('Platform Shoes', 'Mirrorball Mike', 'Strings & Clap · 120 BPM'),
+            _Track('Boogie at Gunpoint', 'Velour Gang', 'Funk-Heist · 114 BPM'),
+          ],
+        _ViceFmStation.viceWave => const [
+            _Track('Neon Tide', 'Kairo Vektor', 'Dark Synthwave · 100 BPM'),
+            _Track('Afterglow Protocol', 'Static Lotus', 'Electro · 126 BPM'),
+            _Track('Chrome Horizon', 'Nova Pulse', 'Outrun · 132 BPM'),
+            _Track('4 AM Harbor', 'Glasswave', 'Deep Chill · 96 BPM'),
+          ],
+      };
+
   String get title => switch (this) {
         _ViceFmStation.flashFm => 'Flash FM',
         _ViceFmStation.emotion983 => 'Emotion 98.3',
@@ -79,6 +120,7 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _radioAnimation;
   _ViceFmStation _station = _ViceFmStation.flashFm;
+  int _trackIndex = 0;
 
   @override
   void initState() {
@@ -93,6 +135,104 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
   void dispose() {
     _radioAnimation.dispose();
     super.dispose();
+  }
+
+  Widget _buildNowPlaying(
+    _ViceFmStation station,
+    Color accent,
+    bool isGerman,
+  ) {
+    final playlist = station.playlist;
+    final current = playlist[_trackIndex % playlist.length];
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF101722),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accent.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.music_note, color: accent, size: 18),
+              const SizedBox(width: 6),
+              Text(
+                isGerman ? 'AKTUELLER TRACK & PLAYLIST' : 'NOW PLAYING & PLAYLIST',
+                style: TextStyle(
+                  color: accent,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.1,
+                ),
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: isGerman ? 'Nächster Track' : 'Next track',
+                visualDensity: VisualDensity.compact,
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _trackIndex = (_trackIndex + 1) % playlist.length);
+                },
+                icon: Icon(Icons.skip_next, color: accent),
+              ),
+            ],
+          ),
+          Text(
+            current.title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          Text(
+            current.artist,
+            style: const TextStyle(color: Colors.white70, fontSize: 13),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Synth-Vibe: ${current.vibe}',
+            style: TextStyle(color: accent, fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+          const Divider(height: 20, color: Colors.white12),
+          for (var i = 0; i < playlist.length; i++)
+            InkWell(
+              onTap: () => setState(() => _trackIndex = i),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 22,
+                      child: i == _trackIndex % playlist.length
+                          ? Icon(Icons.graphic_eq, size: 16, color: accent)
+                          : Text(
+                              '${i + 1}',
+                              style: const TextStyle(color: Colors.white38),
+                            ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        '${playlist[i].title} · ${playlist[i].artist}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: i == _trackIndex % playlist.length
+                              ? Colors.white
+                              : Colors.white60,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -264,12 +404,17 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
                 selected: option == station,
                 onSelected: (_) {
                   HapticFeedback.selectionClick();
-                  setState(() => _station = option);
+                  setState(() {
+                    _station = option;
+                    _trackIndex = 0;
+                  });
                 },
               );
             }).toList(growable: false),
           ),
           const SizedBox(height: 16),
+          _buildNowPlaying(station, accent, isGerman),
+          const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(

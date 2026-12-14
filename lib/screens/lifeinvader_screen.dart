@@ -91,7 +91,54 @@ const List<_FeedPost> _feed = [
     'Kundenfeedback: "Gute Beratung, nette Verkäufer, Explosion war nicht geplant." – 5 Sterne.',
     Icons.shield_outlined,
   ),
+  _FeedPost(
+    'sprunk_1',
+    'Sprunk',
+    '@SprunkLeonida',
+    'Neu: Sprunk Zero Gravity! Null Zucker, null Schwerkraft, hundert Prozent Sodbrennen. Jetzt an jeder Tankstelle.',
+    Icons.local_drink_outlined,
+  ),
+  _FeedPost(
+    'pisswasser_1',
+    'Pisswasser',
+    '@PisswasserBeer',
+    'Pisswasser: Schmeckt wie der Name, wirkt wie ein Plan. Bitte trinke verantwortungsvoll – und fahre niemals Jetski dazu.',
+    Icons.sports_bar_outlined,
+  ),
+  _FeedPost(
+    'weazel_3',
+    'Weazel News',
+    '@WeazelBreaking',
+    'Verkehrsmeldung: Highway-Stau durch Entenfamilie. Polizei verhandelt, Enten fordern Brotkrumen und einen Anwalt.',
+    Icons.newspaper,
+  ),
+  _FeedPost(
+    'customs_3',
+    'Vice Customs',
+    '@ViceCustoms',
+    'Kunde fragt: "Kann man den Turbo auch am Fahrrad montieren?" Antwort: Ja. Wir haben es getan. Es war ein Fehler.',
+    Icons.directions_car_filled_outlined,
+  ),
+  _FeedPost(
+    'ammu_3',
+    'Ammu-Nation',
+    '@AmmuNationLeonida',
+    'Treuekarte voll? Dann ist dein nächster Einkauf gratis. Unsere Versicherung bittet dich, trotzdem draußen zu bleiben.',
+    Icons.shield_outlined,
+  ),
+  _FeedPost(
+    'vip_creator_2',
+    'VIP-Insider',
+    AppConfig.creatorHandle,
+    'Autohaus-Geheimtipp: Spar dir den Muscle-Wagen, hol zuerst den Pegassi Reef Rider – billig, wendig, und die Tresor-Gewinne reichen locker. Garage voll, Konto leer, Grinsen breit.',
+    Icons.workspace_premium,
+    verified: true,
+  ),
 ];
+
+/// IDs aller statischen Feed-Posts (für den Ungelesen-Badge im Launcher).
+List<String> get lifeInvaderFeedPostIds =>
+    [for (final post in _feed) post.id];
 
 class LifeInvaderScreen extends ConsumerStatefulWidget {
   const LifeInvaderScreen({super.key});
@@ -170,7 +217,7 @@ class _LifeInvaderScreenState extends ConsumerState<LifeInvaderScreen> {
               ),
               const Spacer(),
               Text(
-                '${state.stalkedIds.length} gestalkt',
+                'Stalk-Counter: ${state.stalkedIds.length} gestalkt',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],

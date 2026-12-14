@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app.dart';
 import '../providers/ingame_apps_provider.dart';
 import '../providers/session_profile_provider.dart';
+import '../providers/vice_cash_provider.dart';
 import '../services/ifruit_feedback_service.dart';
 
 enum _VaultTier {
@@ -35,6 +36,7 @@ class VaultGameScreen extends ConsumerStatefulWidget {
 class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
     with SingleTickerProviderStateMixin {
   static const double _targetAngle = -math.pi / 2;
+  static const int _cashPerPoint = 200;
 
   late final AnimationController _controller;
   final math.Random _random = math.Random();
@@ -131,13 +133,16 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
     _controller.stop();
     final previousRank = ref.read(vaultStatsProvider).rankIndex;
     final gained = (_tier.baseScore * _multiplier).round();
+    final payout = gained * _cashPerPoint;
     setState(() {
       _lockedRings = 3;
       _running = false;
       _streak++;
       _runScore += gained;
-      _message = 'Tresor offen! +$gained Punkte (x${_multiplier.toStringAsFixed(1)})';
+      _message =
+          'Tresor offen! +$gained Punkte (x${_multiplier.toStringAsFixed(1)}) · +${formatViceCash(payout)} Vice-Cash';
     });
+    await ref.read(viceCashProvider.notifier).deposit(payout);
     await notifier.recordRound(
       score: _runScore,
       streak: _streak,
@@ -183,6 +188,11 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
             'Rang: ${stats.rankTitle}'
             '${toNext == null ? '' : ' · noch $toNext Tresor${toNext == 1 ? '' : 'e'} bis zum Aufstieg'}',
             style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Vice-Cash: ${formatViceCash(ref.watch(viceCashProvider).balance)}',
+            style: TextStyle(color: accent, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
           SegmentedButton<_VaultTier>(

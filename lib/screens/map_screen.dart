@@ -44,11 +44,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
     AtlasPinLayer.toLatLng(1000.0, 0.0),
   );
 
-  static final CameraFit _initialCameraFit = CameraFit.bounds(
+  // Karte füllt den gesamten Bildschirm von Rand zu Rand (kein Letterbox-Rahmen).
+  static final CameraFit _initialCameraFit = CameraFit.insideBounds(
     bounds: _mapBounds,
     minZoom: _minZoom,
     maxZoom: _maxZoom,
-    padding: const EdgeInsets.fromLTRB(16, 128, 16, 24),
   );
 
   final MapController _mapController = MapController();
@@ -560,6 +560,28 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
   }
 
+  Widget _glass({
+    required Widget child,
+    EdgeInsets padding = EdgeInsets.zero,
+    double radius = 12,
+  }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: const Color(0xFF0B1620).withValues(alpha: 0.52),
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
@@ -691,19 +713,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
         // Oberes HUD (flacher Scrim statt BackdropFilter zur Vulkan-VRAM-Schonung)
         Positioned(
-          top: 12,
+          top: MediaQuery.paddingOf(context).top + kToolbarHeight + 4,
           left: 12,
           right: 12,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
+              _glass(
                 padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: PalmGridTheme.surfaceBg.withValues(alpha: 0.94),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: PalmGridTheme.borderSubtle),
-                ),
+                radius: 14,
                 child: Row(
                   children: [
                     Expanded(
@@ -910,9 +928,9 @@ class _MapPinCountBadgeState extends ConsumerState<_MapPinCountBadge> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: PalmGridTheme.surfaceBg.withValues(alpha: 0.9),
+        color: const Color(0xFF0B1620).withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: PalmGridTheme.borderSubtle),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
       ),
       child: Text(
         isGerman

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../providers/heist_events_provider.dart';
+import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
 import 'home_hub_screen.dart';
 
@@ -96,13 +97,20 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
           netProfit: netProfit.round(),
           executed: executed,
         );
+    if (executed && netProfit > 0) {
+      await ref.read(viceCashProvider.notifier).deposit(netProfit.round());
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           isGerman
-              ? 'Gespeichert – BAWSAQ (AMMU/BRGR) und LifeInvader reagieren.'
-              : 'Saved – BAWSAQ (AMMU/BRGR) and LifeInvader are reacting.',
+              ? executed
+                  ? 'Beute ${_formatMoney(netProfit)} auf dein Vice-Cash-Konto überwiesen – BAWSAQ & LifeInvader reagieren.'
+                  : 'Gespeichert – BAWSAQ (AMMU/BRGR) und LifeInvader reagieren.'
+              : executed
+                  ? 'Loot ${_formatMoney(netProfit)} wired to your Vice-Cash account – BAWSAQ & LifeInvader are reacting.'
+                  : 'Saved – BAWSAQ (AMMU/BRGR) and LifeInvader are reacting.',
         ),
       ),
     );
@@ -131,7 +139,7 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
           Text(
-            'BUCKME HEIST-PLANER',
+            'HEIST-PLANER',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: accent,
                   letterSpacing: 1.1,
@@ -144,7 +152,12 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
                 : 'Run the numbers. Go in with a plan.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 6),
+          Text(
+            'Vice-Cash: ${formatViceCash(ref.watch(viceCashProvider).balance)}',
+            style: TextStyle(color: accent, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(

@@ -93,8 +93,12 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     });
 
     return Scaffold(
+      extendBodyBehindAppBar: _selectedIndex == 1,
       appBar: onboardingComplete && _selectedIndex != 0
           ? AppBar(
+              backgroundColor:
+                  _selectedIndex == 1 ? Colors.black.withValues(alpha: 0.35) : null,
+              elevation: _selectedIndex == 1 ? 0 : null,
               leading: IconButton(
                 tooltip: isGerman ? 'Zurück zum Hub' : 'Back to hub',
                 onPressed: () => setState(() => _selectedIndex = 0),
@@ -109,7 +113,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                       : 'Progress & Guides',
                   4 => _savesTab == 0
                       ? 'Saves & Story'
-                      : 'BuckMe Heist-Planer',
+                      : 'Heist-Planer',
                   5 => isGerman ? 'Gerät & Backup' : 'Device & Backup',
                   6 => _customsTab == 0
                       ? 'Vice Customs'
@@ -145,7 +149,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                       child: const SavesStoryScreen(),
                     ),
                     HubTab(
-                      label: 'BuckMe Heist-Planer',
+                      label: 'Heist-Planer',
                       icon: Icons.account_balance_wallet_outlined,
                       child: HeistPlannerScreen(onNavigate: _navigateFromHub),
                     ),

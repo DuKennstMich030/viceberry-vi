@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'database_providers.dart';
 import 'heist_events_provider.dart';
+import 'vice_cash_provider.dart';
 
 @immutable
 class Stock {
@@ -65,7 +66,6 @@ const List<Stock> exchangeStocks = [
   ),
 ];
 
-const int exchangeStartCash = 50000;
 const int exchangeHistoryLength = 48;
 
 @immutable
@@ -102,7 +102,6 @@ class ExchangeState {
 }
 
 class ExchangeNotifier extends Notifier<ExchangeState> {
-  static const String _cashKey = 'exchange_cash';
   static const String _holdingsKey = 'exchange_holdings';
   static const String _heistAppliedKey = 'exchange_heist_applied_ts';
 
@@ -156,8 +155,19 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
       prefs.setInt(_heistAppliedKey, pendingHeist.timestampMillis);
     }
 
+    // Bargeld ist das gemeinsame Vice-Cash-Konto.
+    ref.listen<ViceCashState>(viceCashProvider, (previous, next) {
+      if (next.balance == state.cash) return;
+      state = ExchangeState(
+        cash: next.balance,
+        holdings: state.holdings,
+        prices: state.prices,
+        history: state.history,
+      );
+    });
+
     return ExchangeState(
-      cash: prefs.getInt(_cashKey) ?? exchangeStartCash,
+      cash: ref.read(viceCashProvider).balance,
       holdings: Map<String, int>.unmodifiable(holdings),
       prices: prices,
       history: history,
@@ -229,25 +239,25 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
     );
   }
 
-  Future<void> _persist(int cash, Map<String, int> holdings) async {
-    final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.setInt(_cashKey, cash);
-    await prefs.setString(_holdingsKey, jsonEncode(holdings));
-  }
+  Future<void> _persistHoldings(Map<String, int> holdings) => ref
+      .read(sharedPreferencesProvider)
+      .setString(_holdingsKey, jsonEncode(holdings));
 
   /// Gibt `true` zurück, wenn der Handel ausgeführt wurde.
   Future<bool> buy(String symbol, int quantity) async {
     final cost = (state.priceOf(symbol) * quantity).round();
-    if (quantity <= 0 || cost > state.cash) return false;
+    if (quantity <= 0 || !await ref.read(viceCashProvider.notifier).spend(cost)) {
+      return false;
+    }
     final holdings = <String, int>{...state.holdings}
       ..[symbol] = state.sharesOf(symbol) + quantity;
     state = ExchangeState(
-      cash: state.cash - cost,
+      cash: ref.read(viceCashProvider).balance,
       holdings: Map<String, int>.unmodifiable(holdings),
       prices: state.prices,
       history: state.history,
     );
-    await _persist(state.cash, holdings);
+    await _persistHoldings(holdings);
     return true;
   }
 
@@ -261,24 +271,22 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
     } else {
       holdings[symbol] = remaining;
     }
+    await ref.read(viceCashProvider.notifier).deposit(revenue);
     state = ExchangeState(
-      cash: state.cash + revenue,
+      cash: ref.read(viceCashProvider).balance,
       holdings: Map<String, int>.unmodifiable(holdings),
       prices: state.prices,
       history: state.history,
     );
-    await _persist(state.cash, holdings);
+    await _persistHoldings(holdings);
     return true;
   }
 
-  Future<void> resetDepot() async {
-    state = ExchangeState(
-      cash: exchangeStartCash,
-      holdings: const <String, int>{},
-      prices: state.prices,
-      history: state.history,
-    );
-    await _persist(exchangeStartCash, const <String, int>{});
+  /// Verkauft das gesamte Depot zum Marktpreis aufs Vice-Cash-Konto.
+  Future<void> liquidateAll() async {
+    for (final entry in {...state.holdings}.entries) {
+      await sell(entry.key, entry.value);
+    }
   }
 }
 

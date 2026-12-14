@@ -11,10 +11,13 @@ import '../models/safe_code_model.dart';
 import '../providers/database_providers.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/overall_progress_provider.dart';
+import '../providers/ingame_apps_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
+import '../providers/vice_cash_provider.dart';
 import '../services/ifruit_feedback_service.dart';
 import '../widgets/vice_id_card.dart';
+import 'lifeinvader_screen.dart';
 
 enum HubAction {
   map,
@@ -49,11 +52,17 @@ class _NextMove {
 }
 
 class _HubActionData {
-  const _HubActionData(this.action, this.label, this.icon);
+  const _HubActionData(
+    this.action,
+    this.label,
+    this.icon,
+    this.gradient,
+  );
 
   final HubAction action;
   final String label;
   final IconData icon;
+  final List<Color> gradient;
 }
 
 class HomeHubScreen extends ConsumerStatefulWidget {
@@ -69,53 +78,35 @@ class HomeHubScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
-  static const List<List<_HubActionData>> _actionPages = [
+  static const List<List<_HubActionData>> _launcherRows = [
     [
-      _HubActionData(HubAction.map, 'Karte', Icons.map_outlined),
-      _HubActionData(HubAction.codes, 'Codex & Codes', Icons.dialpad),
-      _HubActionData(
-        HubAction.checklist,
-        '100 % & Cheats',
-        Icons.checklist_outlined,
-      ),
-      _HubActionData(
-        HubAction.saves,
-        'Saves & Heists',
-        Icons.save_outlined,
-      ),
+      _HubActionData(HubAction.map, 'Karte', Icons.map_rounded,
+          [Color(0xFF00C6FF), Color(0xFF0072FF)]),
+      _HubActionData(HubAction.codes, 'Codex', Icons.dialpad_rounded,
+          [Color(0xFFB721FF), Color(0xFF21D4FD)]),
+      _HubActionData(HubAction.checklist, '100 %', Icons.checklist_rounded,
+          [Color(0xFF7CFF6B), Color(0xFF00B09B)]),
+      _HubActionData(HubAction.heistPlanner, 'Heists',
+          Icons.account_balance_rounded, [Color(0xFFFF512F), Color(0xFFDD2476)]),
     ],
     [
-      _HubActionData(
-        HubAction.viceCustoms,
-        'Vice Customs',
-        Icons.directions_car_filled_outlined,
-      ),
-      _HubActionData(
-        HubAction.viceFm,
-        'Vice-FM Radio',
-        Icons.radio_outlined,
-      ),
-      _HubActionData(
-        HubAction.lifeInvader,
-        'LifeInvader',
-        Icons.dynamic_feed,
-      ),
-      _HubActionData(
-        HubAction.vaultCracker,
-        'Neon Vault',
-        Icons.lock_open,
-      ),
+      _HubActionData(HubAction.viceCustoms, 'Customs',
+          Icons.directions_car_filled_rounded,
+          [Color(0xFFFFB347), Color(0xFFFF5E62)]),
+      _HubActionData(HubAction.viceFm, 'Vice-FM', Icons.radio_rounded,
+          [Color(0xFFFF65C3), Color(0xFF7F5AF0)]),
+      _HubActionData(HubAction.lifeInvader, 'LifeInvader',
+          Icons.dynamic_feed_rounded, [Color(0xFF4FACFE), Color(0xFF8E2DE2)]),
+      _HubActionData(HubAction.vaultCracker, 'Vault', Icons.lock_open_rounded,
+          [Color(0xFF11998E), Color(0xFF38EF7D)]),
     ],
   ];
 
   final TextEditingController _safeSearchController = TextEditingController();
-  final PageController _gridPageController = PageController();
-  int _gridPage = 0;
 
   @override
   void dispose() {
     _safeSearchController.dispose();
-    _gridPageController.dispose();
     super.dispose();
   }
 
@@ -190,52 +181,120 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     }
   }
 
-  Widget _buildGlassAction(_HubActionData data) {
-    final accent = Color(
-      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Material(
-          color: Colors.white.withValues(alpha: 0.075),
-          child: InkWell(
-            onTap: () => _tapAction(data.action),
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.20),
-                ),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              child: Row(
+  String? _badgeFor(HubAction action) {
+    switch (action) {
+      case HubAction.map:
+        final pinIds = ref.watch(
+          poiIndexProvider.select((pois) => pois.map((poi) => poi.id).toSet()),
+        );
+        final found = ref.watch(
+          sessionProfileProvider.select((p) => p.checkedCardPins),
+        );
+        final open = pinIds.length - found.intersection(pinIds).length;
+        return open > 0 ? '$open' : null;
+      case HubAction.vaultCracker:
+        return _compactCash(ref.watch(viceCashProvider).balance);
+      case HubAction.lifeInvader:
+        final stalked = ref.watch(
+          lifeInvaderProvider.select((state) => state.stalkedIds),
+        );
+        final unread = lifeInvaderFeedPostIds
+            .where((id) => !stalked.contains(id))
+            .length;
+        return unread > 0 ? '$unread' : null;
+      default:
+        return null;
+    }
+  }
+
+  String _compactCash(int value) {
+    if (value >= 1000000) return '\$${(value / 1000000).toStringAsFixed(1)}M';
+    if (value >= 1000) return '\$${(value / 1000).round()}k';
+    return '\$$value';
+  }
+
+  Widget _buildAppIcon(_HubActionData data) {
+    final badge = _badgeFor(data.action);
+    final isCash = data.action == HubAction.vaultCracker;
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _tapAction(data.action),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 66,
+              height: 62,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
                 children: [
-                  Icon(data.icon, color: accent, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      data.label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: data.gradient,
+                      ),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.35),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: data.gradient.first.withValues(alpha: 0.55),
+                          blurRadius: 14,
+                          spreadRadius: 0.5,
+                        ),
+                      ],
+                    ),
+                    child: Icon(data.icon, color: Colors.white, size: 30),
+                  ),
+                  if (badge != null)
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isCash
+                              ? const Color(0xFF6BFF9E)
+                              : const Color(0xFFFF3B6B),
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(color: Colors.black, width: 1),
+                        ),
+                        child: Text(
+                          badge,
+                          style: TextStyle(
+                            color: isCash ? Colors.black : Colors.white,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  const Icon(
-                    Icons.arrow_forward_ios,
-                    color: Colors.white60,
-                    size: 12,
-                  ),
                 ],
               ),
             ),
-          ),
+            const SizedBox(height: 4),
+            Text(
+              data.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                shadows: [Shadow(color: Colors.black87, blurRadius: 4)],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -685,53 +744,25 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
   }
 
   Widget _buildActionGrid() {
-    final accent = Color(
-      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: 202,
-          child: PageView.builder(
-            controller: _gridPageController,
-            itemCount: _actionPages.length,
-            onPageChanged: (page) => setState(() => _gridPage = page),
-            itemBuilder: (context, page) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 3),
-              child: GridView.count(
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 2,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 3.05,
-                children: _actionPages[page]
-                    .map(_buildGlassAction)
-                    .toList(growable: false),
-              ),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < _launcherRows.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: _launcherRows[i].map(_buildAppIcon).toList(growable: false),
             ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List<Widget>.generate(
-            _actionPages.length,
-            (index) => AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: index == _gridPage ? 18 : 6,
-              height: 5,
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              decoration: BoxDecoration(
-                color: index == _gridPage
-                    ? accent
-                    : Colors.white54,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-        ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 
