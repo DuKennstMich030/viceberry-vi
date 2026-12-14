@@ -164,7 +164,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                       ),
                     ),
                     const HubTab(
-                      label: 'Ammu-Nation',
+                      label: 'Waffen',
                       icon: Icons.gps_fixed,
                       child: AmmuNationScreen(),
                     ),

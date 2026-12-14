@@ -43,12 +43,16 @@ class RouteInfo {
   }
 }
 
-/// Berechnet Route vom nächstgelegenen Hub zum Ziel mit dem schnellsten
+/// Berechnet Route vom aktiven Safehouse ([origin]) bzw. nächstgelegenen Hub zum Ziel mit dem schnellsten
 /// gekauften Straßenfahrzeug (sonst Mietwagen).
-RouteInfo computeRoute({required Offset target, required Set<String> garage}) {
+RouteInfo computeRoute({
+  required Offset target,
+  required Set<String> garage,
+  RouteHub? origin,
+}) {
   var hub = kRouteHubs.first;
   var best = double.infinity;
-  for (final candidate in kRouteHubs) {
+  for (final candidate in origin == null ? kRouteHubs : [origin]) {
     final d = (candidate.point - target).distance;
     if (d < best) {
       best = d;

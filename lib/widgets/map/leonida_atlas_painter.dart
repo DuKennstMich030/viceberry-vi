@@ -500,14 +500,14 @@ class LeonidaAtlasPainter extends CustomPainter {
 
     _drawCompassRose(canvas, Offset(36, size.height - 96));
 
-    _label(canvas, 'Vice Beach', const Offset(850, 170), size: 14, major: true);
+    _label(canvas, 'Vice Beach', const Offset(865, 205), size: 14, major: true);
     _label(canvas, 'Ocean Drive', const Offset(852, 430), size: 11, major: true);
-    _label(canvas, 'Downtown Vice', const Offset(440, 470), size: 12, major: true);
-    _label(canvas, 'Port Vice', const Offset(690, 760), size: 12, major: true);
+    _label(canvas, 'Downtown Vice', const Offset(420, 440), size: 12, major: true);
+    _label(canvas, 'Port Vice', const Offset(700, 785), size: 12, major: true);
     _label(canvas, 'Grassrivers', const Offset(300, 745), size: 12, major: true);
-    _label(canvas, 'Ambrosia', const Offset(285, 190), size: 12, major: true);
+    _label(canvas, 'Ambrosia', const Offset(270, 245), size: 12, major: true);
     _label(canvas, 'Leonida Keys', const Offset(330, 1000), size: 11, major: true);
-    _label(canvas, 'STARFISH ISLAND', const Offset(612, 505), size: 8);
+    _label(canvas, 'STARFISH ISLAND', const Offset(627, 520), size: 8);
     _label(canvas, 'BISCAYNE BAY', const Offset(655, 335), size: 8);
     _label(canvas, 'ATLANTIC OCEAN', const Offset(915, 330), size: 9);
     _label(canvas, 'GULF OF LEONIDA', const Offset(240, 915), size: 8);

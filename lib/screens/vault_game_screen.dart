@@ -196,7 +196,7 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
             style: TextStyle(color: accent, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
-          const DailyContractsCard(),
+          const DailyContractsCard(collapsible: true),
           const SizedBox(height: 12),
           SegmentedButton<_VaultTier>(
             showSelectedIcon: false,
@@ -215,9 +215,16 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
             onSelectionChanged: (value) => _selectTier(value.first),
           ),
           const SizedBox(height: 16),
-          AspectRatio(
-            aspectRatio: 1,
-            child: GestureDetector(
+          Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: (MediaQuery.sizeOf(context).height * 0.36)
+                    .clamp(160.0, 340.0)
+                    .toDouble(),
+              ),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _stopRing,
               child: CustomPaint(
@@ -231,9 +238,21 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
                   accent: accent,
                 ),
               ),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 12),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: accent,
+              foregroundColor: Colors.black,
+            ),
+            onPressed: _running ? _stopRing : _start,
+            icon: Icon(_running ? Icons.pan_tool_alt : Icons.play_arrow),
+            label: Text(_running ? 'Stopp!' : 'Start'),
+          ),
+          const SizedBox(height: 8),
           Text(
             _message,
             textAlign: TextAlign.center,
@@ -266,16 +285,6 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: accent,
-              foregroundColor: Colors.black,
-            ),
-            onPressed: _running ? _stopRing : _start,
-            icon: Icon(_running ? Icons.pan_tool_alt : Icons.play_arrow),
-            label: Text(_running ? 'Stopp!' : 'Start'),
           ),
           const SizedBox(height: 6),
           Text(
