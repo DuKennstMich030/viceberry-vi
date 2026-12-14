@@ -55,7 +55,14 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 6),
-    );
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted && _running) {
+          setState(() {
+            _running = false;
+            _message = 'Zeitfenster beendet – starte einen neuen Versuch.';
+          });
+        }
+      });
   }
 
   @override
@@ -79,7 +86,7 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
       _running = true;
       _message = 'Ring 1 – stopp ihn im Leuchtfeld!';
     });
-    _controller.repeat();
+    _controller.repeat(count: 10);
   }
 
   void _selectTier(_VaultTier tier) {

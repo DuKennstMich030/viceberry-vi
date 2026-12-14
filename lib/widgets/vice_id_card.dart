@@ -14,6 +14,7 @@ import '../providers/story_shield_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
 import '../services/progress_sync_service.dart';
+import '../services/syndicate_engine.dart';
 import '../services/sync_codec.dart';
 import 'crew_qr.dart';
 import 'daily_contracts_card.dart';
@@ -269,6 +270,7 @@ class ViceIdCard extends ConsumerWidget {
     final customs = ref.watch(viceCustomsProvider);
     final vault = ref.watch(vaultStatsProvider);
     final counters = ref.watch(globalCountersProvider);
+    final syndicateRank = ref.watch(syndicateRankProvider);
     final safeCodesTotal = counters.codesTotal;
     final stalkedCount = ref.watch(lifeInvaderProvider).stalkedIds.length;
     final progress = ref.watch(overallProgressProvider);
@@ -381,10 +383,8 @@ class ViceIdCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 10),
                     _CrewRankBadge(
-                      rank: counters.crewRank,
-                      score: counters.crewScore,
+                      rank: syndicateRank,
                       accent: accent,
-                      isGerman: isGerman,
                     ),
                     const Divider(height: 26),
                     _IdCardDetail(
@@ -616,22 +616,14 @@ class ViceIdCard extends ConsumerWidget {
 class _CrewRankBadge extends StatelessWidget {
   const _CrewRankBadge({
     required this.rank,
-    required this.score,
     required this.accent,
-    required this.isGerman,
   });
 
-  final CrewRank rank;
-  final int score;
+  final SyndicateRank rank;
   final Color accent;
-  final bool isGerman;
 
   @override
   Widget build(BuildContext context) {
-    final next = rank.next;
-    final span = next == null ? 1 : next.minScore - rank.minScore;
-    final progress =
-        next == null ? 1.0 : ((score - rank.minScore) / span).clamp(0.0, 1.0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -649,7 +641,7 @@ class _CrewRankBadge extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  rank.title.toUpperCase(),
+                  '${rank.title.toUpperCase()} · LEVEL ${rank.level}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -667,7 +659,7 @@ class _CrewRankBadge extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
-            value: progress,
+            value: rank.progress,
             minHeight: 5,
             color: accent,
             backgroundColor: Colors.white12,
@@ -675,11 +667,9 @@ class _CrewRankBadge extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          next == null
-              ? (isGerman ? 'Höchster Crew-Rang erreicht' : 'Top crew rank reached')
-              : (isGerman
-                  ? 'Nächster Rang: ${next.title} ab ${next.minScore} Crew-Punkten ($score)'
-                  : 'Next rank: ${next.title} at ${next.minScore} crew points ($score)'),
+          rank.level == 50
+              ? '${rank.xp} Syndikat-XP · Höchstes Level erreicht'
+              : '${rank.xp} Syndikat-XP · Level ${rank.level + 1} bei ${rank.level * 100} XP',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.bodySmall,

@@ -98,6 +98,7 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
   }
 
   Future<void> _record(double netProfit, bool executed, bool isGerman) async {
+    if (executed && !AppConfig.enableSimulationModules) return;
     HapticFeedback.mediumImpact();
     await ref.read(heistEventProvider.notifier).record(
           target: _scenario.label,
@@ -283,21 +284,23 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: accent,
-                    foregroundColor: Colors.black,
-                  ),
-                  onPressed: () => _record(netProfit, true, isGerman),
-                  icon: const Icon(Icons.flash_on, size: 18),
-                  label: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(isGerman ? 'Heist ausführen' : 'Execute heist'),
+              if (AppConfig.enableSimulationModules) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: accent,
+                      foregroundColor: Colors.black,
+                    ),
+                    onPressed: () => _record(netProfit, true, isGerman),
+                    icon: const Icon(Icons.flash_on, size: 18),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(isGerman ? 'Heist ausführen' : 'Execute heist'),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
           const SizedBox(height: 18),

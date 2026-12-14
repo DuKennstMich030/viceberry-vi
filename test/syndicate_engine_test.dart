@@ -4,11 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// The shared_preferences async test backend is a transitive dependency.
+// ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+// ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:palmgrid_guide/config/app_config.dart';
 import 'package:palmgrid_guide/providers/database_providers.dart';
+import 'package:palmgrid_guide/providers/ingame_apps_provider.dart';
 import 'package:palmgrid_guide/providers/safehouse_income_provider.dart';
 import 'package:palmgrid_guide/providers/vice_cash_provider.dart';
 import 'package:palmgrid_guide/services/backup_service.dart';
@@ -152,6 +156,22 @@ void main() {
         (vehicleJson['vehicles'] as List).length);
     expect(weapons.map((entry) => entry.id).toSet().length,
         (weaponJson['weapons'] as List).length);
+  });
+
+  test('ticker persists at most 50 newest entries', () async {
+    final prefs = await preferences({});
+    final container = ProviderContainer(overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+    ]);
+    addTearDown(container.dispose);
+    final ticker = container.read(lifeInvaderProvider.notifier);
+    for (var index = 0; index < 55; index++) {
+      await ticker.publish(author: 'Crew', text: 'Meldung $index');
+    }
+    final stored = jsonDecode(prefs.getString('lifeinvader_user_posts')!) as List;
+    expect(stored.length, 50);
+    expect((stored.first as Map)['text'], 'Meldung 54');
+    expect((stored.last as Map)['text'], 'Meldung 5');
   });
 
   test('safehouse claim credits once and persists the claim time', () async {

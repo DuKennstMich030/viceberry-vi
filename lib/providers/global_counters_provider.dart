@@ -57,33 +57,6 @@ class GlobalCounters {
 
   int get pinsOpen => pinsTotal - pinsFound;
 
-  /// Crew-Punkte: Gesamtfortschritt plus Fuhrpark und Arsenal.
-  int get crewScore => progressPercent + garageOwned + arsenalOwned;
-
-  CrewRank get crewRank => CrewRank.forScore(crewScore);
-}
-
-/// Dynamischer Crew-Rang des Crew-Passes.
-enum CrewRank {
-  rookie('Rookie', 0),
-  pro('Profi', 45),
-  legend('Legende', 90);
-
-  const CrewRank(this.title, this.minScore);
-
-  final String title;
-  final int minScore;
-
-  static CrewRank forScore(int score) {
-    var result = CrewRank.rookie;
-    for (final rank in CrewRank.values) {
-      if (score >= rank.minScore) result = rank;
-    }
-    return result;
-  }
-
-  CrewRank? get next =>
-      index + 1 < CrewRank.values.length ? CrewRank.values[index + 1] : null;
 }
 
 /// Alle globalen Zähler in Echtzeit aus den jeweiligen Quell-Providern.
