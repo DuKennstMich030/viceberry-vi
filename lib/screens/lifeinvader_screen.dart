@@ -1,0 +1,303 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../app.dart';
+import '../providers/ingame_apps_provider.dart';
+import '../providers/session_profile_provider.dart';
+
+class _FeedPost {
+  const _FeedPost(this.id, this.source, this.handle, this.text, this.icon);
+
+  final String id;
+  final String source;
+  final String handle;
+  final String text;
+  final IconData icon;
+}
+
+const List<_FeedPost> _feed = [
+  _FeedPost(
+    'weazel_1',
+    'Weazel News',
+    '@WeazelBreaking',
+    'EILMELDUNG: Alligator parkt Jetski auf Strandpromenade. Besitzer unbekannt, Versicherung "überfragt".',
+    Icons.newspaper,
+  ),
+  _FeedPost(
+    'customs_1',
+    'Vice Customs',
+    '@ViceCustoms',
+    'Neon-Unterboden zum Aktionspreis! Dein Auto leuchtet, die Cops blinzeln. Nur diese Woche.',
+    Icons.directions_car_filled_outlined,
+  ),
+  _FeedPost(
+    'ammu_1',
+    'Ammu-Nation',
+    '@AmmuNationLeonida',
+    'Dein Nachbar hat schon eins. Kauf zwei, bekomm ein Vorhängeschloss gratis. Sicher ist sicher!',
+    Icons.shield_outlined,
+  ),
+  _FeedPost(
+    'gossip_1',
+    'Leonida-Klatsch',
+    '@LeonidaTea',
+    'Wer fährt nachts im Bikini Bulldozer durch Ocean Beach? Wir wissen es. Wir sagen es nicht. Noch nicht.',
+    Icons.local_cafe_outlined,
+  ),
+  _FeedPost(
+    'weazel_2',
+    'Weazel News',
+    '@WeazelBreaking',
+    'Live vom Flughafen: Koffer, der nach Sonnencreme riecht, wird als "höchst verdächtig" eingestuft.',
+    Icons.newspaper,
+  ),
+  _FeedPost(
+    'gossip_2',
+    'Leonida-Klatsch',
+    '@LeonidaTea',
+    'Gerücht des Tages: Jemand hat die Flamingos in Vice Beach umbenannt. Neuer Name: "Kevin". Alle.',
+    Icons.local_cafe_outlined,
+  ),
+  _FeedPost(
+    'customs_2',
+    'Vice Customs',
+    '@ViceCustoms',
+    'Kennzeichen "SUNSET" ist leider vergeben. Kennzeichen "SUNSET2" auch. Wir arbeiten an "SUNSET3".',
+    Icons.directions_car_filled_outlined,
+  ),
+  _FeedPost(
+    'ammu_2',
+    'Ammu-Nation',
+    '@AmmuNationLeonida',
+    'Kundenfeedback: "Gute Beratung, nette Verkäufer, Explosion war nicht geplant." – 5 Sterne.',
+    Icons.shield_outlined,
+  ),
+];
+
+class LifeInvaderScreen extends ConsumerStatefulWidget {
+  const LifeInvaderScreen({super.key});
+
+  @override
+  ConsumerState<LifeInvaderScreen> createState() => _LifeInvaderScreenState();
+}
+
+class _LifeInvaderScreenState extends ConsumerState<LifeInvaderScreen> {
+  static const int _maxLength = 140;
+
+  final TextEditingController _controller = TextEditingController();
+  String _author = 'Lucia';
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _activeAuthor(CharacterFocus focus) => switch (focus) {
+        CharacterFocus.lucia => 'Lucia',
+        CharacterFocus.jason => 'Jason',
+        CharacterFocus.both => _author,
+      };
+
+  Future<void> _publish(CharacterFocus focus) async {
+    final text = _controller.text;
+    if (text.trim().isEmpty) return;
+    HapticFeedback.lightImpact();
+    await ref
+        .read(lifeInvaderProvider.notifier)
+        .publish(author: _activeAuthor(focus), text: text);
+    if (!mounted) return;
+    _controller.clear();
+    FocusScope.of(context).unfocus();
+  }
+
+  String _formatTime(int millis) {
+    final time = DateTime.fromMillisecondsSinceEpoch(millis);
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(time.day)}.${two(time.month)}. ${two(time.hour)}:${two(time.minute)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = ref.watch(sessionProfileProvider);
+    final state = ref.watch(lifeInvaderProvider);
+    final accent = Color(profile.hubAccentTheme.colorValue);
+
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        children: [
+          Row(
+            children: [
+              Icon(Icons.dynamic_feed, color: accent),
+              const SizedBox(width: 8),
+              Text(
+                'LifeInvader Leonida',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w900,
+                    ),
+              ),
+              const Spacer(),
+              Text(
+                '${state.stalkedIds.length} gestalkt',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: PalmGridTheme.surfaceElevated,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: accent.withValues(alpha: 0.5)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (profile.characterFocus == CharacterFocus.both)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'Lucia', label: Text('Lucia')),
+                        ButtonSegment(value: 'Jason', label: Text('Jason')),
+                      ],
+                      selected: {_author},
+                      onSelectionChanged: (value) =>
+                          setState(() => _author = value.first),
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      'Poste als ${_activeAuthor(profile.characterFocus)}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                TextField(
+                  controller: _controller,
+                  maxLength: _maxLength,
+                  minLines: 1,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    hintText: 'Was geht gerade in Leonida?',
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: accent,
+                      foregroundColor: Colors.black,
+                    ),
+                    onPressed: () => _publish(profile.characterFocus),
+                    icon: const Icon(Icons.send, size: 18),
+                    label: const Text('Posten'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (final post in state.userPosts)
+            Card(
+              color: PalmGridTheme.surfaceBg,
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: accent.withValues(alpha: 0.2),
+                  child: Text(
+                    post.author.substring(0, 1),
+                    style: TextStyle(color: accent),
+                  ),
+                ),
+                title: Text('${post.author} · ${_formatTime(post.timestampMillis)}'),
+                subtitle: Text(post.text),
+                trailing: IconButton(
+                  tooltip: 'Löschen',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => ref
+                      .read(lifeInvaderProvider.notifier)
+                      .deletePost(post),
+                ),
+              ),
+            ),
+          for (final post in _feed)
+            _FeedCard(
+              post: post,
+              accent: accent,
+              stalked: state.stalkedIds.contains(post.id),
+              onStalk: () {
+                if (profile.hapticsEnabled) HapticFeedback.selectionClick();
+                ref.read(lifeInvaderProvider.notifier).toggleStalk(post.id);
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FeedCard extends StatelessWidget {
+  const _FeedCard({
+    required this.post,
+    required this.accent,
+    required this.stalked,
+    required this.onStalk,
+  });
+
+  final _FeedPost post;
+  final Color accent;
+  final bool stalked;
+  final VoidCallback onStalk;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: PalmGridTheme.surfaceBg,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(post.icon, size: 18, color: accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${post.source} · ${post.handle}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(post.text),
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: onStalk,
+                icon: Icon(
+                  stalked ? Icons.visibility : Icons.visibility_outlined,
+                  size: 18,
+                  color: stalked ? accent : null,
+                ),
+                label: Text(
+                  stalked ? 'Gestalkt' : 'Stalk',
+                  style: TextStyle(color: stalked ? accent : null),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

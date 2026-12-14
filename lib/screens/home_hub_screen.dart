@@ -26,6 +26,8 @@ enum HubAction {
   viceCustoms,
   viceFm,
   heistPlanner,
+  lifeInvader,
+  vaultCracker,
 }
 
 class _HubActionData {
@@ -82,6 +84,18 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         HubAction.viceFm,
         'Vice-FM Radio',
         Icons.radio_outlined,
+      ),
+    ],
+    [
+      _HubActionData(
+        HubAction.lifeInvader,
+        'LifeInvader',
+        Icons.dynamic_feed,
+      ),
+      _HubActionData(
+        HubAction.vaultCracker,
+        'Neon Vault',
+        Icons.lock_open,
       ),
     ],
   ];
@@ -307,6 +321,37 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
             ),
           ),
           const SizedBox(width: 6),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPhoneBar() {
+    final accent = Color(
+      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
+    );
+    return Container(
+      height: 18,
+      color: Colors.black.withValues(alpha: 0.55),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        children: [
+          Icon(Icons.signal_cellular_alt, size: 11, color: accent),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              'VICE-NET 5G · LEONIDA OS · 100 %',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: accent,
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1,
+              ),
+            ),
+          ),
+          const Icon(Icons.battery_full, size: 12, color: Colors.white70),
         ],
       ),
     );
@@ -775,6 +820,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         SafeArea(
           child: Column(
             children: [
+              _buildPhoneBar(),
               _buildStatusBar(chapter),
               const Expanded(child: SizedBox.expand()),
               Padding(

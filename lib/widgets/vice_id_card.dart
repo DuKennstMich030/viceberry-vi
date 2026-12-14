@@ -6,6 +6,7 @@ import '../app.dart';
 import '../config/app_config.dart';
 import '../models/poi_model.dart';
 import '../providers/database_providers.dart';
+import '../providers/ingame_apps_provider.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/overall_progress_provider.dart';
 import '../providers/session_profile_provider.dart';
@@ -232,6 +233,8 @@ class ViceIdCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(sessionProfileProvider);
     final customs = ref.watch(viceCustomsProvider);
+    final vault = ref.watch(vaultStatsProvider);
+    final stalkedCount = ref.watch(lifeInvaderProvider).stalkedIds.length;
     final progress = ref.watch(overallProgressProvider);
     final mapFilters = ref.watch(mapFilterProvider);
     final storyShield = ref.watch(storyShieldProvider);
@@ -284,8 +287,8 @@ class ViceIdCard extends ConsumerWidget {
         ? (isGerman ? 'Nicht gesetzt' : 'Not set')
         : customs.plateText.trim();
     final crewStatus = isGerman
-        ? 'ViceBerry VI Crew-Pass | ${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} ${AppConfig.creatorHandle} | Fokus: $characterFocus | Kennzeichen: $plate | Fortschritt: ${progress.percentage}% | Pins: ${foundIds.length}/${pois.length} | Safes: $foundSafes/${safeIds.length} | Session: ${_formatDuration(profile.sessionDuration)}'
-        : 'ViceBerry VI Crew Pass | ${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} ${AppConfig.creatorHandle} | Focus: $characterFocus | Plate: $plate | Progress: ${progress.percentage}% | Pins: ${foundIds.length}/${pois.length} | Safes: $foundSafes/${safeIds.length} | Session: ${_formatDuration(profile.sessionDuration)}';
+        ? 'ViceBerry VI Crew-Pass | ${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} ${AppConfig.creatorHandle} | Fokus: $characterFocus | Kennzeichen: $plate | Fortschritt: ${progress.percentage}% | Pins: ${foundIds.length}/${pois.length} | Safes: $foundSafes/${safeIds.length} | Session: ${_formatDuration(profile.sessionDuration)} | Neon Vault: ${vault.rankTitle} | LifeInvader: $stalkedCount'
+        : 'ViceBerry VI Crew Pass | ${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} ${AppConfig.creatorHandle} | Focus: $characterFocus | Plate: $plate | Progress: ${progress.percentage}% | Pins: ${foundIds.length}/${pois.length} | Safes: $foundSafes/${safeIds.length} | Session: ${_formatDuration(profile.sessionDuration)} | Neon Vault: ${vault.rankTitle} | LifeInvader: $stalkedCount';
 
     return SafeArea(
       child: ConstrainedBox(
@@ -332,7 +335,7 @@ class ViceIdCard extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'V5',
+                          'V6',
                           style: TextStyle(
                             color: accent,
                             fontWeight: FontWeight.w900,
@@ -365,6 +368,18 @@ class ViceIdCard extends ConsumerWidget {
                       label:
                           isGerman ? 'Aktives Kennzeichen' : 'Active plate',
                       value: plate,
+                    ),
+                    _IdCardDetail(
+                      icon: Icons.lock_open_outlined,
+                      label: 'Neon Vault',
+                      value: vault.rankTitle,
+                    ),
+                    _IdCardDetail(
+                      icon: Icons.visibility_outlined,
+                      label: isGerman
+                          ? 'LifeInvader gestalkt'
+                          : 'LifeInvader stalked',
+                      value: '$stalkedCount',
                     ),
                   ],
                 ),
