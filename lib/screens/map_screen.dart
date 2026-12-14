@@ -23,6 +23,7 @@ import '../services/syndicate_engine.dart';
 import '../utils/route_radar.dart';
 import '../utils/vehicle_stats.dart';
 import '../widgets/map/atlas_pin_layer.dart';
+import '../widgets/map/atlas_geometry_cache.dart' show AtlasGeometryCache;
 import '../widgets/map/atlas_projection.dart';
 import '../widgets/map/district_dossier.dart';
 import '../widgets/map/leonida_atlas_painter.dart';
@@ -68,7 +69,7 @@ class _MapRouteSummary {
 class _MapScreenState extends ConsumerState<MapScreen>
     with TickerProviderStateMixin {
   static const String _atlasAssetPath = 'assets/sprites/pin_atlas_512.png';
-  static const double _maxScale = 8.0;
+  static const double _maxScale = 6.0;
 
   final TransformationController _transform = TransformationController();
   final PinLayerController _pinController = PinLayerController();
@@ -83,7 +84,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   Size? _viewport;
   bool _mapReady = false;
   bool _legendOpen = false;
-  AtlasStyle _atlasStyle = AtlasStyle.gtaClassic;
+  AtlasStyle _atlasStyle = AtlasStyle.cobaltTacticalAtlas;
   String? _radarVehicle;
   Offset? _routeTarget;
   bool _showDistrictHeat = false;
@@ -97,7 +98,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     try {
       _atlasStyle = _restoreAtlasStyle();
     } catch (_) {
-      _atlasStyle = AtlasStyle.gtaClassic;
+      _atlasStyle = AtlasStyle.cobaltTacticalAtlas;
     }
     _selectionPulseController = AnimationController(
       vsync: this,
@@ -209,13 +210,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
     for (final style in AtlasStyle.values) {
       if (style.name == stored) return style;
     }
-    return AtlasStyle.gtaClassic;
+    return AtlasStyle.cobaltTacticalAtlas;
   }
 
-  static String _styleLabel(AtlasStyle style, bool isGerman) => switch (style) {
+  static String _styleLabel(AtlasStyle style) => switch (style) {
         AtlasStyle.gtaClassic => 'Klassisch',
         AtlasStyle.neonBlueprint => 'Neon-Blaupause',
-        AtlasStyle.nightSatellite => isGerman ? 'Nacht-Satellit' : 'Night Satellite',
+        AtlasStyle.nightSatellite => 'Nacht-Satellit',
+        AtlasStyle.cobaltTacticalAtlas => 'Taktik-Blaupause',
       };
 
   void _cycleAtlasStyle() {
@@ -230,17 +232,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
     } catch (_) {
       // Stil bleibt für diese Sitzung aktiv, auch ohne persistenten Speicher.
     }
-    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           duration: const Duration(milliseconds: 1200),
-          content: Text(
-            isGerman
-                ? 'Kartenstil: ${_styleLabel(next, true)}'
-                : 'Map style: ${_styleLabel(next, false)}',
-          ),
+          content: Text('Kartenstil: ${_styleLabel(next)}'),
         ),
       );
   }
@@ -257,7 +254,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final viewport = _viewport;
     if (!mounted || viewport == null || _clampingTransform) return;
     final current = _transform.value;
-    final clamped = AtlasProjection.clampMatrix(viewport, current);
+    final clamped = AtlasProjection.clampMatrix(
+      viewport,
+      current,
+      maxScale: _maxScale,
+    );
     if (current.storage[0] == clamped.storage[0] &&
         current.storage[12] == clamped.storage[12] &&
         current.storage[13] == clamped.storage[13]) return;
@@ -268,9 +269,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   double _clampScale(double scale, Size viewport) {
     final fit = AtlasProjection.fitScale(viewport);
-    final upper = math.max(_maxScale, fit * 4);
-    if (!scale.isFinite) return fit;
-    return scale.clamp(fit * 0.5, upper).toDouble();
+    if (!scale.isFinite) return fit.clamp(0.0, _maxScale).toDouble();
+    return scale.clamp(math.min(fit * 0.5, _maxScale), _maxScale).toDouble();
   }
 
   static bool _isFiniteMatrix(Matrix4 m) =>
@@ -282,8 +282,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final viewport = _usableViewport;
     if (!mounted || viewport == null) return;
     var safe = target;
-    if (!_isFiniteMatrix(safe)) safe = AtlasProjection.fitMatrix(viewport);
-    safe = AtlasProjection.clampMatrix(viewport, safe);
+    if (!_isFiniteMatrix(safe)) {
+      safe = AtlasProjection.fitMatrix(viewport, maxScale: _maxScale);
+    }
+    safe = AtlasProjection.clampMatrix(
+      viewport,
+      safe,
+      maxScale: _maxScale,
+    );
     _cameraController.stop();
     if (!animate) {
       _transform.value = safe;
@@ -319,7 +325,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void _fitWholeIsland({bool animate = false}) {
     final viewport = _usableViewport;
     if (viewport == null) return;
-    _moveCamera(AtlasProjection.fitMatrix(viewport), animate: animate);
+    _moveCamera(
+      AtlasProjection.fitMatrix(viewport, maxScale: _maxScale),
+      animate: animate,
+    );
   }
 
   /// Erstes Layout setzt die Matrix sofort (noch ohne Listener), spätere
@@ -334,7 +343,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final first = _viewport == null;
     _viewport = viewport;
     if (first) {
-      _transform.value = AtlasProjection.fitMatrix(viewport);
+      _transform.value =
+          AtlasProjection.fitMatrix(viewport, maxScale: _maxScale);
       _mapReady = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -348,7 +358,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _cameraController.stop();
-        _transform.value = AtlasProjection.fitMatrix(viewport);
+        _transform.value =
+            AtlasProjection.fitMatrix(viewport, maxScale: _maxScale);
       });
     }
   }
@@ -429,7 +440,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       projection: projection,
       tapScreenOffset: screen,
       visiblePois: _pinController.visiblePois,
-      hitRadiusPx: 28.0,
+      hitRadiusPx: 44.0,
     );
 
     if (hit == null) {
@@ -449,12 +460,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   CustomMapPin? _hitTestCustomPin(AtlasProjection projection, Offset screen) {
+    final mapTap = projection.unproject(screen + const Offset(0, 14));
+    if (mapTap == null) return null;
+    final radius = projection.mapRadiusForScreenRadius(44);
+    final radiusSq = radius * radius;
     CustomMapPin? best;
-    var bestDistSq = 26.0 * 26.0;
+    var bestDistSq = radiusSq;
     for (final pin in ref.read(customMapPinsProvider)) {
-      // Spitze des Pin-Symbols liegt auf der Koordinate, Symbol ragt nach oben.
-      final pos = projection.project(pin.x, pin.y) - const Offset(0, 14);
-      final distSq = (pos - screen).distanceSquared;
+      final dx = pin.x - mapTap.dx;
+      final dy = pin.y - mapTap.dy;
+      final distSq = dx * dx + dy * dy;
       if (distSq <= bestDistSq) {
         bestDistSq = distSq;
         best = pin;
@@ -1202,6 +1217,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     required Offset routeOrigin,
     required List<DistrictProgress> districts,
     required List<PoiIndexEntry> pingTargets,
+    required List<Offset> underwaterPoints,
   }) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1218,9 +1234,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
               children: [
                 RepaintBoundary(
                   child: CustomPaint(
-                    size: Size.infinite,
+                    size: viewport,
                     painter: LeonidaAtlasPainter(
                       transform: _transform,
+                      geometry: AtlasGeometryCache.forStyle(
+                        _atlasStyle,
+                        underwaterPoints: underwaterPoints,
+                      ),
                       includeNorthFog: includeNorthFog,
                       style: _atlasStyle,
                       routeFrom: routeStops.isNotEmpty
@@ -1235,13 +1255,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     child: RepaintBoundary(
                       child: CustomPaint(
                         painter: DistrictHeatPainter(_transform, districts),
-                        size: Size.infinite,
+                        size: viewport,
                       ),
                     ),
                   ),
                 AtlasPinLayer(
                   controller: _pinController,
                   transform: _transform,
+                  viewportSize: viewport,
                   spriteAtlas: _spriteAtlas,
                   pinSize: 28.0,
                 ),
@@ -1250,7 +1271,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     child: RepaintBoundary(
                       child: CustomPaint(
                         painter: TacticalRoutePainter(_transform, routeOrigin, routeStops),
-                        size: Size.infinite,
+                        size: viewport,
                       ),
                     ),
                   ),
@@ -1262,7 +1283,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                         _radarPingController,
                         [for (final poi in pingTargets) Offset(poi.x, poi.y)],
                       ),
-                      size: Size.infinite,
+                      size: viewport,
                     ),
                   ),
                 ),
@@ -1301,9 +1322,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   child: InteractiveViewer(
                     transformationController: _transform,
                     constrained: false,
-                    boundaryMargin: const EdgeInsets.all(double.infinity),
-                    minScale: fit * 0.5,
-                    maxScale: math.max(_maxScale, fit * 4),
+                    boundaryMargin: const EdgeInsets.all(
+                      AtlasProjection.worldSize * _maxScale,
+                    ),
+                    minScale: math.min(fit * 0.5, _maxScale).toDouble(),
+                    maxScale: _maxScale,
+                    clipBehavior: Clip.hardEdge,
                     onInteractionStart: (_) => _cameraController.stop(),
                     child: const SizedBox(
                       width: AtlasProjection.worldSize,
@@ -1340,6 +1364,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final routeStopIds = ref.watch(routeStopsProvider);
     final poiDetails = ref.watch(poiByIdProvider);
     final allPois = ref.watch(poiIndexProvider);
+    final underwaterPoints = <Offset>[
+      for (final poi in allPois)
+        if (poi.category == PoiCategory.underwater) Offset(poi.x, poi.y),
+    ];
     final foundPois = ref.watch(foundPoiIdsProvider);
     final pingTargets = _pingTargets.where((poi) =>
         !foundPois.contains(poi.id) &&
@@ -1425,6 +1453,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
             routeOrigin: safehouse.point,
             districts: districts,
             pingTargets: pingTargets,
+            underwaterPoints: underwaterPoints,
           ),
         ),
 
@@ -1544,26 +1573,25 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 children: [
                   Expanded(
                     child: SizedBox(
-                      height: 38,
+                      height: 48,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.only(right: 58),
                         children: [
                           _quickFilterChip(
-                            label: isGerman ? 'Alle' : 'All',
+                            label: 'Alle',
                             filterKey: 'all',
                             selected: mapFilters.activeCategoryMask ==
                                     PoiCategory.allMask &&
                                 !mapFilters.hideCompleted,
                           ),
                           _quickFilterChip(
-                            label: isGerman ? 'Safes' : 'Safes',
+                            label: 'Safes',
                             filterKey: 'safe',
                             selected: mapFilters.activeCategoryMask ==
                                 PoiCategory.safe.bitMask,
                           ),
                           _quickFilterChip(
-                            label: isGerman ? 'Verpassbar' : 'Missable',
+                            label: 'Verpassbar',
                             filterKey: 'missable',
                             selected: mapFilters.activeCategoryMask ==
                                 PoiCategory.missable.bitMask,
@@ -1575,9 +1603,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 collectiblesMask,
                           ),
                           _quickFilterChip(
-                            label: isGerman
-                                ? 'Abgehakte ausblenden'
-                                : 'Hide completed',
+                            label: 'Abgehakte ausblenden',
                             filterKey: 'hideDone',
                             selected: mapFilters.hideCompleted,
                           ),
@@ -1590,10 +1616,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       ),
                     ),
                   ),
+                  const SizedBox(width: 6),
                   IconButton(
-                    tooltip: isGerman
-                        ? 'Bezirksfortschritt und Legende'
-                        : 'District progress and legend',
+                    constraints: const BoxConstraints.tightFor(
+                      width: 40,
+                      height: 40,
+                    ),
+                    tooltip: 'Bezirksfortschritt und Legende',
                     visualDensity: VisualDensity.compact,
                     onPressed: () => _showDistrictProgress(isGerman),
                     icon: const Icon(Icons.info_outline, size: 20),
@@ -1653,9 +1682,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
               const SizedBox(height: 6),
               _MapControlButton(
                 icon: Icons.palette_outlined,
-                tooltip: isGerman
-                    ? 'Kartenstil: ${_styleLabel(_atlasStyle, true)} (tippen zum Wechseln)'
-                    : 'Map style: ${_styleLabel(_atlasStyle, false)} (tap to switch)',
+                tooltip:
+                    'Kartenstil: ${_styleLabel(_atlasStyle)} (tippen zum Wechseln)',
                 onPressed: _cycleAtlasStyle,
               ),
               const SizedBox(height: 6),

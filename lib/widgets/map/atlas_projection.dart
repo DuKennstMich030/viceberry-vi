@@ -18,6 +18,15 @@ class AtlasProjection {
 
   double get scale => matrix.getMaxScaleOnAxis();
 
+  double mapRadiusForScreenRadius(double radiusPx) {
+    final effectiveScale = scale * worldScale;
+    if (!radiusPx.isFinite || radiusPx <= 0 ||
+        !effectiveScale.isFinite || effectiveScale <= 0) {
+      return 0;
+    }
+    return radiusPx / effectiveScale;
+  }
+
   /// Kartenkoordinate (0..1000) -> Bildschirmposition im Viewport.
   Offset project(double x, double y) => MatrixUtils.transformPoint(
         matrix,
@@ -30,6 +39,47 @@ class AtlasProjection {
     if (inverse == null) return null;
     final world = MatrixUtils.transformPoint(inverse, screen);
     return Offset(world.dx / worldScale, world.dy / worldScale);
+  }
+
+  /// Returns the map-space rectangle currently visible in a viewport.
+  static Rect? visibleMapRect(Matrix4 matrix, Size viewport) {
+    if (viewport.isEmpty) return null;
+    final inverse = Matrix4.tryInvert(matrix);
+    if (inverse == null) return null;
+    final corners = <Offset>[
+      Offset.zero,
+      Offset(viewport.width, 0),
+      Offset(0, viewport.height),
+      Offset(viewport.width, viewport.height),
+    ].map((point) {
+      final world = MatrixUtils.transformPoint(inverse, point);
+      return Offset(world.dx / worldScale, world.dy / worldScale);
+    }).toList(growable: false);
+    if (corners.any((point) => !point.dx.isFinite || !point.dy.isFinite)) {
+      return null;
+    }
+    return Rect.fromLTRB(
+      corners.map((point) => point.dx).reduce((a, b) => a < b ? a : b),
+      corners.map((point) => point.dy).reduce((a, b) => a < b ? a : b),
+      corners.map((point) => point.dx).reduce((a, b) => a > b ? a : b),
+      corners.map((point) => point.dy).reduce((a, b) => a > b ? a : b),
+    );
+  }
+
+  static bool intersectsVisibleRect(Rect geometryBounds, Rect visibleRect) =>
+      geometryBounds.overlaps(visibleRect);
+
+  /// Keeps world-space strokes at a stable logical width on screen.
+  static double inverseScaleStrokeWidth(double logicalWidth, double scale) {
+    if (!logicalWidth.isFinite || logicalWidth <= 0) return 0;
+    if (!scale.isFinite || scale <= 0) return logicalWidth;
+    return logicalWidth / scale;
+  }
+
+  /// Mildly compensates cached labels without making them grow at deep zoom.
+  static double dampedLabelScale(double scale) {
+    if (!scale.isFinite || scale <= 0) return 1;
+    return (1 / math.pow(scale, 0.18)).clamp(0.78, 1.08).toDouble();
   }
 
   /// Skalierung, bei der die ganze Welt (mit [padding] Rand) im Viewport liegt.
@@ -52,11 +102,18 @@ class AtlasProjection {
   }
 
   /// Hält die Welt an jeder Achse im Sichtfenster; kleinere Welten sind zentriert.
-  static Matrix4 clampMatrix(Size viewport, Matrix4 matrix) {
-    final scale = matrix.storage[0];
+  static Matrix4 clampMatrix(
+    Size viewport,
+    Matrix4 matrix, {
+    double maxScale = double.infinity,
+  }) {
+    final rawScale = matrix.storage[0];
+    final scale = maxScale.isFinite && maxScale > 0
+        ? rawScale.clamp(0.0, maxScale).toDouble()
+        : rawScale;
     if (!scale.isFinite || scale <= 0 ||
         !matrix.storage[12].isFinite || !matrix.storage[13].isFinite) {
-      return fitMatrix(viewport);
+      return fitMatrix(viewport, maxScale: maxScale);
     }
     final extent = worldSize * scale;
     double axis(double offset, double size) => extent <= size
@@ -72,11 +129,20 @@ class AtlasProjection {
   }
 
   /// Mathematisch exakte Einpassung der gesamten Leonida-Insel.
-  static Matrix4 fitMatrix(Size viewport) => focusMatrix(
-        viewport,
-        const Offset(mapExtent / 2, mapExtent / 2),
-        fitScale(viewport),
-      );
+  static Matrix4 fitMatrix(
+    Size viewport, {
+    double maxScale = double.infinity,
+  }) {
+    final fit = fitScale(viewport);
+    final scale = maxScale.isFinite && maxScale > 0
+        ? fit.clamp(0.0, maxScale).toDouble()
+        : fit;
+    return focusMatrix(
+      viewport,
+      const Offset(mapExtent / 2, mapExtent / 2),
+      scale,
+    );
+  }
 
   /// Lineare Interpolation zweier Skalierungs-/Translations-Matrizen.
   static Matrix4 lerp(Matrix4 a, Matrix4 b, double t) {

@@ -11,6 +11,7 @@ import '../config/app_config.dart';
 import '../models/mission_model.dart';
 import '../models/poi_model.dart';
 import '../models/safe_code_model.dart';
+import '../models/simulation_catalog.dart';
 import '../providers/database_providers.dart';
 import '../providers/exchange_provider.dart';
 import '../providers/global_counters_provider.dart';
@@ -21,7 +22,9 @@ import '../providers/ingame_apps_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../providers/vice_cash_provider.dart';
+import '../providers/vice_customs_provider.dart';
 import '../services/ifruit_feedback_service.dart';
+import '../utils/vehicle_search.dart';
 import '../widgets/vice_id_card.dart';
 import 'lifeinvader_screen.dart';
 import 'vice_fm_screen.dart';
@@ -643,16 +646,24 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
 
   Widget _buildQuickSafeDial(
     List<SafeCodeModel> matches,
-    String languageCode,
     bool hasQuickSearch,
   ) {
     final accent = Color(
       ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
     );
-    final query = _safeSearchController.text.trim().toLowerCase();
+    final normalizedQuery = VehicleSearch.normalize(_safeSearchController.text);
+    final vehicles = ref.watch(vehiclesCatalogProvider);
+    final vehicleMatches = hasQuickSearch
+        ? VehicleSearch.matchingVehicles(normalizedQuery, vehicles)
+        : const <CatalogVehicle>[];
+    final showVehicleSearch = hasQuickSearch &&
+        (VehicleSearch.isWorkshopQuery(normalizedQuery) ||
+            vehicleMatches.isNotEmpty);
     final List<PoiDetail> locationMatches = hasQuickSearch
         ? ref.watch(poiByIdProvider).values.where((poi) {
-            return poi.title.resolve(languageCode).toLowerCase().contains(query);
+            return VehicleSearch
+                .normalize(poi.title.resolve('de'))
+                .contains(normalizedQuery);
           }).take(1).toList(growable: false)
         : const <PoiDetail>[];
     final locationMatch =
@@ -668,7 +679,8 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
                 !AppConfig.enableSimulationModules) {
               return false;
             }
-            return entry.label.toLowerCase().contains(query);
+            return VehicleSearch.normalize(entry.label)
+                .contains(normalizedQuery);
           }).take(1).toList(growable: false)
         : const <_HubActionData>[];
     final moduleMatch = moduleMatches.isEmpty ? null : moduleMatches.first;
@@ -688,7 +700,9 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
                   controller: _safeSearchController,
                   onChanged: (_) => setState(() {}),
                   onSubmitted: (_) {
-                    if (matches.isNotEmpty) {
+                    if (showVehicleSearch) {
+                      widget.onNavigate(HubAction.viceCustoms);
+                    } else if (matches.isNotEmpty) {
                       _openCodeSearch(matches.first);
                     } else if (locationMatch != null) {
                       ref
@@ -741,7 +755,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
                         const SizedBox(width: 7),
                         Expanded(
                           child: Text(
-                            matches.first.title.resolve(languageCode),
+                            matches.first.title.resolve('de'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -760,11 +774,29 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
                     ),
                   ),
                 ),
-              if (hasQuickSearch && matches.isEmpty)
+              if (showVehicleSearch) ...[
+                _searchSuggestion(
+                  Icons.garage_outlined,
+                  VehicleSearch.workshopLabel(vehicles.length),
+                  () => widget.onNavigate(HubAction.viceCustoms),
+                ),
+                for (final vehicle in vehicleMatches)
+                  _searchSuggestion(
+                    Icons.directions_car_outlined,
+                    vehicle.name,
+                    () {
+                      ref
+                          .read(customsVehicleProvider.notifier)
+                          .select(vehicle.name);
+                      widget.onNavigate(HubAction.viceCustoms);
+                    },
+                  ),
+              ],
+              if (hasQuickSearch && matches.isEmpty && !showVehicleSearch)
                 if (locationMatch != null)
                   _searchSuggestion(
                     Icons.place_outlined,
-                    locationMatch.title.resolve(languageCode),
+                    locationMatch.title.resolve('de'),
                     () {
                       ref
                           .read(mapFocusRequestProvider.notifier)
@@ -1464,7 +1496,6 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
                       children: [
                         _buildQuickSafeDial(
                           matches,
-                          languageCode,
                           hasQuickSearch,
                         ),
                         const SizedBox(height: 8),

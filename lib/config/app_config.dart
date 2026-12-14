@@ -8,7 +8,7 @@ abstract final class AppConfig {
   static const String appSubtitle =
       'Inoffizieller Offline-Guide · by DuKennstMich030';
   static const String tagline = appSubtitle;
-  static const String appVersion = '8.0.0';
+  static const String appVersion = '8.1.0';
   static const int schemaVersion = 8;
   static const String backupFilePrefix = 'blnvi_dukennstmich030_backup';
   static const bool enablePlayableMinigames = !storeComplianceMode;

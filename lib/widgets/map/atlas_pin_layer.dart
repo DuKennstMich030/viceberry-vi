@@ -16,6 +16,7 @@ class AtlasPinLayer extends StatelessWidget {
   const AtlasPinLayer({
     required this.controller,
     required this.transform,
+    required this.viewportSize,
     super.key,
     this.spriteAtlas,
     this.atlasGridSize = 8,
@@ -24,6 +25,7 @@ class AtlasPinLayer extends StatelessWidget {
 
   final PinLayerController controller;
   final TransformationController transform;
+  final Size viewportSize;
   final ui.Image? spriteAtlas;
   final int atlasGridSize;
   final double pinSize;
@@ -33,17 +35,18 @@ class AtlasPinLayer extends StatelessWidget {
     required AtlasProjection projection,
     required Offset tapScreenOffset,
     required List<PoiIndexEntry> visiblePois,
-    double hitRadiusPx = 28.0,
+    double hitRadiusPx = 44.0,
   }) {
     if (visiblePois.isEmpty) return null;
-
-    var bestDistSq = hitRadiusPx * hitRadiusPx;
+    final mapTap = projection.unproject(tapScreenOffset);
+    if (mapTap == null) return null;
+    final radius = projection.mapRadiusForScreenRadius(hitRadiusPx);
+    var bestDistSq = radius * radius;
     PoiIndexEntry? nearest;
 
     for (final poi in visiblePois) {
-      final screenPos = projection.project(poi.x, poi.y);
-      final dx = screenPos.dx - tapScreenOffset.dx;
-      final dy = screenPos.dy - tapScreenOffset.dy;
+      final dx = poi.x - mapTap.dx;
+      final dy = poi.y - mapTap.dy;
       final distSq = (dx * dx) + (dy * dy);
       if (distSq <= bestDistSq) {
         bestDistSq = distSq;
@@ -58,7 +61,7 @@ class AtlasPinLayer extends StatelessWidget {
     return IgnorePointer(
       child: RepaintBoundary(
         child: CustomPaint(
-          size: Size.infinite,
+          size: viewportSize,
           painter: _AtlasPinPainter(
             transform: transform,
             controller: controller,
@@ -113,6 +116,15 @@ class _AtlasPinPainter extends CustomPainter {
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round
     ..color = Colors.white;
+
+  static final Paint _separatorRingPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.4
+    ..color = const Color(0xFFEAF4FF);
+
+  static final Paint _statusRingPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.4;
 
   void _ensureCapacity(int count) {
     final requiredFloats = count * 4;
@@ -288,6 +300,14 @@ class _AtlasPinPainter extends CustomPainter {
     bool isCompleted,
   ) {
     final icon = _categoryIcon(poi.category);
+    final radius = pinSize * 0.42;
+    _fillPaint.color = const Color(0xFF0A1020);
+    canvas.drawCircle(position, pinSize * 0.52, _fillPaint);
+    canvas.drawCircle(position, pinSize * 0.5, _separatorRingPaint);
+    _statusRingPaint.color = isCompleted
+        ? const Color(0xFF46F2B1)
+        : _categoryColor(poi.category);
+    canvas.drawCircle(position, radius, _statusRingPaint);
     final fontSize = pinSize * 0.42;
     final painter = _glyphPainters.putIfAbsent((icon, fontSize), () {
       return TextPainter(
@@ -406,22 +426,22 @@ class _AtlasPinPainter extends CustomPainter {
   Color _categoryColor(PoiCategory category) {
     switch (category) {
       case PoiCategory.safe:
-        return const Color(0xFFFFD54F);
+        return const Color(0xFFFFC857);
       case PoiCategory.keypadDoor:
-        return PalmGridTheme.oceanAccent;
+        return const Color(0xFF65D7FF);
       case PoiCategory.missable:
-        return const Color(0xFFFF5252);
+        return const Color(0xFFFF647C);
       case PoiCategory.underwater:
-        return const Color(0xFF4FC3F7);
+        return const Color(0xFF59D9FF);
       case PoiCategory.wainkScan:
-        return const Color(0xFFBA68C8);
+        return const Color(0xFFCC9BFF);
       case PoiCategory.collectibleCard:
       case PoiCategory.cocaineFlamingo:
       case PoiCategory.publication:
       case PoiCategory.meditation:
-        return PalmGridTheme.coralAccent;
+        return const Color(0xFFFF86C8);
       default:
-        return const Color(0xFF81C784);
+        return const Color(0xFF6FF0B1);
     }
   }
 
