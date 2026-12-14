@@ -42,6 +42,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   String _searchQuery = '';
   CheatCategory? _selectedCheatCategory;
   bool _onlyActiveBugs = true;
+  _TrophyStatusFilter _trophyFilter = _TrophyStatusFilter.all;
 
   @override
   void initState() {
@@ -407,6 +408,82 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
       );
     }
 
+    final String query = _searchQuery.toLowerCase();
+    final List<TrophyModel> visible = trophies.where((TrophyModel t) {
+      final bool done = unlockedIds.contains(t.id);
+      if (_trophyFilter == _TrophyStatusFilter.open && done) return false;
+      if (_trophyFilter == _TrophyStatusFilter.done && !done) return false;
+      if (query.isEmpty) return true;
+      final bool hidden = t.isSecret &&
+          !t.isVisibleForChapter(shield.maxStoryChapter) &&
+          !sessionUnlocks.contains(t.id);
+      if (hidden) return false;
+      return t.title.resolve(lang).toLowerCase().contains(query) ||
+          t.description.resolve(lang).toLowerCase().contains(query);
+    }).toList(growable: false);
+
+    final Widget list = visible.isEmpty
+        ? Center(
+            child: Text(
+              isGerman ? 'Keine passenden Trophäen.' : 'No matching trophies.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          )
+        : _buildTrophyList(visible, lang, isGerman, unlockedIds, shield,
+            sessionUnlocks);
+
+    return Column(
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          child: TextField(
+            controller: _searchController,
+            onChanged: (String value) =>
+                setState(() => _searchQuery = value.trim()),
+            decoration: InputDecoration(
+              isDense: true,
+              prefixIcon: const Icon(Icons.search, size: 20),
+              hintText:
+                  isGerman ? 'Trophäen suchen...' : 'Search trophies...',
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.close, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                    )
+                  : null,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          child: Wrap(
+            spacing: 8,
+            children: <Widget>[
+              for (final _TrophyStatusFilter f in _TrophyStatusFilter.values)
+                ChoiceChip(
+                  label: Text(f.label(isGerman)),
+                  selected: _trophyFilter == f,
+                  onSelected: (_) => setState(() => _trophyFilter = f),
+                ),
+            ],
+          ),
+        ),
+        Expanded(child: list),
+      ],
+    );
+  }
+
+  Widget _buildTrophyList(
+    List<TrophyModel> trophies,
+    String lang,
+    bool isGerman,
+    Set<String> unlockedIds,
+    StoryShieldState shield,
+    Set<String> sessionUnlocks,
+  ) {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
       itemCount: trophies.length,
@@ -817,6 +894,18 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
       ],
     );
   }
+}
+
+enum _TrophyStatusFilter {
+  all('Alle', 'All'),
+  open('Offen', 'Open'),
+  done('Erledigt', 'Done');
+
+  const _TrophyStatusFilter(this.de, this.en);
+  final String de;
+  final String en;
+
+  String label(bool isGerman) => isGerman ? de : en;
 }
 
 class _SmallBadge extends StatelessWidget {

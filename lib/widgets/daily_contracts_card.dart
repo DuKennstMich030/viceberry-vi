@@ -10,7 +10,10 @@ import '../services/ifruit_feedback_service.dart';
 /// „Daily Leonida Contracts“: 3 automatisch erkannte Tagesaufträge mit
 /// 1-Tap-Claim für Vice-Cash.
 class DailyContractsCard extends ConsumerStatefulWidget {
-  const DailyContractsCard({super.key});
+  const DailyContractsCard({this.collapsible = false, super.key});
+
+  /// Einklappbare, kompakte Variante (startet eingeklappt).
+  final bool collapsible;
 
   @override
   ConsumerState<DailyContractsCard> createState() => _DailyContractsCardState();
@@ -18,10 +21,12 @@ class DailyContractsCard extends ConsumerStatefulWidget {
 
 class _DailyContractsCardState extends ConsumerState<DailyContractsCard> {
   Timer? _midnightWatch;
+  late bool _expanded;
 
   @override
   void initState() {
     super.initState();
+    _expanded = !widget.collapsible;
     _midnightWatch = Timer.periodic(const Duration(minutes: 1), (_) {
       ref.read(dailyContractsProvider.notifier).refreshDay();
     });
@@ -67,11 +72,21 @@ class _DailyContractsCardState extends ConsumerState<DailyContractsCard> {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: widget.collapsible
+            ? const EdgeInsets.symmetric(horizontal: 12, vertical: 4)
+            : const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            InkWell(
+              onTap: widget.collapsible
+                  ? () => setState(() => _expanded = !_expanded)
+                  : null,
+              child: Padding(
+                padding: widget.collapsible
+                    ? const EdgeInsets.symmetric(vertical: 8)
+                    : EdgeInsets.zero,
+                child: Row(
               children: [
                 Icon(Icons.assignment_turned_in_outlined,
                     size: 18, color: accent),
@@ -91,17 +106,27 @@ class _DailyContractsCardState extends ConsumerState<DailyContractsCard> {
                   '$doneCount/${contracts.length}',
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
+                if (widget.collapsible)
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    color: accent,
+                  ),
               ],
-            ),
-            const SizedBox(height: 8),
-            for (final contract in contracts) ...[
-              _ContractRow(
-                contract: contract,
-                icon: _icon(contract.kind),
-                accent: accent,
-                onClaim: () => _claim(contract),
+                ),
               ),
-              if (contract != contracts.last) const SizedBox(height: 8),
+            ),
+            if (_expanded) ...[
+              const SizedBox(height: 8),
+              for (final contract in contracts) ...[
+                _ContractRow(
+                  contract: contract,
+                  icon: _icon(contract.kind),
+                  accent: accent,
+                  onClaim: () => _claim(contract),
+                ),
+                if (contract != contracts.last) const SizedBox(height: 8),
+              ],
+              if (widget.collapsible) const SizedBox(height: 8),
             ],
           ],
         ),

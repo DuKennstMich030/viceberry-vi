@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -64,7 +65,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
   bool _mapReady = false;
   bool _legendOpen = false;
   double _fitZoom = -1;
-  RouteInfo? _route;
+  Offset? _routeTarget;
+  double _minZoomLimit = _minZoom;
 
   @override
   void initState() {
@@ -129,14 +131,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   void _setRoute(PoiIndexEntry? poi) {
-    final next = poi == null
-        ? null
-        : computeRoute(
-            target: Offset(poi.x, poi.y),
-            garage: ref.read(viceCashProvider).garage,
-          );
     if (!mounted) return;
-    setState(() => _route = next);
+    setState(() => _routeTarget = poi == null ? null : Offset(poi.x, poi.y));
   }
 
   void _handleMapTap(TapPosition tapPosition, LatLng _) {
@@ -332,7 +328,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void _zoomBy(double delta) {
     if (!_mapReady) return;
     final cam = _mapController.camera;
-    final nextZoom = (cam.zoom + delta).clamp(_minZoom, _maxZoom);
+    final nextZoom = (cam.zoom + delta).clamp(_minZoomLimit, _maxZoom);
     _mapController.move(cam.center, nextZoom);
   }
 
@@ -342,7 +338,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final base = _fitZoom < 0 ? _mapController.camera.zoom : _fitZoom;
     _mapController.move(
       AtlasPinLayer.toLatLng(district.center.dx, district.center.dy),
-      (base + district.zoomBoost).clamp(_minZoom, _maxZoom),
+      (base + district.zoomBoost).clamp(_minZoomLimit, _maxZoom),
     );
   }
 
@@ -717,6 +713,81 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
   }
 
+  Widget _safehouseMenu(Safehouse active, bool isGerman) {
+    return PopupMenuButton<Safehouse>(
+      tooltip: isGerman ? 'Safehouse wählen' : 'Choose safehouse',
+      initialValue: active,
+      onSelected: (house) {
+        HapticFeedback.selectionClick();
+        ref.read(sessionProfileProvider.notifier).setActiveSafehouse(house);
+      },
+      itemBuilder: (_) => [
+        for (final house in Safehouse.values)
+          PopupMenuItem<Safehouse>(
+            value: house,
+            child: Text(house.label),
+          ),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          color: PalmGridTheme.oceanAccent.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: PalmGridTheme.oceanAccent.withValues(alpha: 0.6),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.home_work_outlined,
+                size: 14, color: PalmGridTheme.oceanAccent),
+            const SizedBox(width: 4),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 110),
+              child: Text(
+                active.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: PalmGridTheme.oceanAccent,
+                ),
+              ),
+            ),
+            const Icon(Icons.arrow_drop_down,
+                size: 16, color: PalmGridTheme.oceanAccent),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _routeStatus(RouteInfo route, bool isGerman) {
+    const neon = Color(0xFF00F0FF);
+    return Row(
+      children: [
+        const Icon(Icons.navigation, size: 14, color: neon),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            isGerman
+                ? 'GPS ab ${route.hub.name}: ${route.distanceLabel} · ${route.timeLabel}'
+                : 'GPS from ${route.hub.name}: ${route.distanceLabel} · ${route.timeLabel}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: neon,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
@@ -731,6 +802,18 @@ class _MapScreenState extends ConsumerState<MapScreen>
       mapFilterProvider.select((f) => f.searchQuery.isNotEmpty),
     );
     final mapFilters = ref.watch(mapFilterProvider);
+    final safehouse = ref.watch(
+      sessionProfileProvider.select((p) => p.activeSafehouse),
+    );
+    final garage = ref.watch(viceCashProvider.select((c) => c.garage));
+    final routeTarget = _routeTarget;
+    final route = routeTarget == null
+        ? null
+        : computeRoute(
+            target: routeTarget,
+            garage: garage,
+            origin: RouteHub(safehouse.label, safehouse.point),
+          );
     final collectiblesMask = PoiCategory.collectibleCard.bitMask |
         PoiCategory.cocaineFlamingo.bitMask |
         PoiCategory.publication.bitMask |
@@ -769,7 +852,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           options: MapOptions(
             crs: const CrsSimple(),
             initialCameraFit: _initialCameraFit,
-            minZoom: _minZoom,
+            minZoom: _minZoomLimit,
             maxZoom: _maxZoom,
             backgroundColor: const Color(0xFF0A141F),
             cameraConstraint: CameraConstraint.containCenter(
@@ -781,6 +864,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
             onMapReady: () {
               _mapReady = true;
               _fitZoom = _mapController.camera.zoom;
+              // Entspricht minScale 0.9: nie weiter als 90 % der Fit-Ansicht heraus.
+              setState(() {
+                _minZoomLimit = (_fitZoom + math.log(0.9) / math.ln2)
+                    .clamp(_minZoom, _maxZoom)
+                    .toDouble();
+              });
               final pendingFocus = ref.read(mapFocusRequestProvider);
               if (pendingFocus != null && pendingFocus.isNotEmpty) {
                 _focusOnPoiId(pendingFocus);
@@ -811,8 +900,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   painter: LeonidaAtlasPainter(
                     camera: MapCamera.of(mapContext),
                     includeNorthFog: maxStoryChapter < 3,
-                    routeFrom: _route?.hub.point,
-                    routeTo: _route?.target,
+                    routeFrom: route?.hub.point,
+                    routeTo: route?.target,
                   ),
                 ),
               ),
@@ -860,7 +949,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
               _glass(
                 padding: const EdgeInsets.all(8),
                 radius: 14,
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
                   children: [
                     Expanded(
                       child: TextField(
@@ -933,6 +1025,20 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     ),
                   ],
                 ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Expanded(child: _MapPinCountBadge()),
+                        const SizedBox(width: 6),
+                        _safehouseMenu(safehouse, isGerman),
+                      ],
+                    ),
+                    if (route != null) ...[
+                      const SizedBox(height: 4),
+                      _routeStatus(route, isGerman),
+                    ],
+                  ],
+                ),
               ),
               const SizedBox(height: 8),
               Row(
@@ -942,7 +1048,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       height: 38,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.only(right: 56),
+                        padding: const EdgeInsets.only(right: 60),
                         children: [
                           _quickFilterChip(
                             label: isGerman ? 'Alle' : 'All',
@@ -990,11 +1096,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
               ),
               const SizedBox(height: 4),
               _districtBar(),
-              const SizedBox(height: 2),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: _MapPinCountBadge(),
-              ),
             ],
           ),
         ),
@@ -1072,17 +1173,14 @@ class _MapPinCountBadgeState extends ConsumerState<_MapPinCountBadge> {
       storyShieldProvider.select((s) => s.maxStoryChapter),
     );
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0B1620).withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
       child: Text(
         isGerman
             ? '$foundPinCount / $totalPinCount gefunden · $visibleCount sichtbar · K$chapter'
             : '$foundPinCount / $totalPinCount found · $visibleCount visible · Ch.$chapter',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: const TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
@@ -1134,9 +1232,13 @@ class _PoiDetailBottomSheet extends ConsumerStatefulWidget {
 class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
   Widget _routeRadar(PoiDetail detail) {
     final garage = ref.watch(viceCashProvider).garage;
+    final safehouse = ref.watch(
+      sessionProfileProvider.select((p) => p.activeSafehouse),
+    );
     final route = computeRoute(
       target: Offset(detail.x, detail.y),
       garage: garage,
+      origin: RouteHub(safehouse.label, safehouse.point),
     );
     const neon = Color(0xFF00F0FF);
     return Container(

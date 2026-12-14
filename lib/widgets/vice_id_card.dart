@@ -496,28 +496,82 @@ class ViceIdCard extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  const CrewQrBlock(data: kViceBerryWebUrl),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Vice-ID QR-Code',
-                          style: TextStyle(
-                            color: accent,
-                            fontWeight: FontWeight.w900,
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: PalmGridTheme.surfaceElevated,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: PalmGridTheme.borderSubtle),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 156,
+                        height: 156,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const RepaintBoundary(
+                          child: SizedBox(
+                            width: 156,
+                            height: 156,
+                            child: CrewQrBlock(data: kViceBerryWebUrl, size: 156),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${progress.percentage} % · Kamera-scannbarer Web-Link',
-                          style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Vice-ID QR-Code',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: accent,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      '${progress.percentage} % · Kamera-scannbarer Web-Link',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: accent,
+                              foregroundColor: Colors.black,
+                            ),
+                            onPressed: () async {
+                              final messenger = ScaffoldMessenger.of(context);
+                              await Clipboard.setData(
+                                const ClipboardData(text: kViceBerryWebUrl),
+                              );
+                              if (!context.mounted) return;
+                              HapticFeedback.lightImpact();
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    isGerman
+                                        ? 'Crew-Link kopiert.'
+                                        : 'Crew link copied.',
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.link, size: 18),
+                            label: Text(
+                              isGerman ? 'Crew-Link kopieren' : 'Copy crew link',
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: 6),
-                        OutlinedButton.icon(
+                        const SizedBox(width: 8),
+                        IconButton.outlined(
+                          tooltip: 'QR vergrößern',
                           onPressed: () => showCrewQrDialog(
                             context,
                             data: kViceBerryWebUrl,
@@ -528,15 +582,14 @@ class ViceIdCard extends ConsumerWidget {
                             accent: accent,
                           ),
                           icon: const Icon(Icons.qr_code_2),
-                          label: const Text('QR vergrößern'),
                         ),
                       ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
-              const DailyContractsCard(),
+              const DailyContractsCard(collapsible: true),
               const SizedBox(height: 16),
               FilledButton.icon(
                 style: FilledButton.styleFrom(

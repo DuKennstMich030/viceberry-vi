@@ -7,6 +7,6 @@ abstract final class AppConfig {
   static const String appNameUpper = 'VICEBERRY VI';
   static const String tagline = 'Century Companion Edition: Spotlight-Suche, Daily Contracts, scannbarer Vice-ID-QR & nativer Synth-Sound';
   static const String creatorHandle = '@DuKennstMich030';
-  static const String appVersion = '2.2.0';
+  static const String appVersion = '3.0.0-beta.1';
   static const String backupFilePrefix = 'viceberry_vi_backup';
 }

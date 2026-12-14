@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Offset;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +26,20 @@ enum HubAccentTheme {
       };
 }
 
+/// Wählbare Safehouses (Karten-Koordinaten 0..1000) als GPS-Startpunkt.
+enum Safehouse {
+  viceBeachApartment('Vice Beach Apartment', Offset(735, 180)),
+  starfishVilla('Starfish Villa', Offset(627, 472)),
+  downtownPenthouse('Downtown Penthouse', Offset(440, 480)),
+  ambrosiaHideout('Ambrosia Hideout', Offset(285, 200)),
+  keysBoathouse('Keys Boathouse', Offset(330, 980));
+
+  const Safehouse(this.label, this.point);
+
+  final String label;
+  final Offset point;
+}
+
 @immutable
 class SessionProfileState {
   const SessionProfileState({
@@ -41,6 +56,7 @@ class SessionProfileState {
     required this.fieldNotes,
     required this.checkedCardPins,
     required this.recentPinIds,
+    this.activeSafehouse = Safehouse.viceBeachApartment,
   });
 
   final String playerName;
@@ -56,6 +72,7 @@ class SessionProfileState {
   final String fieldNotes;
   final Set<String> checkedCardPins;
   final List<String> recentPinIds;
+  final Safehouse activeSafehouse;
 
   SessionProfileState copyWith({
     String? playerName,
@@ -71,6 +88,7 @@ class SessionProfileState {
     String? fieldNotes,
     Set<String>? checkedCardPins,
     List<String>? recentPinIds,
+    Safehouse? activeSafehouse,
   }) {
     return SessionProfileState(
       playerName: playerName ?? this.playerName,
@@ -86,6 +104,7 @@ class SessionProfileState {
       fieldNotes: fieldNotes ?? this.fieldNotes,
       checkedCardPins: checkedCardPins ?? this.checkedCardPins,
       recentPinIds: recentPinIds ?? this.recentPinIds,
+      activeSafehouse: activeSafehouse ?? this.activeSafehouse,
     );
   }
 }
@@ -103,6 +122,7 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
   static const String _fieldNotesKey = 'session_field_notes';
   static const String _checkedPinsKey = 'session_checked_card_pins';
   static const String _recentPinsKey = 'session_recent_pins';
+  static const String _safehouseKey = 'session_active_safehouse';
 
   Timer? _timer;
   int? _sessionStartedAtMillis;
@@ -149,6 +169,10 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
       ),
       recentPinIds: List<String>.unmodifiable(
         prefs.getStringList(_recentPinsKey) ?? const <String>[],
+      ),
+      activeSafehouse: Safehouse.values.firstWhere(
+        (house) => house.name == prefs.getString(_safehouseKey),
+        orElse: () => Safehouse.viceBeachApartment,
       ),
     );
   }
@@ -265,6 +289,14 @@ class SessionProfileNotifier extends Notifier<SessionProfileState> {
     final prefs = ref.read(sharedPreferencesProvider);
     await prefs.setInt(_sessionDurationKey, 0);
     await prefs.remove(_sessionStartedAtKey);
+  }
+
+  Future<void> setActiveSafehouse(Safehouse safehouse) async {
+    if (state.activeSafehouse == safehouse) return;
+    state = state.copyWith(activeSafehouse: safehouse);
+    await ref
+        .read(sharedPreferencesProvider)
+        .setString(_safehouseKey, safehouse.name);
   }
 
   Future<void> setFieldNotes(String notes) async {
