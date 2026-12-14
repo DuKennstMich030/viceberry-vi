@@ -24,6 +24,7 @@ import '../widgets/map/atlas_projection.dart';
 import '../widgets/map/district_dossier.dart';
 import '../widgets/map/leonida_atlas_painter.dart';
 import '../widgets/map/leonida_geometry.dart';
+import '../widgets/map/tactical_map_painters.dart';
 
 /// Deterministische Offline-Spielkarte: `InteractiveViewer` +
 /// `TransformationController` (Matrix4) auf einem festen 1200 x 1200-Weltraum
@@ -71,6 +72,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   final TextEditingController _searchController = TextEditingController();
   late final AnimationController _selectionPulseController;
   late final AnimationController _cameraController;
+  late final AnimationController _radarPingController;
   Matrix4? _cameraFrom;
   Matrix4? _cameraTo;
 
@@ -81,6 +83,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
   AtlasStyle _atlasStyle = AtlasStyle.gtaClassic;
   String? _radarVehicle;
   Offset? _routeTarget;
+  bool _showDistrictHeat = false;
+  bool _clampingTransform = false;
+  List<PoiIndexEntry> _pingTargets = const [];
+  Offset _pingOrigin = const Offset(500, 500);
 
   @override
   void initState() {
@@ -95,30 +101,40 @@ class _MapScreenState extends ConsumerState<MapScreen>
       duration: const Duration(milliseconds: 2500),
     )
       ..addListener(() {
+        if (!mounted) return;
         _pinController.setSelectionPulse(
           math.sin(_selectionPulseController.value * math.pi * 4).abs(),
         );
       })
       ..addStatusListener((status) {
+        if (!mounted) return;
         if (status == AnimationStatus.completed) {
           _pinController.setSelectionPulse(0);
         }
       });
+    _radarPingController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2500),
+    );
+    _transform.addListener(_clampTransform);
     _cameraController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 420),
     )
       ..addListener(() {
+        if (!mounted) return;
         final from = _cameraFrom;
         final to = _cameraTo;
-        if (from == null || to == null) return;
-        _transform.value = AtlasProjection.lerp(
+        final viewport = _viewport;
+        if (from == null || to == null || viewport == null) return;
+        _transform.value = AtlasProjection.clampMatrix(viewport, AtlasProjection.lerp(
           from,
           to,
           Curves.easeInOutCubic.transform(_cameraController.value),
-        );
+        ));
       })
       ..addStatusListener((status) {
+        if (!mounted) return;
         final to = _cameraTo;
         if (status == AnimationStatus.completed && to != null) {
           _transform.value = to;
@@ -139,7 +155,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final selectedPoi = selectedId == null
         ? null
         : ref.read(poiByIdProvider)[selectedId];
+    final shield = ref.read(storyShieldProvider);
     final pois = selectedPoi == null ||
+            !shield.isVisible(
+              storyChapter: selectedPoi.storyChapter,
+              spoilerTier: selectedPoi.spoilerTier,
+            ) ||
             visiblePois.any((poi) => poi.id == selectedPoi.id)
         ? visiblePois
         : <PoiIndexEntry>[...visiblePois, selectedPoi];
@@ -169,8 +190,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void dispose() {
     _searchController.dispose();
     _selectionPulseController.dispose();
+    _radarPingController.dispose();
     _pinController.dispose();
     _cameraController.dispose();
+    _transform.removeListener(_clampTransform);
     _transform.dispose();
     _spriteAtlas?.dispose();
     super.dispose();
@@ -188,7 +211,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   static String _styleLabel(AtlasStyle style, bool isGerman) => switch (style) {
         AtlasStyle.gtaClassic => 'Klassisch',
-        AtlasStyle.neonBlueprint => 'Neon Blueprint',
+        AtlasStyle.neonBlueprint => 'Neon-Blaupause',
         AtlasStyle.nightSatellite => isGerman ? 'Nacht-Satellit' : 'Night Satellite',
       };
 
@@ -204,7 +227,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     } catch (_) {
       // Stil bleibt für diese Sitzung aktiv, auch ohne persistenten Speicher.
     }
-    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+    final isGerman = true;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -227,6 +250,19 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   AtlasProjection get _projection => AtlasProjection(_transform.value);
 
+  void _clampTransform() {
+    final viewport = _viewport;
+    if (!mounted || viewport == null || _clampingTransform) return;
+    final current = _transform.value;
+    final clamped = AtlasProjection.clampMatrix(viewport, current);
+    if (current.storage[0] == clamped.storage[0] &&
+        current.storage[12] == clamped.storage[12] &&
+        current.storage[13] == clamped.storage[13]) return;
+    _clampingTransform = true;
+    _transform.value = clamped;
+    _clampingTransform = false;
+  }
+
   double _clampScale(double scale, Size viewport) {
     final fit = AtlasProjection.fitScale(viewport);
     final upper = math.max(_maxScale, fit * 4);
@@ -244,6 +280,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (!mounted || viewport == null) return;
     var safe = target;
     if (!_isFiniteMatrix(safe)) safe = AtlasProjection.fitMatrix(viewport);
+    safe = AtlasProjection.clampMatrix(viewport, safe);
     _cameraController.stop();
     if (!animate) {
       _transform.value = safe;
@@ -481,7 +518,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   Future<void> _promptCustomMapPin(Offset point) async {
     final controller = TextEditingController();
-    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+    final isGerman = true;
     final name = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -530,7 +567,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   void _showCustomPinDetailSheet(CustomMapPin pin) {
-    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+    final isGerman = true;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: PalmGridTheme.surfaceBg,
@@ -659,7 +696,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   Widget _legend(bool isGerman) {
     final entries = <(Color, String)>[
-      (const Color(0xFFE0B77A), isGerman ? 'Highway' : 'Highway'),
+      (const Color(0xFFE0B77A), isGerman ? 'Autobahn' : 'Highway'),
       (const Color(0xFFB9C5B2), isGerman ? 'Hauptstraße' : 'Main road'),
       (const Color(0xFF89968B), isGerman ? 'Brücke' : 'Bridge'),
       (const Color(0xFFE2C98A), isGerman ? 'Sandstrand' : 'Beach'),
@@ -763,11 +800,36 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
   }
 
+  void _startRadarPing() {
+    final origin = ref.read(sessionProfileProvider).activeSafehouse.point;
+    final targets = _nearestOpenPins(3, from: origin);
+    setState(() {
+      _pingOrigin = origin;
+      _pingTargets = targets;
+    });
+    _radarPingController.stop();
+    if (targets.isNotEmpty) _radarPingController.forward(from: 0);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(targets.isEmpty
+            ? 'Keine offenen Ziele für den Radar-Ping.'
+            : '${targets.length} offene ${targets.length == 1 ? 'Ziel gefunden' : 'Ziele gefunden'}.'),
+      ));
+  }
+
+  String _pingDistance(PoiIndexEntry poi) {
+    final km = (Offset(poi.x, poi.y) - _pingOrigin).distance * kKmPerMapUnit;
+    return km < 1
+        ? '${(km * 1000).round()} m'
+        : '${km.toStringAsFixed(1).replaceAll('.', ',')} km';
+  }
+
   /// GPS-Ziel-Radar: die 5 nächsten offenen Pins ab dem aktiven Safehouse.
   void _openGpsRadar() {
     if (!mounted || !_mapReady) return;
     HapticFeedback.selectionClick();
-    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+    final isGerman = true;
     final targets = _nearestOpenPins(5);
     if (targets.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -809,7 +871,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
         const Offset(500, 500);
     final candidates = _nearestOpenPins(1, from: viewCenter);
     if (candidates.isEmpty) {
-      final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+      final isGerman = true;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -1037,7 +1099,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   Widget _safehouseMenu(Safehouse active, bool isGerman) {
     return PopupMenuButton<Safehouse>(
-      tooltip: isGerman ? 'Safehouse wählen' : 'Choose safehouse',
+      tooltip: isGerman ? 'Unterschlupf wählen' : 'Choose safehouse',
       initialValue: active,
       onSelected: (house) {
         HapticFeedback.selectionClick();
@@ -1117,9 +1179,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            'Mehrstopp-Route: ${route.stopCount} Stopps · '
-            '${route.distanceLabel} · ${route.timeLabel} · ${route.vehicleName}',
-            maxLines: 1,
+            '${route.stopCount} Stopps · ${route.distanceLabel}\n'
+            'Fahrzeit ${route.timeLabel} · ${route.vehicleName}',
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 11,
@@ -1138,6 +1200,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
     required RouteInfo? route,
     required List<Offset> routeStops,
     required Offset routeOrigin,
+    required List<DistrictProgress> districts,
+    required List<PoiIndexEntry> pingTargets,
   }) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1160,18 +1224,47 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       includeNorthFog: includeNorthFog,
                       style: _atlasStyle,
                       routeFrom: routeStops.isNotEmpty
-                          ? routeOrigin
+                          ? null
                           : route?.hub.point,
                       routeTo: routeStops.isEmpty ? route?.target : null,
-                      routeStops: routeStops,
                     ),
                   ),
                 ),
+                if (_showDistrictHeat)
+                  IgnorePointer(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: DistrictHeatPainter(_transform, districts),
+                        size: Size.infinite,
+                      ),
+                    ),
+                  ),
                 AtlasPinLayer(
                   controller: _pinController,
                   transform: _transform,
                   spriteAtlas: _spriteAtlas,
                   pinSize: 28.0,
+                ),
+                if (routeStops.isNotEmpty)
+                  IgnorePointer(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: TacticalRoutePainter(_transform, routeOrigin, routeStops),
+                        size: Size.infinite,
+                      ),
+                    ),
+                  ),
+                IgnorePointer(
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: RadarPingPainter(
+                        _transform,
+                        _radarPingController,
+                        [for (final poi in pingTargets) Offset(poi.x, poi.y)],
+                      ),
+                      size: Size.infinite,
+                    ),
+                  ),
                 ),
                 IgnorePointer(
                   child: AnimatedBuilder(
@@ -1228,11 +1321,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
+    final isGerman = true;
     final customPins = ref.watch(customMapPinsProvider);
-    final maxStoryChapter = ref.watch(
-      storyShieldProvider.select((s) => s.maxStoryChapter),
-    );
+    final shield = ref.watch(storyShieldProvider);
+    final maxStoryChapter = shield.maxStoryChapter;
     final hideCompleted = ref.watch(
       mapFilterProvider.select((f) => f.hideCompleted),
     );
@@ -1247,6 +1339,25 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final tuning = ref.watch(viceCashProvider.select((c) => c.tuning));
     final routeStopIds = ref.watch(routeStopsProvider);
     final poiDetails = ref.watch(poiByIdProvider);
+    final allPois = ref.watch(poiIndexProvider);
+    final foundPois = ref.watch(foundPoiIdsProvider);
+    final pingTargets = _pingTargets.where((poi) =>
+        !foundPois.contains(poi.id) &&
+        shield.isVisible(storyChapter: poi.storyChapter, spoilerTier: poi.spoilerTier))
+        .toList(growable: false);
+    final districts = <DistrictProgress>[];
+    if (_showDistrictHeat) {
+      for (final district in LeonidaGeometry.districts) {
+        var total = 0;
+        var completed = 0;
+        for (final poi in allPois) {
+          if (poi.regionId != district.id) continue;
+          total++;
+          if (foundPois.contains(poi.id)) completed++;
+        }
+        districts.add(DistrictProgress(district, completed, total));
+      }
+    }
     final routeStops = <Offset>[];
     for (final id in routeStopIds) {
       final detail = poiDetails[id];
@@ -1310,14 +1421,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
             route: route,
             routeStops: routeStops,
             routeOrigin: safehouse.point,
+            districts: districts,
+            pingTargets: pingTargets,
           ),
         ),
 
         // Oberes HUD mit opaker, GPU-schonender Fläche.
         Positioned(
           top: MediaQuery.paddingOf(context).top + kToolbarHeight + 4,
-          left: 12,
-          right: 12,
+          left: MediaQuery.paddingOf(context).left + 12,
+          right: MediaQuery.paddingOf(context).right + 12,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1410,7 +1523,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     ),
                     if (routeStopIds.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      _multiStopRouteStatus(routeSummary),
+                      Row(children: [
+                        Expanded(child: _multiStopRouteStatus(routeSummary)),
+                        TextButton(
+                          onPressed: () => ref.read(routeStopsProvider.notifier).clearStops(),
+                          child: const Text('Route leeren'),
+                        ),
+                      ]),
                     ] else if (route != null) ...[
                       const SizedBox(height: 4),
                       _routeStatus(route, isGerman),
@@ -1460,6 +1579,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
                             filterKey: 'hideDone',
                             selected: mapFilters.hideCompleted,
                           ),
+                          FilterChip(
+                            label: const Text('Bezirks-Status'),
+                            selected: _showDistrictHeat,
+                            onSelected: (value) => setState(() => _showDistrictHeat = value),
+                          ),
                         ],
                       ),
                     ),
@@ -1476,21 +1600,52 @@ class _MapScreenState extends ConsumerState<MapScreen>
               ),
               const SizedBox(height: 4),
               _districtBar(),
+              if (pingTargets.isNotEmpty)
+                SizedBox(
+                  height: 40,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final poi in pingTargets)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: ActionChip(
+                            label: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 220),
+                              child: Text(
+                                '${poiDetails[poi.id]?.title.resolve('de') ?? poi.id} · ${_pingDistance(poi)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            onPressed: () => _focusPoiFromRadar(poi),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),
 
         Positioned(
-          left: 12,
-          bottom: 16,
+          left: MediaQuery.paddingOf(context).left + 12,
+          bottom: MediaQuery.paddingOf(context).bottom + 16,
           child: _legend(isGerman),
         ),
 
         // Karten-Steuerung unten rechts
         Positioned(
-          right: 12,
-          bottom: 16,
-          child: Column(
+          right: MediaQuery.paddingOf(context).right + 12,
+          bottom: MediaQuery.paddingOf(context).bottom + 16,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: math.max(80.0, MediaQuery.sizeOf(context).height -
+                  MediaQuery.paddingOf(context).top -
+                  MediaQuery.paddingOf(context).bottom - 360),
+            ),
+            child: SingleChildScrollView(child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               _CompassBadge(accent: PalmGridTheme.coralAccent),
               const SizedBox(height: 6),
@@ -1500,6 +1655,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     ? 'Kartenstil: ${_styleLabel(_atlasStyle, true)} (tippen zum Wechseln)'
                     : 'Map style: ${_styleLabel(_atlasStyle, false)} (tap to switch)',
                 onPressed: _cycleAtlasStyle,
+              ),
+              const SizedBox(height: 6),
+              _MapControlButton(
+                icon: Icons.radar,
+                tooltip: 'Radar-Ping: Nächste 3 Ziele',
+                onPressed: _startRadarPing,
               ),
               const SizedBox(height: 6),
               _MapControlButton(
@@ -1537,7 +1698,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 tooltip: isGerman ? 'Zentrieren / Fit' : 'Center / Fit',
                 onPressed: _resetCamera,
               ),
-            ],
+            ])),
           ),
         ),
       ],
@@ -1555,7 +1716,7 @@ class _MapPinCountBadge extends ConsumerStatefulWidget {
 class _MapPinCountBadgeState extends ConsumerState<_MapPinCountBadge> {
   @override
   Widget build(BuildContext context) {
-    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
+    final isGerman = true;
     final visibleCount = ref.watch(
       filteredPoisProvider.select((list) => list.length),
     );
@@ -1651,7 +1812,7 @@ class _GpsRadarSheetState extends ConsumerState<_GpsRadarSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
+    final isGerman = true;
     final lang = isGerman ? 'de' : 'en';
     final cash = ref.watch(viceCashProvider);
     final safehouse = ref.watch(
@@ -2008,20 +2169,18 @@ class _RoutePlannerBottomSheetState
                 : (id) => setState(() => _selectedPoiId = id),
           ),
           const SizedBox(height: 8),
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
+                OutlinedButton.icon(
                   onPressed: stopIds.isEmpty
                       ? null
                       : () => ref.read(routeStopsProvider.notifier).clearStops(),
                   icon: const Icon(Icons.delete_sweep_outlined),
                   label: const Text('Route leeren'),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.icon(
+              const SizedBox(height: 8),
+                FilledButton.icon(
                   onPressed: poiIdToAdd == null ||
                           stopIds.length >= RouteStopsNotifier.maxStops
                       ? null
@@ -2036,7 +2195,6 @@ class _RoutePlannerBottomSheetState
                   icon: const Icon(Icons.add_road),
                   label: const Text('Stopp hinzufügen'),
                 ),
-              ),
             ],
           ),
         ],
@@ -2101,7 +2259,7 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final detail = widget.detail;
-    final lang = ref.watch(appLocaleProvider).languageCode;
+    final lang = 'de';
     final isGerman = lang == 'de';
     final completedIds =
         ref.watch(completedPoiIdsProvider).valueOrNull ?? <String>{};
@@ -2115,7 +2273,9 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
     final theme = Theme.of(context);
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -2223,7 +2383,7 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
               label: Text(
                 alreadyRouted
                     ? 'Aus der Route entfernen'
-                    : 'Als Routenstopp hinzufügen',
+                    : 'Zur Route hinzufügen',
               ),
               onPressed: alreadyRouted
                   ? () => ref
@@ -2261,6 +2421,10 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
                       poiId: detail.id,
                       isCompleted: !isCompleted,
                     );
+                if (!mounted) return;
+                if (!isCompleted) {
+                  ref.read(routeStopsProvider.notifier).removeStop(detail.id);
+                }
                 await ref
                     .read(sessionProfileProvider.notifier)
                     .setRecentPin(detail.id, !isCompleted);
@@ -2268,6 +2432,7 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -2284,7 +2449,7 @@ class _MapFilterBottomSheet extends ConsumerStatefulWidget {
 class _MapFilterBottomSheetState extends ConsumerState<_MapFilterBottomSheet> {
   @override
   Widget build(BuildContext context) {
-    final lang = ref.watch(appLocaleProvider).languageCode;
+    final lang = 'de';
     final isGerman = lang == 'de';
     final filter = ref.watch(mapFilterProvider);
     final theme = Theme.of(context);

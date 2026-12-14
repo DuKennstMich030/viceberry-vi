@@ -43,11 +43,31 @@ class AtlasProjection {
   static Matrix4 focusMatrix(Size viewport, Offset mapPoint, double scale) {
     final tx = viewport.width / 2 - mapPoint.dx * worldScale * scale;
     final ty = viewport.height / 2 - mapPoint.dy * worldScale * scale;
-    return Matrix4(
+    return clampMatrix(viewport, Matrix4(
       scale, 0, 0, 0, //
       0, scale, 0, 0,
       0, 0, 1, 0,
       tx, ty, 0, 1,
+    ));
+  }
+
+  /// Hält die Welt an jeder Achse im Sichtfenster; kleinere Welten sind zentriert.
+  static Matrix4 clampMatrix(Size viewport, Matrix4 matrix) {
+    final scale = matrix.storage[0];
+    if (!scale.isFinite || scale <= 0 ||
+        !matrix.storage[12].isFinite || !matrix.storage[13].isFinite) {
+      return fitMatrix(viewport);
+    }
+    final extent = worldSize * scale;
+    double axis(double offset, double size) => extent <= size
+        ? (size - extent) / 2
+        : offset.clamp(size - extent, 0.0).toDouble();
+    return Matrix4(
+      scale, 0, 0, 0,
+      0, scale, 0, 0,
+      0, 0, 1, 0,
+      axis(matrix.storage[12], viewport.width),
+      axis(matrix.storage[13], viewport.height), 0, 1,
     );
   }
 
