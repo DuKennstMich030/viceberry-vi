@@ -21,6 +21,7 @@ import 'vehicle_catalog_screen.dart';
 import 'vice_fm_screen.dart';
 import '../widgets/hub_tabbed_host.dart';
 import 'ammu_nation_screen.dart';
+import 'survival_lexicon_screen.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
@@ -112,9 +113,11 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               title: Text(
                 switch (_selectedIndex) {
                   1 => isGerman ? 'Karte' : 'Map',
-                  2 => _codexTab == 0
-                      ? 'Codex & Codes'
-                      : 'Ammu-Nation Arsenal',
+                  2 => switch (_codexTab) {
+                      0 => 'Codex & Codes',
+                      1 => 'Ammu-Nation Arsenal',
+                      _ => 'Survival-Lexikon',
+                    },
                   3 => isGerman
                       ? '100 % · Cheats · Guides'
                       : 'Progress & Guides',
@@ -159,6 +162,11 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                       label: 'Ammu-Nation',
                       icon: Icons.gps_fixed,
                       child: AmmuNationScreen(),
+                    ),
+                    const HubTab(
+                      label: 'Lexikon',
+                      icon: Icons.menu_book_outlined,
+                      child: SurvivalLexiconScreen(),
                     ),
                   ],
                 ),

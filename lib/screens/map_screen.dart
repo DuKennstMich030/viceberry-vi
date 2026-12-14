@@ -16,6 +16,7 @@ import '../providers/map_filter_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../widgets/map/atlas_pin_layer.dart';
+import '../widgets/map/district_dossier.dart';
 import '../widgets/map/leonida_atlas_painter.dart';
 import '../widgets/map/leonida_geometry.dart';
 
@@ -327,6 +328,21 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
   }
 
+  void _openDistrict(LeonidaDistrict district) {
+    _goToDistrict(district);
+    final pinCount = ref
+        .read(poiIndexProvider)
+        .where((poi) => poi.regionId == district.id)
+        .length;
+    showDistrictDossier(
+      context,
+      districtId: district.id,
+      name: district.name,
+      pinCount: pinCount,
+      onShowOnMap: () => _goToDistrict(district),
+    );
+  }
+
   Widget _districtBar() {
     return SizedBox(
       height: 34,
@@ -340,7 +356,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 visualDensity: VisualDensity.compact,
                 avatar: const Icon(Icons.place, size: 14),
                 label: Text(district.name, style: const TextStyle(fontSize: 12)),
-                onPressed: () => _goToDistrict(district),
+                onPressed: () => _openDistrict(district),
               ),
             ),
         ],

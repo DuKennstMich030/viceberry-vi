@@ -344,7 +344,7 @@ class ViceIdCard extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'RC 1.0',
+                          'v1.0',
                           style: TextStyle(
                             color: accent,
                             fontWeight: FontWeight.w900,
