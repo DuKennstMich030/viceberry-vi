@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../config/app_config.dart';
-import '../models/poi_model.dart';
 import '../providers/database_providers.dart';
 import '../screens/code_vault_screen.dart' show favoriteCodeIdsProvider;
 import '../providers/ingame_apps_provider.dart';
