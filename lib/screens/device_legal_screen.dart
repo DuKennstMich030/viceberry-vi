@@ -624,8 +624,49 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
           child: Text(
             '${AppConfig.appName} · ${AppConfig.tagline} · v${AppConfig.appVersion}',
             style: theme.textTheme.bodySmall,
+            textAlign: TextAlign.center,
           ),
         ),
+        const SizedBox(height: 16),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: const Color(0xFFFFD54F).withValues(alpha: 0.7),
+              ),
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFFFF8AD6).withValues(alpha: 0.16),
+                  const Color(0xFF53E5F2).withValues(alpha: 0.16),
+                ],
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.workspace_premium,
+                  size: 16,
+                  color: Color(0xFFFFD54F),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    '${AppConfig.appName} v7.0 · Created by ${AppConfig.creatorHandle}',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
       ],
     );
   }

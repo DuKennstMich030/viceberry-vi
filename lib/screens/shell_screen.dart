@@ -7,6 +7,7 @@ import '../providers/map_filter_provider.dart';
 import '../providers/session_profile_provider.dart';
 import 'code_vault_screen.dart';
 import 'device_legal_screen.dart';
+import 'exchange_screen.dart';
 import 'heist_planner_screen.dart';
 import 'home_hub_screen.dart';
 import 'lifeinvader_screen.dart';
@@ -16,6 +17,7 @@ import 'progress_guides_screen.dart';
 import 'saves_story_screen.dart';
 import 'vice_customs_screen.dart';
 import 'vault_game_screen.dart';
+import 'vehicle_catalog_screen.dart';
 import 'vice_fm_screen.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
@@ -45,6 +47,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       HubAction.viceFm => 8,
       HubAction.lifeInvader => 9,
       HubAction.vaultCracker => 10,
+      HubAction.exchange => 11,
+      HubAction.vehicleCatalog => 12,
     };
     setState(() {
       if (action == HubAction.codes) _codeSearchQuery = query ?? '';
@@ -94,6 +98,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                   8 => 'Vice-FM Radio',
                   9 => 'LifeInvader Leonida',
                   10 => 'Neon Vault Cracker',
+                  11 => 'Leonida Exchange (BAWSAQ)',
+                  12 => 'Leonida Autohaus & Fleet',
                   _ => AppConfig.appNameUpper,
                 },
               ),
@@ -117,6 +123,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 ViceFmScreen(onNavigate: _navigateFromHub),
                 const LifeInvaderScreen(),
                 const VaultGameScreen(),
+                const ExchangeScreen(),
+                VehicleCatalogScreen(onNavigate: _navigateFromHub),
               ],
             ),
     );

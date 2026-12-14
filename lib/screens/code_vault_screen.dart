@@ -384,7 +384,7 @@ class _SafeCodeCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        item.title.bilingual(lang),
+                        item.title.resolve(lang),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontSize: 15,
                         ),
@@ -629,7 +629,7 @@ class _CodeDetailSheetState extends State<_CodeDetailSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(item.title.bilingual(widget.lang),
+              Text(item.title.resolve(widget.lang),
                   style: theme.textTheme.titleLarge),
               const SizedBox(height: 4),
               Text(

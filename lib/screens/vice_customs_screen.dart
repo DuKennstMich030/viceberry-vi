@@ -32,6 +32,7 @@ class _ViceCustomsScreenState extends ConsumerState<ViceCustomsScreen> {
   @override
   Widget build(BuildContext context) {
     final customs = ref.watch(viceCustomsProvider);
+    final customsVehicle = ref.watch(customsVehicleProvider);
     final accentTheme = ref.watch(
       sessionProfileProvider.select((profile) => profile.hubAccentTheme),
     );
@@ -56,6 +57,36 @@ class _ViceCustomsScreenState extends ConsumerState<ViceCustomsScreen> {
                 : 'Your plate. Your setup. Your Leonida.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
+          if (customsVehicle != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: PalmGridTheme.surfaceElevated,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: accent.withValues(alpha: 0.6)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.garage_outlined, color: accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      isGerman
+                          ? 'Aus dem Autohaus übergeben: $customsVehicle'
+                          : 'Handed over from the dealership: $customsVehicle',
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: isGerman ? 'Entfernen' : 'Clear',
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: () =>
+                        ref.read(customsVehicleProvider.notifier).select(null),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 18),
           _PlatePreview(
             text: customs.plateText,

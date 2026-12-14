@@ -217,7 +217,11 @@ class LeonidaAtlasPainter extends CustomPainter {
           fontWeight: major ? FontWeight.w800 : FontWeight.w600,
           letterSpacing: major ? 1.5 : 1.1,
           shadows: const <Shadow>[
-            Shadow(color: Color(0xCC06121C), blurRadius: 5),
+            Shadow(color: Color(0xFF040C13), offset: Offset(-1.2, -1.2)),
+            Shadow(color: Color(0xFF040C13), offset: Offset(1.2, -1.2)),
+            Shadow(color: Color(0xFF040C13), offset: Offset(-1.2, 1.2)),
+            Shadow(color: Color(0xFF040C13), offset: Offset(1.2, 1.2)),
+            Shadow(color: Color(0xE6040C13), blurRadius: 5),
           ],
         ),
       ),

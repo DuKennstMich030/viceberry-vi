@@ -1,0 +1,233 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'database_providers.dart';
+
+@immutable
+class Stock {
+  const Stock({
+    required this.symbol,
+    required this.name,
+    required this.basePrice,
+    required this.volatility,
+    required this.tip,
+  });
+
+  final String symbol;
+  final String name;
+  final double basePrice;
+
+  /// Relative Schwankung pro Tick.
+  final double volatility;
+  final String tip;
+}
+
+const List<Stock> exchangeStocks = [
+  Stock(
+    symbol: 'BRGR',
+    name: 'Burger Shot',
+    basePrice: 42,
+    volatility: 0.018,
+    tip: 'Nach jedem großen Coup sinkt die Hemmschwelle für Fast Food – Burger Shot zieht an.',
+  ),
+  Stock(
+    symbol: 'AMMU',
+    name: 'Ammu-Nation',
+    basePrice: 118,
+    volatility: 0.03,
+    tip: 'Vor einer Heist-Mission decken sich Crews ein. Ammu-Nation hat oft Rückenwind.',
+  ),
+  Stock(
+    symbol: 'VCST',
+    name: 'Vice Customs',
+    basePrice: 76,
+    volatility: 0.024,
+    tip: 'Neue Tuning-Teile, neue Kunden: Wer Fahrzeuge liefert, treibt den Kurs von Vice Customs.',
+  ),
+  Stock(
+    symbol: 'CLCK',
+    name: "Cluckin' Bell",
+    basePrice: 31,
+    volatility: 0.015,
+    tip: 'Nachtschwärmer lieben Hähnchen. Nach Club-Besuchen steigt Cluckin\' Bell zuverlässig.',
+  ),
+  Stock(
+    symbol: 'MAZE',
+    name: 'Maze Bank',
+    basePrice: 205,
+    volatility: 0.012,
+    tip: 'Bankjobs wirbeln Staub auf. Maze Bank fällt kurz vor Überfällen – ein Kauf für Mutige.',
+  ),
+];
+
+const int exchangeStartCash = 50000;
+const int exchangeHistoryLength = 48;
+
+@immutable
+class ExchangeState {
+  const ExchangeState({
+    required this.cash,
+    required this.holdings,
+    required this.prices,
+    required this.history,
+  });
+
+  final int cash;
+  final Map<String, int> holdings;
+  final Map<String, double> prices;
+  final Map<String, List<double>> history;
+
+  int sharesOf(String symbol) => holdings[symbol] ?? 0;
+
+  double priceOf(String symbol) => prices[symbol] ?? 0;
+
+  double get portfolioValue => holdings.entries
+      .fold(0.0, (sum, e) => sum + e.value * priceOf(e.key));
+
+  double get netWorth => cash + portfolioValue;
+
+  /// Veränderung seit dem vorherigen Tick in Prozent.
+  double changePercent(String symbol) {
+    final points = history[symbol];
+    if (points == null || points.length < 2) return 0;
+    final previous = points[points.length - 2];
+    if (previous == 0) return 0;
+    return (points.last - previous) / previous * 100;
+  }
+}
+
+class ExchangeNotifier extends Notifier<ExchangeState> {
+  static const String _cashKey = 'exchange_cash';
+  static const String _holdingsKey = 'exchange_holdings';
+
+  final math.Random _random = math.Random();
+
+  @override
+  ExchangeState build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final holdings = <String, int>{};
+    final rawHoldings = prefs.getString(_holdingsKey);
+    if (rawHoldings != null && rawHoldings.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawHoldings);
+        if (decoded is Map) {
+          for (final stock in exchangeStocks) {
+            final value = decoded[stock.symbol];
+            if (value is int && value > 0) holdings[stock.symbol] = value;
+          }
+        }
+      } on FormatException {
+        // Beschädigte Daten werden verworfen.
+      }
+    }
+
+    final prices = <String, double>{};
+    final history = <String, List<double>>{};
+    for (final stock in exchangeStocks) {
+      var price = stock.basePrice;
+      final points = <double>[price];
+      for (var i = 1; i < exchangeHistoryLength; i++) {
+        price = _nextPrice(stock, price);
+        points.add(price);
+      }
+      prices[stock.symbol] = price;
+      history[stock.symbol] = points;
+    }
+
+    final timer = Timer.periodic(const Duration(seconds: 3), (_) => _tick());
+    ref.onDispose(timer.cancel);
+
+    return ExchangeState(
+      cash: prefs.getInt(_cashKey) ?? exchangeStartCash,
+      holdings: Map<String, int>.unmodifiable(holdings),
+      prices: prices,
+      history: history,
+    );
+  }
+
+  /// Zufallsbewegung mit leichter Rückkehr zum Basiskurs.
+  double _nextPrice(Stock stock, double price) {
+    final noise = (_random.nextDouble() * 2 - 1) * stock.volatility;
+    final pull = (stock.basePrice - price) / stock.basePrice * 0.02;
+    return math.max(stock.basePrice * 0.3, price * (1 + noise + pull));
+  }
+
+  void _tick() {
+    final prices = <String, double>{};
+    final history = <String, List<double>>{};
+    for (final stock in exchangeStocks) {
+      final next = _nextPrice(stock, state.priceOf(stock.symbol));
+      prices[stock.symbol] = next;
+      final points = <double>[...?state.history[stock.symbol], next];
+      if (points.length > exchangeHistoryLength) {
+        points.removeRange(0, points.length - exchangeHistoryLength);
+      }
+      history[stock.symbol] = points;
+    }
+    state = ExchangeState(
+      cash: state.cash,
+      holdings: state.holdings,
+      prices: prices,
+      history: history,
+    );
+  }
+
+  Future<void> _persist(int cash, Map<String, int> holdings) async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setInt(_cashKey, cash);
+    await prefs.setString(_holdingsKey, jsonEncode(holdings));
+  }
+
+  /// Gibt `true` zurück, wenn der Handel ausgeführt wurde.
+  Future<bool> buy(String symbol, int quantity) async {
+    final cost = (state.priceOf(symbol) * quantity).round();
+    if (quantity <= 0 || cost > state.cash) return false;
+    final holdings = <String, int>{...state.holdings}
+      ..[symbol] = state.sharesOf(symbol) + quantity;
+    state = ExchangeState(
+      cash: state.cash - cost,
+      holdings: Map<String, int>.unmodifiable(holdings),
+      prices: state.prices,
+      history: state.history,
+    );
+    await _persist(state.cash, holdings);
+    return true;
+  }
+
+  Future<bool> sell(String symbol, int quantity) async {
+    if (quantity <= 0 || quantity > state.sharesOf(symbol)) return false;
+    final revenue = (state.priceOf(symbol) * quantity).round();
+    final holdings = <String, int>{...state.holdings};
+    final remaining = state.sharesOf(symbol) - quantity;
+    if (remaining == 0) {
+      holdings.remove(symbol);
+    } else {
+      holdings[symbol] = remaining;
+    }
+    state = ExchangeState(
+      cash: state.cash + revenue,
+      holdings: Map<String, int>.unmodifiable(holdings),
+      prices: state.prices,
+      history: state.history,
+    );
+    await _persist(state.cash, holdings);
+    return true;
+  }
+
+  Future<void> resetDepot() async {
+    state = ExchangeState(
+      cash: exchangeStartCash,
+      holdings: const <String, int>{},
+      prices: state.prices,
+      history: state.history,
+    );
+    await _persist(exchangeStartCash, const <String, int>{});
+  }
+}
+
+final exchangeProvider =
+    NotifierProvider<ExchangeNotifier, ExchangeState>(ExchangeNotifier.new);

@@ -9,9 +9,11 @@ import '../config/app_config.dart';
 import '../models/mission_model.dart';
 import '../models/safe_code_model.dart';
 import '../providers/database_providers.dart';
+import '../providers/map_filter_provider.dart';
 import '../providers/overall_progress_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
+import '../services/ifruit_feedback_service.dart';
 import '../widgets/vice_id_card.dart';
 
 enum HubAction {
@@ -28,6 +30,22 @@ enum HubAction {
   heistPlanner,
   lifeInvader,
   vaultCracker,
+  exchange,
+  vehicleCatalog,
+}
+
+class _NextMove {
+  const _NextMove({
+    required this.label,
+    required this.text,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final String text;
+  final IconData icon;
+  final VoidCallback onTap;
 }
 
 class _HubActionData {
@@ -97,6 +115,16 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         'Neon Vault',
         Icons.lock_open,
       ),
+      _HubActionData(
+        HubAction.exchange,
+        'Leonida Exchange',
+        Icons.candlestick_chart_outlined,
+      ),
+      _HubActionData(
+        HubAction.vehicleCatalog,
+        'Autohaus & Fleet',
+        Icons.garage_outlined,
+      ),
     ],
   ];
 
@@ -156,9 +184,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
   }
 
   void _tapAction(HubAction action) {
-    final profile = ref.read(sessionProfileProvider);
-    if (profile.hapticsEnabled) HapticFeedback.lightImpact();
-    if (profile.soundEnabled) SystemSound.play(SystemSoundType.click);
+    ref.read(iFruitFeedbackProvider).tap();
     if (action == HubAction.oledHud) {
       ref.read(sessionProfileProvider.notifier).setOledHudEnabled(true);
     } else {
@@ -508,24 +534,83 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     );
   }
 
-  Widget _buildPonrBanner(
-    MissionModel? warning,
+  /// Ermittelt den nächsten offenen Schritt: PONR-Anker > offener Safe > Trophäe.
+  _NextMove _nextMove(
+    List<MissionModel> chapterWarnings,
     int chapter,
     String languageCode,
   ) {
+    final profile = ref.watch(sessionProfileProvider);
+    final shield = ref.watch(storyShieldProvider);
+    final completedMissions =
+        ref.watch(completedMissionIdsProvider).valueOrNull ??
+            const <String>{};
+    final foundPois = <String>{
+      ...(ref.watch(completedPoiIdsProvider).valueOrNull ?? const <String>{}),
+      ...profile.checkedCardPins,
+    };
+    final unlockedTrophies =
+        ref.watch(unlockedTrophyIdsProvider).valueOrNull ?? const <String>{};
+
+    for (final warning in chapterWarnings) {
+      if (completedMissions.contains(warning.id)) continue;
+      final warningText = warning.ponrWarning.isNotEmpty
+          ? warning.ponrWarning.resolve(languageCode)
+          : warning.financialWarning.isNotEmpty
+              ? warning.financialWarning.resolve(languageCode)
+              : warning.mechanicsNote.resolve(languageCode);
+      return _NextMove(
+        label: 'NEXT BEST MOVE · PONR · K$chapter',
+        text: '${warning.title.resolve(languageCode)}: $warningText',
+        icon: Icons.warning_amber_rounded,
+        onTap: () => widget.onNavigate(HubAction.heistPlanner),
+      );
+    }
+
+    for (final safe in ref.watch(safeCodesCatalogProvider)) {
+      final poiId = safe.linkedPoiId;
+      if (poiId == null || poiId.isEmpty || foundPois.contains(poiId)) continue;
+      if (!shield.isVisible(
+        storyChapter: safe.storyChapter,
+        spoilerTier: safe.spoilerTier,
+      )) {
+        continue;
+      }
+      final title = safe.title.resolve(languageCode);
+      return _NextMove(
+        label: 'NEXT BEST MOVE · SAFE · K$chapter',
+        text: 'Offener Safe: $title',
+        icon: Icons.lock_outline,
+        onTap: () => widget.onNavigate(HubAction.codes, query: title),
+      );
+    }
+
+    for (final trophy in ref.watch(checklistCatalogProvider).trophies) {
+      if (unlockedTrophies.contains(trophy.id) ||
+          trophy.isSecret ||
+          trophy.storyChapter > chapter) {
+        continue;
+      }
+      return _NextMove(
+        label: 'NEXT BEST MOVE · TROPHÄE · K$chapter',
+        text: trophy.title.resolve(languageCode),
+        icon: Icons.emoji_events_outlined,
+        onTap: () => widget.onNavigate(HubAction.checklist),
+      );
+    }
+
+    return _NextMove(
+      label: 'NEXT BEST MOVE · K$chapter',
+      text: 'Alles erledigt – zocke Neon Vault oder stöbere in LifeInvader.',
+      icon: Icons.check_circle_outline,
+      onTap: () => widget.onNavigate(HubAction.vaultCracker),
+    );
+  }
+
+  Widget _buildPonrBanner(_NextMove move) {
     final accent = Color(
       ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
     );
-    final warningText = warning == null
-        ? 'Keine PONR-Warnung für dieses Kapitel'
-        : warning.ponrWarning.isNotEmpty
-            ? warning.ponrWarning.resolve(languageCode)
-            : warning.financialWarning.isNotEmpty
-                ? warning.financialWarning.resolve(languageCode)
-                : warning.mechanicsNote.resolve(languageCode);
-    final bannerTitle = warning == null
-        ? warningText
-        : '${warning.title.resolve(languageCode)}: $warningText';
 
     return Container(
       decoration: BoxDecoration(
@@ -542,13 +627,13 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(13),
-        onTap: () => widget.onNavigate(HubAction.heistPlanner),
+        onTap: move.onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
           child: Row(
             children: [
               Icon(
-                Icons.warning_amber_rounded,
+                move.icon,
                 color: accent,
                 size: 20,
               ),
@@ -558,7 +643,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'NEXT BEST MOVE · K$chapter',
+                      move.label,
                       style: TextStyle(
                         color: accent,
                         fontSize: 9,
@@ -568,7 +653,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      bannerTitle,
+                      move.text,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -831,9 +916,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                     _buildQuickSafeDial(matches, languageCode, hasQuickSearch),
                     const SizedBox(height: 8),
                     _buildPonrBanner(
-                      chapterWarnings.isEmpty ? null : chapterWarnings.first,
-                      chapter,
-                      languageCode,
+                      _nextMove(chapterWarnings, chapter, languageCode),
                     ),
                     const SizedBox(height: 4),
                     _buildActionGrid(),

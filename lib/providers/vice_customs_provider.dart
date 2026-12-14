@@ -197,3 +197,16 @@ final viceCustomsProvider =
     NotifierProvider<ViceCustomsNotifier, ViceCustomsState>(
   ViceCustomsNotifier.new,
 );
+
+/// Zuletzt aus dem Leonida Autohaus an Vice Customs übergebenes Fahrzeug.
+class CustomsVehicleNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? vehicleName) => state = vehicleName;
+}
+
+final customsVehicleProvider =
+    NotifierProvider<CustomsVehicleNotifier, String?>(
+  CustomsVehicleNotifier.new,
+);

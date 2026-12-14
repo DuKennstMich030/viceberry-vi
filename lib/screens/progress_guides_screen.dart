@@ -456,7 +456,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
             activeColor: PalmGridTheme.oceanAccent,
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(
-              trophy.title.bilingual(lang),
+              trophy.title.resolve(lang),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             subtitle: Text(
@@ -754,7 +754,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        bug.title.bilingual(lang),
+                        bug.title.resolve(lang),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 4),

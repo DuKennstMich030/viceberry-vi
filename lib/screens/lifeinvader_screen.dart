@@ -1,22 +1,39 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
+import '../config/app_config.dart';
 import '../providers/ingame_apps_provider.dart';
 import '../providers/session_profile_provider.dart';
+import '../services/ifruit_feedback_service.dart';
 
 class _FeedPost {
-  const _FeedPost(this.id, this.source, this.handle, this.text, this.icon);
+  const _FeedPost(
+    this.id,
+    this.source,
+    this.handle,
+    this.text,
+    this.icon, {
+    this.verified = false,
+  });
 
   final String id;
   final String source;
   final String handle;
   final String text;
   final IconData icon;
+  final bool verified;
 }
 
 const List<_FeedPost> _feed = [
+  _FeedPost(
+    'vip_creator',
+    'VIP-Insider',
+    AppConfig.creatorHandle,
+    'Exklusiver Insider-Tipp: Kauf Ammu-Nation (AMMU) im BAWSAQ vor dem nächsten Heist – die Crews decken sich ein, der Kurs zieht an. Und in Vice Customs: Neon-Kennzeichen + Midnight-Cyan-Preset, damit dein Wagen bei Nacht am hellsten leuchtet. Du hast es nicht von mir.',
+    Icons.workspace_premium,
+    verified: true,
+  ),
   _FeedPost(
     'weazel_1',
     'Weazel News',
@@ -103,7 +120,7 @@ class _LifeInvaderScreenState extends ConsumerState<LifeInvaderScreen> {
   Future<void> _publish(CharacterFocus focus) async {
     final text = _controller.text;
     if (text.trim().isEmpty) return;
-    HapticFeedback.lightImpact();
+    ref.read(iFruitFeedbackProvider).tap();
     await ref
         .read(lifeInvaderProvider.notifier)
         .publish(author: _activeAuthor(focus), text: text);
@@ -231,7 +248,7 @@ class _LifeInvaderScreenState extends ConsumerState<LifeInvaderScreen> {
               accent: accent,
               stalked: state.stalkedIds.contains(post.id),
               onStalk: () {
-                if (profile.hapticsEnabled) HapticFeedback.selectionClick();
+                ref.read(iFruitFeedbackProvider).tap();
                 ref.read(lifeInvaderProvider.notifier).toggleStalk(post.id);
               },
             ),
@@ -275,6 +292,15 @@ class _FeedCard extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
+                if (post.verified)
+                  const Tooltip(
+                    message: 'Verifiziert',
+                    child: Icon(
+                      Icons.verified,
+                      size: 18,
+                      color: Color(0xFF53E5F2),
+                    ),
+                  ),
               ],
             ),
             const SizedBox(height: 8),

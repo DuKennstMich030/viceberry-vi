@@ -234,6 +234,7 @@ class ViceIdCard extends ConsumerWidget {
     final profile = ref.watch(sessionProfileProvider);
     final customs = ref.watch(viceCustomsProvider);
     final vault = ref.watch(vaultStatsProvider);
+    final safeCodesTotal = ref.watch(safeCodesCatalogProvider).length;
     final stalkedCount = ref.watch(lifeInvaderProvider).stalkedIds.length;
     final progress = ref.watch(overallProgressProvider);
     final mapFilters = ref.watch(mapFilterProvider);
@@ -287,8 +288,8 @@ class ViceIdCard extends ConsumerWidget {
         ? (isGerman ? 'Nicht gesetzt' : 'Not set')
         : customs.plateText.trim();
     final crewStatus = isGerman
-        ? 'ViceBerry VI Crew-Pass | ${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} ${AppConfig.creatorHandle} | Fokus: $characterFocus | Kennzeichen: $plate | Fortschritt: ${progress.percentage}% | Pins: ${foundIds.length}/${pois.length} | Safes: $foundSafes/${safeIds.length} | Session: ${_formatDuration(profile.sessionDuration)} | Neon Vault: ${vault.rankTitle} | LifeInvader: $stalkedCount'
-        : 'ViceBerry VI Crew Pass | ${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} ${AppConfig.creatorHandle} | Focus: $characterFocus | Plate: $plate | Progress: ${progress.percentage}% | Pins: ${foundIds.length}/${pois.length} | Safes: $foundSafes/${safeIds.length} | Session: ${_formatDuration(profile.sessionDuration)} | Neon Vault: ${vault.rankTitle} | LifeInvader: $stalkedCount';
+        ? 'ViceBerry VI Crew-Pass | ${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} ${AppConfig.creatorHandle} | Fokus: $characterFocus | Kennzeichen: $plate | Fortschritt: ${progress.percentage}% | Pins: ${foundIds.length}/${pois.length} | Safes: $foundSafes/$safeCodesTotal | Session: ${_formatDuration(profile.sessionDuration)} | Neon Vault: ${vault.rankTitle} | LifeInvader: $stalkedCount'
+        : 'ViceBerry VI Crew Pass | ${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} ${AppConfig.creatorHandle} | Focus: $characterFocus | Plate: $plate | Progress: ${progress.percentage}% | Pins: ${foundIds.length}/${pois.length} | Safes: $foundSafes/$safeCodesTotal | Session: ${_formatDuration(profile.sessionDuration)} | Neon Vault: ${vault.rankTitle} | LifeInvader: $stalkedCount';
 
     return SafeArea(
       child: ConstrainedBox(
@@ -335,7 +336,7 @@ class ViceIdCard extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'V6',
+                          'V7',
                           style: TextStyle(
                             color: accent,
                             fontWeight: FontWeight.w900,
@@ -413,7 +414,7 @@ class ViceIdCard extends ConsumerWidget {
                     child: _IdCardStat(
                       icon: Icons.lock_open_outlined,
                       label: isGerman ? 'Safes geknackt' : 'Safes cracked',
-                      value: '$foundSafes / ${safeIds.length}',
+                      value: '$foundSafes / $safeCodesTotal',
                       accent: accent,
                     ),
                   ),

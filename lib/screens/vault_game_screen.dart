@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../providers/ingame_apps_provider.dart';
 import '../providers/session_profile_provider.dart';
+import '../services/ifruit_feedback_service.dart';
 
 enum _VaultTier {
   streetSafe('Street Safe', 100, 0.44, [2, 3, 4]),
@@ -94,7 +94,6 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
 
   Future<void> _stopRing() async {
     if (!_running) return;
-    final profile = ref.read(sessionProfileProvider);
     final angle = _ringAngle(_lockedRings, _controller.value);
     var diff = (angle - _targetAngle) % (2 * math.pi);
     if (diff > math.pi) diff -= 2 * math.pi;
@@ -102,7 +101,7 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
     final notifier = ref.read(vaultStatsProvider.notifier);
 
     if (!hit) {
-      if (profile.hapticsEnabled) HapticFeedback.vibrate();
+      ref.read(iFruitFeedbackProvider).failure();
       _controller.stop();
       final finalScore = _runScore;
       final finalStreak = _streak;
@@ -120,7 +119,7 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
       return;
     }
 
-    if (profile.hapticsEnabled) HapticFeedback.heavyImpact();
+    ref.read(iFruitFeedbackProvider).success();
     if (_lockedRings < 2) {
       setState(() {
         _lockedRings++;
@@ -162,7 +161,7 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 64),
         children: [
           Row(
             children: [

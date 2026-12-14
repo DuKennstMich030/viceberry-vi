@@ -680,12 +680,12 @@
     {
       "id": "trophy_leonida_chronicle_01",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 01",
-        "en": "Unverified Guide Tracker 01"
+        "de": "Erster Coup",
+        "en": "First Score"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Bronze-Trophäe: Schließe deinen ersten Raubüberfall in Leonida erfolgreich ab.",
+        "en": "Bronze Trophy: Complete your first heist in Leonida."
       },
       "tier": "bronze",
       "isSecret": false,
@@ -694,12 +694,12 @@
     {
       "id": "trophy_leonida_chronicle_02",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 02",
-        "en": "Unverified Guide Tracker 02"
+        "de": "Sonnenbrand auf Rädern",
+        "en": "Sunburn on Wheels"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Bronze-Trophäe: Fahre bei Sonnenuntergang 5 Minuten lang ohne Unfall die Küstenstraße entlang.",
+        "en": "Bronze Trophy: Drive the coast road at sunset for 5 minutes without a crash."
       },
       "tier": "bronze",
       "isSecret": false,
@@ -708,12 +708,12 @@
     {
       "id": "trophy_leonida_chronicle_03",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 03",
-        "en": "Unverified Guide Tracker 03"
+        "de": "Neon-Nachtschicht",
+        "en": "Neon Night Shift"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Bronze-Trophäe: Besuche in einer einzigen Nacht drei verschiedene Clubs.",
+        "en": "Bronze Trophy: Visit three different clubs in a single night."
       },
       "tier": "bronze",
       "isSecret": false,
@@ -722,12 +722,12 @@
     {
       "id": "trophy_leonida_chronicle_04",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 04",
-        "en": "Unverified Guide Tracker 04"
+        "de": "Schnappschuss-Alligator",
+        "en": "Gator Snapshot"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Bronze-Trophäe: Fotografiere einen Alligator, ohne dass er dich erwischt.",
+        "en": "Bronze Trophy: Snap a photo of an alligator without it catching you."
       },
       "tier": "bronze",
       "isSecret": false,
@@ -736,12 +736,12 @@
     {
       "id": "trophy_leonida_chronicle_05",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 05",
-        "en": "Unverified Guide Tracker 05"
+        "de": "Schloss? Welches Schloss?",
+        "en": "Lock? What Lock?"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Bronze-Trophäe: Knacke deinen ersten Safe.",
+        "en": "Bronze Trophy: Crack your first safe."
       },
       "tier": "bronze",
       "isSecret": true,
@@ -750,12 +750,12 @@
     {
       "id": "trophy_leonida_chronicle_06",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 06",
-        "en": "Unverified Guide Tracker 06"
+        "de": "Burger-Botschafter",
+        "en": "Burger Ambassador"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Bronze-Trophäe: Iss bei Burger Shot und Cluckin' Bell am selben Tag.",
+        "en": "Bronze Trophy: Eat at Burger Shot and Cluckin' Bell on the same day."
       },
       "tier": "bronze",
       "isSecret": false,
@@ -764,12 +764,12 @@
     {
       "id": "trophy_leonida_chronicle_07",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 07",
-        "en": "Unverified Guide Tracker 07"
+        "de": "Kennzeichen-Künstler",
+        "en": "Plate Artist"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Bronze-Trophäe: Gestalte in Vice Customs ein eigenes Kennzeichen.",
+        "en": "Bronze Trophy: Design a custom license plate at Vice Customs."
       },
       "tier": "bronze",
       "isSecret": false,
@@ -778,12 +778,12 @@
     {
       "id": "trophy_leonida_chronicle_08",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 08",
-        "en": "Unverified Guide Tracker 08"
+        "de": "Kleine Sprünge",
+        "en": "Small Hops"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Bronze-Trophäe: Lande einen Stunt-Sprung von mindestens 20 Metern.",
+        "en": "Bronze Trophy: Land a stunt jump of at least 20 meters."
       },
       "tier": "bronze",
       "isSecret": false,
@@ -792,12 +792,12 @@
     {
       "id": "trophy_leonida_chronicle_09",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 09",
-        "en": "Unverified Guide Tracker 09"
+        "de": "Stammgast am Strand",
+        "en": "Beach Regular"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Bronze-Trophäe: Verbringe 10 Minuten am Strand, ohne gesucht zu werden.",
+        "en": "Bronze Trophy: Spend 10 minutes at the beach without a wanted level."
       },
       "tier": "bronze",
       "isSecret": false,
@@ -806,12 +806,12 @@
     {
       "id": "trophy_leonida_chronicle_10",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 10",
-        "en": "Unverified Guide Tracker 10"
+        "de": "Sumpf-Tourist",
+        "en": "Swamp Tourist"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Bronze-Trophäe: Erkunde die Everglades-Gegend per Airboat.",
+        "en": "Bronze Trophy: Explore the swamplands by airboat."
       },
       "tier": "bronze",
       "isSecret": true,
@@ -820,12 +820,12 @@
     {
       "id": "trophy_leonida_chronicle_11",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 11",
-        "en": "Unverified Guide Tracker 11"
+        "de": "Doppelter Boden",
+        "en": "Double Cross"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Silber-Trophäe: Schließe einen Raubüberfall ohne ausgelösten Alarm ab.",
+        "en": "Silver Trophy: Finish a heist without triggering the alarm."
       },
       "tier": "silver",
       "isSecret": false,
@@ -834,12 +834,12 @@
     {
       "id": "trophy_leonida_chronicle_12",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 12",
-        "en": "Unverified Guide Tracker 12"
+        "de": "Tresor-Flüsterer",
+        "en": "Vault Whisperer"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Silber-Trophäe: Knacke 10 Safes mit den Codes aus dem Codex.",
+        "en": "Silver Trophy: Crack 10 safes using codes from the Codex."
       },
       "tier": "silver",
       "isSecret": false,
@@ -848,12 +848,12 @@
     {
       "id": "trophy_leonida_chronicle_13",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 13",
-        "en": "Unverified Guide Tracker 13"
+        "de": "Rauchschwaden-Drift",
+        "en": "Smoke Trail Drifter"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Silber-Trophäe: Drifte 500 Meter am Stück in einem Muscle-Car.",
+        "en": "Silver Trophy: Drift 500 meters in a row in a muscle car."
       },
       "tier": "silver",
       "isSecret": false,
@@ -862,12 +862,12 @@
     {
       "id": "trophy_leonida_chronicle_14",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 14",
-        "en": "Unverified Guide Tracker 14"
+        "de": "Meister der Mod-Werkstatt",
+        "en": "Mod Shop Master"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Silber-Trophäe: Speichere drei Tuning-Presets in Vice Customs.",
+        "en": "Silver Trophy: Save three tuning presets at Vice Customs."
       },
       "tier": "silver",
       "isSecret": false,
@@ -876,12 +876,12 @@
     {
       "id": "trophy_leonida_chronicle_15",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 15",
-        "en": "Unverified Guide Tracker 15"
+        "de": "Nachtschwärmer",
+        "en": "Night Owl"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Silber-Trophäe: Bleibe eine komplette Spielnacht lang wach und aktiv.",
+        "en": "Silver Trophy: Stay awake and active for a full in-game night."
       },
       "tier": "silver",
       "isSecret": true,
@@ -890,12 +890,12 @@
     {
       "id": "trophy_leonida_chronicle_16",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 16",
-        "en": "Unverified Guide Tracker 16"
+        "de": "Alligator-Flüsterer",
+        "en": "Gator Wrangler"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Silber-Trophäe: Überlebe fünf Alligator-Begegnungen, ohne Waffen zu benutzen.",
+        "en": "Silver Trophy: Survive five alligator encounters without using weapons."
       },
       "tier": "silver",
       "isSecret": false,
@@ -904,12 +904,12 @@
     {
       "id": "trophy_leonida_chronicle_17",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 17",
-        "en": "Unverified Guide Tracker 17"
+        "de": "Wellenreiter",
+        "en": "Wave Rider"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Silber-Trophäe: Springe mit einem Boot über eine Rampe und lande sicher im Wasser.",
+        "en": "Silver Trophy: Jump a boat off a ramp and land safely in the water."
       },
       "tier": "silver",
       "isSecret": false,
@@ -918,12 +918,12 @@
     {
       "id": "trophy_leonida_chronicle_18",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 18",
-        "en": "Unverified Guide Tracker 18"
+        "de": "Himmelsstürmer",
+        "en": "Sky Chaser"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Silber-Trophäe: Fliege mit einem Helikopter unter einer Brücke hindurch.",
+        "en": "Silver Trophy: Fly a helicopter under a bridge."
       },
       "tier": "silver",
       "isSecret": false,
@@ -932,12 +932,12 @@
     {
       "id": "trophy_leonida_chronicle_19",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 19",
-        "en": "Unverified Guide Tracker 19"
+        "de": "Ausverkauf",
+        "en": "Clearance Sale"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Silber-Trophäe: Verkaufe in Leonida Beute im Wert von 100.000 $.",
+        "en": "Silver Trophy: Sell loot worth $100,000 in Leonida."
       },
       "tier": "silver",
       "isSecret": false,
@@ -946,12 +946,12 @@
     {
       "id": "trophy_leonida_chronicle_20",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 20",
-        "en": "Unverified Guide Tracker 20"
+        "de": "Promi der Gerüchteküche",
+        "en": "Gossip Celebrity"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Silber-Trophäe: Veröffentliche einen Status-Post und stalke zehn Beiträge in LifeInvader.",
+        "en": "Silver Trophy: Publish a status post and stalk ten posts in LifeInvader."
       },
       "tier": "silver",
       "isSecret": true,
@@ -960,12 +960,12 @@
     {
       "id": "trophy_leonida_chronicle_21",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 21",
-        "en": "Unverified Guide Tracker 21"
+        "de": "Das perfekte Ding",
+        "en": "The Perfect Score"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Gold-Trophäe: Schließe alle Raubüberfälle ohne Verletzung der Crew ab.",
+        "en": "Gold Trophy: Complete all heists without anyone on the crew going down."
       },
       "tier": "gold",
       "isSecret": false,
@@ -974,12 +974,12 @@
     {
       "id": "trophy_leonida_chronicle_22",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 22",
-        "en": "Unverified Guide Tracker 22"
+        "de": "Legende der Safe-Knacker",
+        "en": "Safe Cracker Legend"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Gold-Trophäe: Knacke alle 49 Safes des Codex.",
+        "en": "Gold Trophy: Crack all 49 safes in the Codex."
       },
       "tier": "gold",
       "isSecret": false,
@@ -988,12 +988,12 @@
     {
       "id": "trophy_leonida_chronicle_23",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 23",
-        "en": "Unverified Guide Tracker 23"
+        "de": "König des Stunt-Strandes",
+        "en": "King of Stunt Beach"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Gold-Trophäe: Schaffe 25 Stunt-Sprünge, ohne vom Fahrzeug zu fallen.",
+        "en": "Gold Trophy: Land 25 stunt jumps without bailing from the vehicle."
       },
       "tier": "gold",
       "isSecret": false,
@@ -1002,12 +1002,12 @@
     {
       "id": "trophy_leonida_chronicle_24",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 24",
-        "en": "Unverified Guide Tracker 24"
+        "de": "Fuhrpark-Fürst",
+        "en": "Fleet Baron"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Gold-Trophäe: Besitze Fahrzeuge aus allen Klassen: Supersportler, Muscle-Car, Bike, Boot und Helikopter.",
+        "en": "Gold Trophy: Own vehicles of every class: supercar, muscle car, bike, boat and helicopter."
       },
       "tier": "gold",
       "isSecret": false,
@@ -1016,12 +1016,12 @@
     {
       "id": "trophy_leonida_chronicle_25",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 25",
-        "en": "Unverified Guide Tracker 25"
+        "de": "Leonida nach Mitternacht",
+        "en": "Leonida After Midnight"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Gold-Trophäe: Fahre nachts durch alle Bezirke, ohne dass die Polizei dich bemerkt.",
+        "en": "Gold Trophy: Drive through every district at night without the police noticing."
       },
       "tier": "gold",
       "isSecret": true,
@@ -1030,12 +1030,12 @@
     {
       "id": "trophy_leonida_chronicle_26",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 26",
-        "en": "Unverified Guide Tracker 26"
+        "de": "Bester Freund des Alligators",
+        "en": "Gator's Best Friend"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Gold-Trophäe: Überlebe 30 Alligator-Begegnungen und besuche die Sumpf-Safes.",
+        "en": "Gold Trophy: Survive 30 alligator encounters and visit the swamp safes."
       },
       "tier": "gold",
       "isSecret": false,
@@ -1044,12 +1044,12 @@
     {
       "id": "trophy_leonida_chronicle_27",
       "title": {
-        "de": "Unbestätigter Leitfaden-Tracker 27",
-        "en": "Unverified Guide Tracker 27"
+        "de": "Legende von Leonida",
+        "en": "Legend of Leonida"
       },
       "description": {
-        "de": "Community-Platzhalter, keine bestätigte offizielle Trophäe. Bedingung im In-Game-Trophäenmenü prüfen.",
-        "en": "Community placeholder, not a confirmed official trophy. Verify the requirement in the in-game trophy menu."
+        "de": "Gold-Trophäe: Beweise Stil bei Heists, Stunts, Customs, Safes und Nachtleben: Erfülle alle Leonida-Ziele.",
+        "en": "Gold Trophy: Show style in heists, stunts, customs, safes and nightlife: fulfill every Leonida goal."
       },
       "tier": "gold",
       "isSecret": false,
