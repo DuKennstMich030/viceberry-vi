@@ -22,6 +22,7 @@ import 'vice_fm_screen.dart';
 import '../widgets/hub_tabbed_host.dart';
 import 'ammu_nation_screen.dart';
 import 'survival_lexicon_screen.dart';
+import 'vice_empire_screen.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
@@ -121,9 +122,11 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                   3 => isGerman
                       ? '100 % · Cheats · Guides'
                       : 'Progress & Guides',
-                  4 => _savesTab == 0
-                      ? 'Saves & Story'
-                      : 'Heist-Planer',
+                  4 => switch (_savesTab) {
+                      0 => 'Saves & Story',
+                      1 => 'Heist-Planer',
+                      _ => 'Vice Empire',
+                    },
                   5 => isGerman ? 'Gerät & Backup' : 'Device & Backup',
                   6 => _customsTab == 0
                       ? 'Vice Customs'
@@ -184,6 +187,11 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                       label: 'Heist-Planer',
                       icon: Icons.account_balance_wallet_outlined,
                       child: HeistPlannerScreen(onNavigate: _navigateFromHub),
+                    ),
+                    const HubTab(
+                      label: 'Vice Empire',
+                      icon: Icons.nightlife_outlined,
+                      child: ViceEmpireScreen(),
                     ),
                   ],
                 ),

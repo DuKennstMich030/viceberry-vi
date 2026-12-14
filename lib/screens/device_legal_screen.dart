@@ -16,6 +16,7 @@ import '../providers/database_providers.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../services/json_catalog_service.dart';
+import '../services/update_checker.dart';
 import '../utils/backup_download_stub.dart'
     if (dart.library.html) '../utils/backup_download_web.dart'
     as backup_download;
@@ -34,6 +35,7 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
   bool _isExportingBackup = false;
   bool _isImportingBackup = false;
   bool _isImportingJsonPackage = false;
+  bool _isCheckingUpdate = false;
   late final TextEditingController _fieldNotesController;
 
   static const List<int> _sqliteHeader = <int>[
@@ -225,6 +227,33 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
         if (mounted) setState(() => _isImportingBackup = false);
       }
     }
+  }
+
+  Future<void> _checkForUpdates() async {
+    if (_isCheckingUpdate) return;
+    setState(() => _isCheckingUpdate = true);
+    String message;
+    try {
+      final result = await checkForUpdate();
+      message = switch (result.status) {
+        UpdateStatus.upToDate =>
+          'Alles aktuell: Version ${AppConfig.appVersion}.',
+        UpdateStatus.updateAvailable =>
+          'Update verfügbar: ${result.remoteVersion} (installiert: '
+              '${AppConfig.appVersion}). Lade die neue APK aus GitHub Actions '
+              'und installiere sie direkt über die App.',
+        UpdateStatus.ahead =>
+          'Dev-Build ${AppConfig.appVersion} ist neuer als main '
+              '(${result.remoteVersion}).',
+      };
+    } catch (error) {
+      message = 'Update-Prüfung fehlgeschlagen: $error';
+    }
+    if (!mounted) return;
+    setState(() => _isCheckingUpdate = false);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _importJsonDataPackage(bool isGerman) async {
@@ -514,6 +543,28 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
                   style: theme.textTheme.bodySmall,
                 ),
                 onTap: () => _importJsonDataPackage(isGerman),
+              ),
+              const Divider(),
+              ListTile(
+                leading: _isCheckingUpdate
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(
+                        Icons.system_update_alt,
+                        color: PalmGridTheme.oceanAccent,
+                      ),
+                title: Text(
+                  isGerman ? 'Nach Updates suchen' : 'Check for updates',
+                  style: theme.textTheme.titleMedium,
+                ),
+                subtitle: Text(
+                  'Version ${AppConfig.appVersion} · vergleicht mit main auf GitHub.',
+                  style: theme.textTheme.bodySmall,
+                ),
+                onTap: _checkForUpdates,
               ),
             ],
           ),

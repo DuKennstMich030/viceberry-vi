@@ -12,10 +12,16 @@ class LeonidaAtlasPainter extends CustomPainter {
   const LeonidaAtlasPainter({
     required this.camera,
     required this.includeNorthFog,
+    this.routeFrom,
+    this.routeTo,
   });
 
   final MapCamera camera;
   final bool includeNorthFog;
+
+  /// Optionale Neon-GPS-Route (Karten-Koordinaten 0..1000).
+  final Offset? routeFrom;
+  final Offset? routeTo;
 
 
   Offset _screen(double x, double y) => camera.latLngToScreenOffset(
@@ -517,11 +523,48 @@ class LeonidaAtlasPainter extends CustomPainter {
         Paint()..color = PalmGridTheme.scaffoldBg.withValues(alpha: 0.5),
       );
     }
+
+    final from = routeFrom;
+    final to = routeTo;
+    if (from != null && to != null) _drawRoute(canvas, from, to);
+  }
+
+  void _drawRoute(Canvas canvas, Offset from, Offset to) {
+    final a = _screen(from.dx, from.dy);
+    final b = _screen(to.dx, to.dy);
+    final delta = b - a;
+    if (delta.distance < 2) return;
+    final mid = Offset.lerp(a, b, 0.5)!;
+    final normal = Offset(-delta.dy, delta.dx) / delta.distance;
+    final control = mid + normal * (delta.distance * 0.12);
+    final path = Path()
+      ..moveTo(a.dx, a.dy)
+      ..quadraticBezierTo(control.dx, control.dy, b.dx, b.dy);
+
+    const neon = Color(0xFF00F0FF);
+    canvas.drawPath(path, _stroke(14, neon.withValues(alpha: 0.18)));
+    canvas.drawPath(path, _stroke(7, neon.withValues(alpha: 0.28)));
+
+    final dashed = Path();
+    for (final metric in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < metric.length) {
+        dashed.addPath(metric.extractPath(d, d + 14), Offset.zero);
+        d += 24;
+      }
+    }
+    canvas.drawPath(dashed, _stroke(3.2, neon));
+
+    canvas.drawCircle(a, 9, Paint()..color = neon.withValues(alpha: 0.25));
+    canvas.drawCircle(a, 5, Paint()..color = Colors.white);
+    canvas.drawCircle(b, 11, Paint()..color = const Color(0xFFFF4FA3).withValues(alpha: 0.3));
   }
 
   @override
   bool shouldRepaint(covariant LeonidaAtlasPainter oldDelegate) =>
       oldDelegate.camera != camera ||
-      oldDelegate.includeNorthFog != includeNorthFog;
+      oldDelegate.includeNorthFog != includeNorthFog ||
+      oldDelegate.routeFrom != routeFrom ||
+      oldDelegate.routeTo != routeTo;
 }
 
