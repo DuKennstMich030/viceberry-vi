@@ -86,7 +86,9 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
       _running = true;
       _message = 'Ring 1 – stopp ihn im Leuchtfeld!';
     });
-    _controller.repeat(count: 10);
+    _controller
+      ..reset()
+      ..repeat(count: 10);
   }
 
   void _selectTier(_VaultTier tier) {

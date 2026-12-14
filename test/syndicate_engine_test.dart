@@ -47,9 +47,22 @@ void main() {
   });
 
   test('schema migration discards corrupt imported JSON', () async {
-    final prefs = await preferences({'imported_json_data_package_v1': '{broken'});
+    final prefs = await preferences({
+      'imported_json_data_package_v1': '{broken',
+      'lifeinvader_user_posts': '{broken',
+    });
     await SaveMigrationService.migrate(prefs);
     expect(prefs.containsKey('imported_json_data_package_v1'), isFalse);
+    expect(prefs.containsKey('lifeinvader_user_posts'), isFalse);
+  });
+
+  test('schema migration caps previously persisted ticker entries', () async {
+    final prefs = await preferences({
+      'lifeinvader_user_posts': jsonEncode(List<int>.generate(60, (i) => i)),
+    });
+    await SaveMigrationService.migrate(prefs);
+    final saved = jsonDecode(prefs.getString('lifeinvader_user_posts')!) as List;
+    expect(saved, List<int>.generate(50, (i) => i));
   });
 
   test('backup round trip validates checksum and rejects tampering', () async {
@@ -67,6 +80,21 @@ void main() {
     );
     expect(prefs.getInt('vice_cash_balance'), 250);
     await expectLater(service.importProgressJson('{broken'), throwsFormatException);
+  });
+
+  test('backup import migrates typed values and trims old ticker data', () async {
+    final prefs = await preferences({
+      'vice_cash_balance': 'invalid',
+      'lifeinvader_user_posts': jsonEncode(List<int>.generate(60, (i) => i)),
+    });
+    final service = BackupService(prefs);
+    final backup = await service.exportProgressJson();
+    await service.importProgressJson(backup);
+    expect(prefs.containsKey('vice_cash_balance'), isFalse);
+    expect(
+      (jsonDecode(prefs.getString('lifeinvader_user_posts')!) as List).length,
+      50,
+    );
   });
 
   test('rank clamps XP and progress', () {
@@ -186,6 +214,12 @@ void main() {
     addTearDown(container.dispose);
     final notifier = container.read(safehouseIncomeProvider.notifier);
     final amount = await notifier.claim();
+    if (!AppConfig.enableSimulationModules) {
+      expect(amount, 0);
+      expect(container.read(viceCashProvider).balance, 1000);
+      expect(prefs.getInt(safehouseClaimKey), lastClaim);
+      return;
+    }
     expect(amount, greaterThan(0));
     expect(container.read(viceCashProvider).balance, 1000 + amount);
     expect(prefs.getInt(safehouseClaimKey), greaterThan(lastClaim));

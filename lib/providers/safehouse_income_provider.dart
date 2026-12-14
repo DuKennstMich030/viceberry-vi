@@ -6,7 +6,7 @@ import 'database_providers.dart';
 import 'session_profile_provider.dart';
 import 'vice_cash_provider.dart';
 
-const String safehouseClaimKey = 'syndicate_safehouse_claim_ms';
+const String safehouseClaimKey = SyndicateEngine.safehouseClaimKey;
 const int safehouseHourlyIncome = 100;
 
 class SafehouseIncomeNotifier extends Notifier<int> {

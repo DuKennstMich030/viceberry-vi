@@ -122,7 +122,9 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Test
-        run: flutter test
+        run: |
+          flutter test
+          flutter test --dart-define=STORE_MODE=true test/syndicate_engine_test.dart
 
       - name: Build BLNVI ARM64 Release APK
         run: flutter build apk --release --split-per-abi

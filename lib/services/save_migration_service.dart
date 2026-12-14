@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_config.dart';
 import 'json_catalog_service.dart';
+import 'syndicate_engine.dart';
 
 /// Prüft gespeicherte Werte typisiert und setzt die Preferences-Schemaversion.
 abstract final class SaveMigrationService {
@@ -35,7 +38,7 @@ abstract final class SaveMigrationService {
     'vice_empire_race_starts': _isInt,
     'heist_last_event': _isString,
     'syndicate_completed_heists': _isInt,
-    'syndicate_safehouse_claim_ms': _isInt,
+    SyndicateEngine.safehouseClaimKey: _isInt,
     'session_player_name': _isString,
     'session_character_focus': _isString,
     'session_hub_accent_theme': _isString,
@@ -93,6 +96,23 @@ abstract final class SaveMigrationService {
       }
     }
 
+    final ticker = preferences.get('lifeinvader_user_posts');
+    if (ticker is String) {
+      try {
+        final decoded = jsonDecode(ticker);
+        if (decoded is! List) {
+          await preferences.remove('lifeinvader_user_posts');
+        } else if (decoded.length > SyndicateEngine.maxTickerEntries) {
+          await preferences.setString(
+            'lifeinvader_user_posts',
+            jsonEncode(SyndicateEngine.trimTicker(decoded)),
+          );
+        }
+      } on FormatException {
+        await preferences.remove('lifeinvader_user_posts');
+      }
+    }
+
     for (final key in preferences.keys) {
       if (!_isSupportedValue(preferences.get(key))) {
         await preferences.remove(key);
@@ -103,6 +123,14 @@ abstract final class SaveMigrationService {
           !_isStringList(preferences.get(key))) {
         await preferences.remove(key);
       }
+    }
+
+    if (AppConfig.enableSimulationModules &&
+        (preferences.getInt(SyndicateEngine.safehouseClaimKey) ?? 0) <= 0) {
+      await preferences.setInt(
+        SyndicateEngine.safehouseClaimKey,
+        DateTime.now().millisecondsSinceEpoch,
+      );
     }
 
     if (storedVersion != AppConfig.schemaVersion) {

@@ -11,6 +11,7 @@ import '../providers/heist_events_provider.dart';
 import '../providers/ingame_apps_provider.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/route_stops_provider.dart';
+import '../providers/safehouse_income_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../providers/vice_cash_provider.dart';
@@ -116,10 +117,12 @@ class _LegalScreenState extends ConsumerState<LegalScreen> {
       ..invalidate(customMapPinsProvider)
       ..invalidate(exchangeProvider)
       ..invalidate(heistEventProvider)
+      ..invalidate(completedHeistsProvider)
       ..invalidate(lifeInvaderProvider)
       ..invalidate(vaultStatsProvider)
       ..invalidate(mapFilterProvider)
       ..invalidate(routeStopsProvider)
+      ..invalidate(safehouseIncomeProvider)
       ..invalidate(sessionProfileProvider)
       ..invalidate(sessionSpoilerUnlocksProvider)
       ..invalidate(storyShieldProvider)

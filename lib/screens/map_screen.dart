@@ -2216,6 +2216,8 @@ class _PoiDetailBottomSheet extends ConsumerStatefulWidget {
 }
 
 class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
+  bool _savingCompletion = false;
+
   Widget _routeRadar(PoiDetail detail) {
     final garage = ref.watch(viceCashProvider).garage;
     final safehouse = ref.watch(
@@ -2418,32 +2420,39 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
                     ? (isGerman ? 'Als offen markieren' : 'Mark as incomplete')
                     : (isGerman ? 'Als gefunden abhaken' : 'Mark as found'),
               ),
-              onPressed: () async {
+              onPressed: _savingCompletion ? null : () async {
                 HapticFeedback.mediumImpact();
-                await ref.read(userProgressDbProvider).setPoiCompleted(
-                      poiId: detail.id,
-                      isCompleted: !isCompleted,
-                    );
-                if (!mounted) return;
-                if (isCompleted && sessionChecked.contains(detail.id)) {
+                setState(() => _savingCompletion = true);
+                try {
                   await ref
-                      .read(sessionProfileProvider.notifier)
-                      .setCardPinChecked(detail.id, false);
+                      .read(userProgressDbProvider)
+                      .setPoiCompleted(
+                        poiId: detail.id,
+                        isCompleted: !isCompleted,
+                      );
                   if (!mounted) return;
-                }
-                if (!isCompleted) {
-                  ref.read(routeStopsProvider.notifier).removeStop(detail.id);
-                  if (AppConfig.enableSimulationModules) {
-                    await ref.read(exchangeProvider.notifier).applyMilestone(
-                          milestone: MarketMilestone.pin,
-                          title: detail.title.resolve('de'),
-                        );
+                  if (isCompleted && sessionChecked.contains(detail.id)) {
+                    await ref
+                        .read(sessionProfileProvider.notifier)
+                        .setCardPinChecked(detail.id, false);
                     if (!mounted) return;
                   }
+                  if (!isCompleted) {
+                    ref.read(routeStopsProvider.notifier).removeStop(detail.id);
+                    if (AppConfig.enableSimulationModules) {
+                      await ref.read(exchangeProvider.notifier).applyMilestone(
+                            milestone: MarketMilestone.pin,
+                            title: detail.title.resolve('de'),
+                          );
+                      if (!mounted) return;
+                    }
+                  }
+                  await ref
+                      .read(sessionProfileProvider.notifier)
+                      .setRecentPin(detail.id, !isCompleted);
+                } finally {
+                  if (mounted) setState(() => _savingCompletion = false);
                 }
-                await ref
-                    .read(sessionProfileProvider.notifier)
-                    .setRecentPin(detail.id, !isCompleted);
               },
             ),
           ],

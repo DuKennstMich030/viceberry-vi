@@ -63,6 +63,7 @@ class RoutePoint {
 
 abstract final class SyndicateEngine {
   static const int maxAccrualMs = 86400000;
+  static const String safehouseClaimKey = 'syndicate_safehouse_claim_ms';
   static const int maxTickerEntries = 50;
   static const double minMarketPrice = 0.01;
   static const double maxMarketPrice = 1000000;
