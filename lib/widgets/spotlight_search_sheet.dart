@@ -6,7 +6,6 @@ import '../app.dart';
 import '../providers/database_providers.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/session_profile_provider.dart';
-import '../providers/story_shield_provider.dart';
 import '../screens/ammu_nation_screen.dart' show weaponSearchEntries;
 import '../screens/home_hub_screen.dart' show HubAction;
 import '../screens/vehicle_catalog_screen.dart' show vehicleSearchEntries;
@@ -117,6 +116,32 @@ class SpotlightSearchSheet extends ConsumerStatefulWidget {
 class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
   static const int _perKind = 6;
 
+  /// Synonyme, die eine ganze Kategorie aufrufen.
+  static const Map<String, SpotlightKind> _synonyms = {
+    'auto': SpotlightKind.vehicle,
+    'autos': SpotlightKind.vehicle,
+    'wagen': SpotlightKind.vehicle,
+    'car': SpotlightKind.vehicle,
+    'cars': SpotlightKind.vehicle,
+    'fahrzeug': SpotlightKind.vehicle,
+    'fahrzeuge': SpotlightKind.vehicle,
+    'vehicle': SpotlightKind.vehicle,
+    'vehicles': SpotlightKind.vehicle,
+    'waffe': SpotlightKind.weapon,
+    'waffen': SpotlightKind.weapon,
+    'gun': SpotlightKind.weapon,
+    'guns': SpotlightKind.weapon,
+    'weapon': SpotlightKind.weapon,
+    'weapons': SpotlightKind.weapon,
+    'arsenal': SpotlightKind.weapon,
+    'tresor': SpotlightKind.code,
+    'tresore': SpotlightKind.code,
+    'safe': SpotlightKind.code,
+    'safes': SpotlightKind.code,
+  };
+
+  SpotlightKind? _kindFilter;
+
   final TextEditingController _controller = TextEditingController();
   late final List<SpotlightHit> _index;
   String _query = '';
@@ -135,17 +160,10 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
 
   List<SpotlightHit> _buildIndex() {
     final lang = ref.read(appLocaleProvider).languageCode;
-    final shield = ref.read(storyShieldProvider);
-    final unlocks = ref.read(sessionSpoilerUnlocksProvider);
     final bundle = ref.read(importedCatalogBundleProvider);
     final hits = <SpotlightHit>[];
 
-    bool visible(String id, int chapter, int tier) =>
-        shield.isVisible(storyChapter: chapter, spoilerTier: tier) ||
-        unlocks.contains(id);
-
     for (final poi in bundle.pois) {
-      if (!visible(poi.id, poi.storyChapter, poi.spoilerTier)) continue;
       hits.add(
         SpotlightHit(
           kind: SpotlightKind.pin,
@@ -160,7 +178,6 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
       );
     }
     for (final code in bundle.safeCodes) {
-      if (!visible(code.id, code.storyChapter, code.spoilerTier)) continue;
       final codes = code.combinations.map((c) => c.code).join(' ');
       hits.add(
         SpotlightHit(
@@ -197,10 +214,6 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
       );
     }
     for (final t in bundle.checklist.trophies) {
-      final hidden = t.isSecret &&
-          !t.isVisibleForChapter(shield.maxStoryChapter) &&
-          !unlocks.contains(t.id);
-      if (hidden) continue;
       hits.add(
         SpotlightHit(
           kind: SpotlightKind.trophy,
@@ -214,7 +227,6 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
       );
     }
     for (final c in bundle.cheats) {
-      if (!visible(c.id, c.storyChapter, c.spoilerTier)) continue;
       hits.add(
         SpotlightHit(
           kind: SpotlightKind.cheat,
@@ -252,9 +264,19 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
         .where((t) => t.isNotEmpty)
         .toList();
     if (tokens.isEmpty) return const <SpotlightHit>[];
-    return _index
-        .where((hit) => tokens.every(hit.haystack.contains))
-        .toList(growable: false);
+    return _index.where((hit) {
+      return tokens.every(
+        (t) => hit.haystack.contains(t) || _synonyms[t] == hit.kind,
+      );
+    }).toList(growable: false);
+  }
+
+  bool _showsWholeKind(String query, SpotlightKind kind) {
+    if (_kindFilter == kind) return true;
+    return query
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .any((t) => _synonyms[t] == kind);
   }
 
   @override
@@ -265,7 +287,15 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
     final trimmed = _query.trim();
     final ready =
         trimmed.length >= 2 || (trimmed.isNotEmpty && RegExp(r'\d').hasMatch(trimmed));
-    final results = ready ? _search(trimmed) : const <SpotlightHit>[];
+    final filter = _kindFilter;
+    final browsing = filter != null && !ready;
+    final results = browsing
+        ? _index.where((h) => h.kind == filter).toList(growable: false)
+        : ready
+            ? _search(trimmed)
+                .where((h) => filter == null || h.kind == filter)
+                .toList(growable: false)
+            : const <SpotlightHit>[];
     final viewInsets = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -298,7 +328,7 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
               ),
             ),
             Expanded(
-              child: !ready
+              child: !ready && !browsing
                   ? _buildOverview(accent)
                   : results.isEmpty
                       ? const Center(
@@ -311,11 +341,23 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
                             ),
                           ),
                         )
-                      : _buildResults(results, accent),
+                      : _buildResults(results, accent, trimmed),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _kindChip(SpotlightKind kind, int count, Color accent) {
+    return ChoiceChip(
+      avatar: Icon(kind.icon, size: 16, color: accent),
+      label: Text('$count ${kind.label}'),
+      selected: _kindFilter == kind,
+      onSelected: (selected) {
+        HapticFeedback.selectionClick();
+        setState(() => _kindFilter = selected ? kind : null);
+      },
     );
   }
 
@@ -337,18 +379,36 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
           runSpacing: 8,
           children: [
             for (final kind in SpotlightKind.values)
-              Chip(
-                avatar: Icon(kind.icon, size: 16, color: accent),
-                label: Text('${counts[kind] ?? 0} ${kind.label}'),
-              ),
+              _kindChip(kind, counts[kind] ?? 0, accent),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildResults(List<SpotlightHit> results, Color accent) {
-    final children = <Widget>[];
+  Widget _buildResults(
+    List<SpotlightHit> results,
+    Color accent,
+    String query,
+  ) {
+    final counts = <SpotlightKind, int>{};
+    for (final hit in _index) {
+      counts[hit.kind] = (counts[hit.kind] ?? 0) + 1;
+    }
+    final children = <Widget>[
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final kind in SpotlightKind.values)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: _kindChip(kind, counts[kind] ?? 0, accent),
+              ),
+          ],
+        ),
+      ),
+    ];
     for (final kind in SpotlightKind.values) {
       final group = results.where((h) => h.kind == kind).toList();
       if (group.isEmpty) continue;
@@ -371,7 +431,8 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
           ),
         ),
       );
-      for (final hit in group.take(_perKind)) {
+      final all = _showsWholeKind(query, kind);
+      for (final hit in all ? group : group.take(_perKind)) {
         children.add(
           ListTile(
             dense: true,
@@ -385,7 +446,7 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
           ),
         );
       }
-      if (group.length > _perKind) {
+      if (!all && group.length > _perKind) {
         children.add(
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),

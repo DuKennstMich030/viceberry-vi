@@ -181,17 +181,17 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                   onChanged: (tab) => setState(() => _savesTab = tab),
                   tabs: [
                     HubTab(
-                      label: 'Saves & Story',
+                      label: 'Saves',
                       icon: Icons.save_outlined,
                       child: const SavesStoryScreen(),
                     ),
                     HubTab(
-                      label: 'Heist-Planer',
+                      label: 'Heists',
                       icon: Icons.account_balance_wallet_outlined,
                       child: HeistPlannerScreen(onNavigate: _navigateFromHub),
                     ),
                     const HubTab(
-                      label: 'Vice Empire',
+                      label: 'Empire',
                       icon: Icons.nightlife_outlined,
                       child: ViceEmpireScreen(),
                     ),

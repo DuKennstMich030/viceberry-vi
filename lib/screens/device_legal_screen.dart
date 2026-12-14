@@ -229,6 +229,21 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
     }
   }
 
+  static const String _actionsUrl =
+      'https://github.com/DuKennstMich030/viceberry-vi/actions';
+  static const String _webAppUrl =
+      'https://dukennstmich030.github.io/viceberry-vi/';
+
+  Future<void> _copyLink(String url, String message) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(ClipboardData(text: url));
+    if (!mounted) return;
+    HapticFeedback.lightImpact();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _checkForUpdates() async {
     if (_isCheckingUpdate) return;
     setState(() => _isCheckingUpdate = true);
@@ -240,8 +255,8 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
           'Alles aktuell: Version ${AppConfig.appVersion}.',
         UpdateStatus.updateAvailable =>
           'Update verfügbar: ${result.remoteVersion} (installiert: '
-              '${AppConfig.appVersion}). Lade die neue APK aus GitHub Actions '
-              'und installiere sie direkt über die App.',
+              '${AppConfig.appVersion}). Lade die neue APK von '
+              '$_actionsUrl (Link über „Actions-Link kopieren“).',
         UpdateStatus.ahead =>
           'Dev-Build ${AppConfig.appVersion} ist neuer als main '
               '(${result.remoteVersion}).',
@@ -565,6 +580,50 @@ class _DeviceLegalScreenState extends ConsumerState<DeviceLegalScreen> {
                   style: theme.textTheme.bodySmall,
                 ),
                 onTap: _checkForUpdates,
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.open_in_new,
+                  color: PalmGridTheme.oceanAccent,
+                ),
+                title: Text(
+                  isGerman
+                      ? 'Actions-Link kopieren (neueste APK)'
+                      : 'Copy Actions link (latest APK)',
+                  style: theme.textTheme.titleMedium,
+                ),
+                subtitle: Text(
+                  _actionsUrl,
+                  style: theme.textTheme.bodySmall,
+                ),
+                onTap: () => _copyLink(
+                  _actionsUrl,
+                  isGerman
+                      ? 'Actions-Link kopiert – im Browser einfügen.'
+                      : 'Actions link copied – paste it in your browser.',
+                ),
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.phone_iphone,
+                  color: PalmGridTheme.oceanAccent,
+                ),
+                title: Text(
+                  isGerman
+                      ? 'Web-App-Link für iPhone/Crew kopieren'
+                      : 'Copy web app link for iPhone/crew',
+                  style: theme.textTheme.titleMedium,
+                ),
+                subtitle: Text(
+                  _webAppUrl,
+                  style: theme.textTheme.bodySmall,
+                ),
+                onTap: () => _copyLink(
+                  _webAppUrl,
+                  isGerman
+                      ? 'Web-App-Link kopiert – an iPhone/Crew senden!'
+                      : 'Web app link copied – send it to your crew!',
+                ),
               ),
             ],
           ),

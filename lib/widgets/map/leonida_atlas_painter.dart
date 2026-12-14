@@ -107,8 +107,7 @@ class LeonidaAtlasPainter extends CustomPainter {
   }
 
   /// Stadtblöcke: Lücken zwischen den Rechtecken bilden das Straßennetz.
-  void _drawCompassRose(Canvas canvas, Offset mapPosition) {
-    final center = _screen(mapPosition.dx, mapPosition.dy);
+  void _drawCompassRose(Canvas canvas, Offset center) {
     final radius = 23.0;
     canvas.drawCircle(
       center,
@@ -499,16 +498,16 @@ class LeonidaAtlasPainter extends CustomPainter {
       _bridge(canvas, bridge);
     }
 
-    _drawCompassRose(canvas, const Offset(905, 585));
+    _drawCompassRose(canvas, Offset(36, size.height - 96));
 
     _label(canvas, 'Vice Beach', const Offset(850, 170), size: 14, major: true);
     _label(canvas, 'Ocean Drive', const Offset(852, 430), size: 11, major: true);
     _label(canvas, 'Downtown Vice', const Offset(440, 470), size: 12, major: true);
-    _label(canvas, 'Port Vice', const Offset(660, 715), size: 12, major: true);
+    _label(canvas, 'Port Vice', const Offset(690, 760), size: 12, major: true);
     _label(canvas, 'Grassrivers', const Offset(300, 745), size: 12, major: true);
     _label(canvas, 'Ambrosia', const Offset(285, 190), size: 12, major: true);
     _label(canvas, 'Leonida Keys', const Offset(330, 1000), size: 11, major: true);
-    _label(canvas, 'STARFISH ISLAND', const Offset(627, 530), size: 8);
+    _label(canvas, 'STARFISH ISLAND', const Offset(612, 505), size: 8);
     _label(canvas, 'BISCAYNE BAY', const Offset(655, 335), size: 8);
     _label(canvas, 'ATLANTIC OCEAN', const Offset(915, 330), size: 9);
     _label(canvas, 'GULF OF LEONIDA', const Offset(240, 915), size: 8);

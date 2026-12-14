@@ -18,9 +18,26 @@ import 'crew_qr.dart';
 import 'daily_contracts_card.dart';
 
 class ViceIdCard extends ConsumerWidget {
-  const ViceIdCard({super.key});
+  const ViceIdCard({
+    this.onTapGarage,
+    this.onTapArsenal,
+    this.onTapMap,
+    this.onTapCodex,
+    super.key,
+  });
 
-  static Future<void> show(BuildContext context) {
+  final VoidCallback? onTapGarage;
+  final VoidCallback? onTapArsenal;
+  final VoidCallback? onTapMap;
+  final VoidCallback? onTapCodex;
+
+  static Future<void> show(
+    BuildContext context, {
+    VoidCallback? onTapGarage,
+    VoidCallback? onTapArsenal,
+    VoidCallback? onTapMap,
+    VoidCallback? onTapCodex,
+  }) {
     return showModalBottomSheet<void>(
       context: context,
       backgroundColor: PalmGridTheme.surfaceBg,
@@ -28,8 +45,21 @@ class ViceIdCard extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => const ViceIdCard(),
+      builder: (_) => ViceIdCard(
+        onTapGarage: onTapGarage,
+        onTapArsenal: onTapArsenal,
+        onTapMap: onTapMap,
+        onTapCodex: onTapCodex,
+      ),
     );
+  }
+
+  VoidCallback? _closeAnd(BuildContext context, VoidCallback? action) {
+    if (action == null) return null;
+    return () {
+      Navigator.of(context).pop();
+      action();
+    };
   }
 
   String _formatDuration(Duration duration) {
@@ -413,6 +443,7 @@ class ViceIdCard extends ConsumerWidget {
                       label: isGerman ? 'Pins gefunden' : 'Pins found',
                       value: '${foundIds.length} / ${pois.length}',
                       accent: accent,
+                      onTap: _closeAnd(context, onTapMap),
                     ),
                   ),
                 ],
@@ -426,6 +457,7 @@ class ViceIdCard extends ConsumerWidget {
                       label: isGerman ? 'Safes geknackt' : 'Safes cracked',
                       value: '$foundSafes / $safeCodesTotal',
                       accent: accent,
+                      onTap: _closeAnd(context, onTapCodex),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -448,6 +480,7 @@ class ViceIdCard extends ConsumerWidget {
                       label: 'Fahrzeuge',
                       value: 'Garage: ${cash.garage.length}/$garageSize',
                       accent: accent,
+                      onTap: _closeAnd(context, onTapGarage),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -457,12 +490,11 @@ class ViceIdCard extends ConsumerWidget {
                       label: 'Waffen',
                       value: 'Arsenal: ${cash.arsenal.length}/$arsenalSize',
                       accent: accent,
+                      onTap: _closeAnd(context, onTapArsenal),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              const DailyContractsCard(),
               const SizedBox(height: 14),
               Row(
                 children: [
@@ -503,6 +535,8 @@ class ViceIdCard extends ConsumerWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
+              const DailyContractsCard(),
               const SizedBox(height: 16),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
@@ -592,8 +626,10 @@ class _IdCardStat extends StatelessWidget {
     required this.label,
     required this.value,
     required this.accent,
+    this.onTap,
   });
 
+  final VoidCallback? onTap;
   final IconData icon;
   final String label;
   final String value;
@@ -601,14 +637,23 @@ class _IdCardStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Material(
+      color: PalmGridTheme.surfaceElevated,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: PalmGridTheme.borderSubtle),
+      ),
+      child: InkWell(
+        onTap: onTap == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onTap!();
+              },
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
       height: 100,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: PalmGridTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: PalmGridTheme.borderSubtle),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -627,6 +672,8 @@ class _IdCardStat extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
+      ),
+        ),
       ),
     );
   }

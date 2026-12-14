@@ -942,6 +942,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       height: 38,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.only(right: 56),
                         children: [
                           _quickFilterChip(
                             label: isGerman ? 'Alle' : 'All',

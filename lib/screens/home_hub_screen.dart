@@ -316,7 +316,13 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
       color: Colors.black.withValues(alpha: 0.42),
       borderRadius: BorderRadius.circular(13),
       child: InkWell(
-        onTap: () => ViceIdCard.show(context),
+        onTap: () => ViceIdCard.show(
+          context,
+          onTapGarage: () => widget.onNavigate(HubAction.vehicleCatalog),
+          onTapArsenal: () => widget.onNavigate(HubAction.arsenal),
+          onTapMap: () => widget.onNavigate(HubAction.map),
+          onTapCodex: () => widget.onNavigate(HubAction.codes),
+        ),
         onLongPress: _openPlayerCockpit,
         borderRadius: BorderRadius.circular(13),
         child: Container(
