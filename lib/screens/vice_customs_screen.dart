@@ -270,8 +270,10 @@ class _VehicleBlueprintPreview extends StatelessWidget {
             borderRadius: BorderRadius.circular(9),
             child: SizedBox(
               height: 82,
-              child: CustomPaint(
-                painter: VehicleBlueprintPainter(kind: kind, color: color),
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: VehicleBlueprintPainter(kind: kind, color: color),
+                ),
               ),
             ),
           ),

@@ -2,12 +2,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../screens/code_vault_screen.dart' show favoriteCodeIdsProvider;
+import '../services/syndicate_engine.dart';
 import '../utils/vehicle_stats.dart';
 import 'database_providers.dart';
+import 'heist_events_provider.dart';
 import 'map_filter_provider.dart';
 import 'overall_progress_provider.dart';
 import 'session_profile_provider.dart';
 import 'vice_cash_provider.dart';
+import 'vice_empire_provider.dart';
 
 /// Gefundene Karten-Pins (SQLite + Session), strikt auf den aktuellen
 /// Katalog begrenzt – einzige Quelle für Hub, Crew-Pass, Karte und Taktik-Suche.
@@ -121,5 +124,31 @@ final globalCountersProvider = Provider<GlobalCounters>((ref) {
     trophiesTotal: trophies.length,
     progressPercent: progress.percentage,
     balance: cash.balance,
+  );
+});
+
+final syndicateRankProvider = Provider<SyndicateRank>((ref) {
+  final counters = ref.watch(globalCountersProvider);
+  final progress = ref.watch(overallProgressProvider);
+  final missionIds = <String>{
+    for (final mission in ref.watch(missionsCatalogProvider)) mission.id,
+  };
+  final missions = (ref.watch(completedMissionIdsProvider).valueOrNull ??
+          const <String>{})
+      .intersection(missionIds)
+      .length;
+  final otherCompleted = (progress.completedCount -
+          counters.pinsFound -
+          counters.trophiesUnlocked -
+          missions)
+      .clamp(0, progress.totalCount)
+      .toInt();
+  return SyndicateEngine.rankFromProgress(
+    pins: counters.pinsFound,
+    missions: missions,
+    tasks: otherCompleted,
+    races: ref.watch(viceEmpireProvider).raceWins,
+    heists: ref.watch(completedHeistsProvider),
+    trophies: counters.trophiesUnlocked,
   );
 });

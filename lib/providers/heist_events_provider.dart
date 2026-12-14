@@ -65,6 +65,7 @@ class HeistEventNotifier extends Notifier<HeistEvent?> {
     required int netProfit,
     required bool executed,
   }) async {
+    if (executed) ref.read(completedHeistsProvider);
     final event = HeistEvent(
       target: target,
       netProfit: netProfit,
@@ -75,8 +76,32 @@ class HeistEventNotifier extends Notifier<HeistEvent?> {
     await ref
         .read(sharedPreferencesProvider)
         .setString(_key, jsonEncode(event.toJson()));
+    if (executed) {
+      await ref.read(completedHeistsProvider.notifier).record();
+    }
   }
 }
 
 final heistEventProvider =
     NotifierProvider<HeistEventNotifier, HeistEvent?>(HeistEventNotifier.new);
+
+class CompletedHeistsNotifier extends Notifier<int> {
+  static const String _key = 'syndicate_completed_heists';
+
+  @override
+  int build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final saved = prefs.getInt(_key);
+    if (saved != null) return saved.clamp(0, 1000000).toInt();
+    final last = HeistEvent.tryParse(prefs.getString('heist_last_event'));
+    return last != null && last.executed ? 1 : 0;
+  }
+
+  Future<void> record() async {
+    state = (state + 1).clamp(0, 1000000).toInt();
+    await ref.read(sharedPreferencesProvider).setInt(_key, state);
+  }
+}
+
+final completedHeistsProvider =
+    NotifierProvider<CompletedHeistsNotifier, int>(CompletedHeistsNotifier.new);

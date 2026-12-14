@@ -17,6 +17,7 @@ import '../providers/route_stops_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../providers/vice_cash_provider.dart';
+import '../services/syndicate_engine.dart';
 import '../utils/route_radar.dart';
 import '../utils/vehicle_stats.dart';
 import '../widgets/map/atlas_pin_layer.dart';
@@ -384,17 +385,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final tunedVehicle = chosenVehicle.tuned(
       tuning[chosenVehicle.name] ?? VehicleTuning.stock,
     );
-    var distance = 0.0;
-    var previous = safehouse.point;
-    for (final stop in stops) {
-      distance += (stop - previous).distance * kKmPerMapUnit * 1.25;
-      previous = stop;
-    }
-    final averageSpeed = math.max(1, tunedVehicle.topSpeedKmh * 0.45);
+    final distance = SyndicateEngine.routeDistanceKm([
+      RoutePoint(safehouse.point.dx, safehouse.point.dy),
+      for (final stop in stops) RoutePoint(stop.dx, stop.dy),
+    ]);
     return _MapRouteSummary(
       stopCount: stops.length,
       distanceKm: distance,
-      minutes: stops.isEmpty ? 0 : distance / averageSpeed * 60,
+      minutes: SyndicateEngine.travelMinutes(distance, tunedVehicle.topSpeedKmh * 0.45),
       vehicleName: tunedVehicle.name,
     );
   }
@@ -2040,15 +2038,12 @@ class _RoutePlannerBottomSheetState
       stopDetails.add(detail);
       points.add(Offset(detail.x, detail.y));
     }
-    var distanceKm = 0.0;
-    var previous = safehouse.point;
-    for (final point in points) {
-      distanceKm += (point - previous).distance * kKmPerMapUnit * 1.25;
-      previous = point;
-    }
-    final minutes = points.isEmpty
-        ? 0.0
-        : distanceKm / (vehicle.topSpeedKmh * 0.45) * 60;
+    final distanceKm = SyndicateEngine.routeDistanceKm([
+      RoutePoint(safehouse.point.dx, safehouse.point.dy),
+      for (final point in points) RoutePoint(point.dx, point.dy),
+    ]);
+    final minutes =
+        SyndicateEngine.travelMinutes(distanceKm, vehicle.topSpeedKmh * 0.45);
     final available = <PoiIndexEntry>[
       for (final poi in pois)
         if (!found.contains(poi.id) &&

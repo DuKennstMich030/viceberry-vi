@@ -1,0 +1,134 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import 'package:palmgrid_guide/config/app_config.dart';
+import 'package:palmgrid_guide/services/backup_service.dart';
+import 'package:palmgrid_guide/services/save_migration_service.dart';
+import 'package:palmgrid_guide/services/syndicate_engine.dart';
+
+Future<SharedPreferencesWithCache> preferences(Map<String, Object> values) async {
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.withData(values);
+  return SharedPreferencesWithCache.create(
+    cacheOptions: const SharedPreferencesWithCacheOptions(),
+  );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('schema migration tolerates missing and incorrectly typed values', () async {
+    final prefs = await preferences({
+      'viceberry_storage_schema_version': 'wrong',
+      'vice_cash_balance': 'wrong',
+      'imported_json_data_package_v1': 'null',
+      'session_player_name': 'Crew',
+    });
+    await SaveMigrationService.migrate(prefs);
+    expect(prefs.getInt(SaveMigrationService.schemaVersionKey), AppConfig.schemaVersion);
+    expect(prefs.containsKey('vice_cash_balance'), isFalse);
+    expect(prefs.containsKey('imported_json_data_package_v1'), isFalse);
+    expect(prefs.getString('session_player_name'), 'Crew');
+    expect(prefs.containsKey('session_active_safehouse'), isFalse);
+  });
+
+  test('schema migration discards corrupt imported JSON', () async {
+    final prefs = await preferences({'imported_json_data_package_v1': '{broken'});
+    await SaveMigrationService.migrate(prefs);
+    expect(prefs.containsKey('imported_json_data_package_v1'), isFalse);
+  });
+
+  test('backup round trip validates checksum and rejects tampering', () async {
+    final prefs = await preferences({'vice_cash_balance': 250});
+    final service = BackupService(prefs);
+    final backup = await service.exportProgressJson();
+    await prefs.setInt('vice_cash_balance', 20);
+    await service.importProgressJson(backup);
+    expect(prefs.getInt('vice_cash_balance'), 250);
+    final decoded = jsonDecode(backup) as Map<String, dynamic>;
+    (decoded['data'] as Map<String, dynamic>)['vice_cash_balance'] = 999;
+    await expectLater(
+      service.importProgressJson(jsonEncode(decoded)),
+      throwsA(isA<FormatException>()),
+    );
+    expect(prefs.getInt('vice_cash_balance'), 250);
+    await expectLater(service.importProgressJson('{broken'), throwsFormatException);
+  });
+
+  test('rank clamps XP and progress', () {
+    final low = SyndicateEngine.rankForXp(-100);
+    final high = SyndicateEngine.rankForXp(999999999);
+    expect(low.level, 1);
+    expect(low.progress, 0);
+    expect(high.level, 50);
+    expect(high.progress, 1);
+    expect(SyndicateEngine.rankForXp(155).progress, closeTo(0.55, 0.0001));
+    expect(SyndicateEngine.rankFromProgress(pins: -10).level, 1);
+  });
+
+  test('safehouse payout handles clock skew, elapsed time and 24-hour cap', () {
+    int payout(int now) => SyndicateEngine.safehousePayout(
+          unlockedSafehouses: 2,
+          hourlyRatePerSafehouse: 100,
+          lastClaimEpochMs: 100000000,
+          nowMs: now,
+        );
+    expect(payout(99999999), 0);
+    expect(payout(100000000), 0);
+    expect(payout(103600000), 200);
+    expect(payout(100000000 + 86400000), 4800);
+    expect(payout(100000000 + 86400000 * 10), 4800);
+  });
+
+  test('market values remain finite and ticker is capped', () {
+    for (final value in [double.nan, double.infinity, -double.infinity, -5.0, 0.0, 1e100]) {
+      for (final base in [double.nan, double.infinity, -1.0, 100.0]) {
+        final price = SyndicateEngine.marketPriceAfterMilestone(
+          price: value,
+          basePrice: base,
+          symbol: 'AMMU',
+          milestone: MarketMilestone.heist,
+        );
+        expect(price.isFinite, isTrue);
+        expect(price, greaterThan(0));
+        expect(price, lessThanOrEqualTo(SyndicateEngine.maxMarketPrice));
+      }
+    }
+    expect(SyndicateEngine.trimTicker(List<int>.generate(100, (i) => i)).length, 50);
+    expect(SyndicateEngine.marketHeadline(MarketMilestone.heist, 'Test'), contains('AMMU'));
+  });
+
+  test('heist simulation bounds payout and risk', () {
+    for (final tier in CrewTier.values) {
+      final result = SyndicateEngine.simulateHeist(
+        baseLoot: 100000,
+        grossMultiplier: 1.15,
+        bonusPercent: 10,
+        fixedCosts: 1000,
+        expenseRate: 0.18,
+        crewShare: 1000,
+        crew: {for (final role in CrewRole.values) role: tier},
+        assault: true,
+      );
+      expect(result.riskPercent, inInclusiveRange(0, 100));
+      expect(result.totalCutPercent, inInclusiveRange(0, 95));
+      expect(result.netPayout, greaterThanOrEqualTo(0));
+      expect(result.netPayout.isFinite, isTrue);
+    }
+  });
+
+  test('route uses all stops and falls back for invalid speed', () {
+    final km = SyndicateEngine.routeDistanceKm(const [
+      RoutePoint(0, 0),
+      RoutePoint(100, 0),
+      RoutePoint(100, 100),
+    ]);
+    expect(km, closeTo(15, 0.0001));
+    expect(SyndicateEngine.travelMinutes(km, double.nan), closeTo(18, 0.0001));
+    expect(SyndicateEngine.routeDistanceKm(const []), 0);
+  });
+}

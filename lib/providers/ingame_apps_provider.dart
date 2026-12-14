@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/syndicate_engine.dart';
 import 'database_providers.dart';
 
 /// Rang-Leiter des „Neon Vault Cracker“ (nach geknackten Tresoren).
@@ -120,7 +121,7 @@ class LifeInvaderState {
 class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
   static const String _stalkedKey = 'lifeinvader_stalked_ids';
   static const String _postsKey = 'lifeinvader_user_posts';
-  static const int maxPosts = 50;
+  static const int maxPosts = SyndicateEngine.maxTickerEntries;
 
   Timer? _persistTimer;
 
@@ -143,7 +144,7 @@ class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
         // Beschädigte Daten werden verworfen.
       }
     }
-    final cappedPosts = posts.take(maxPosts).toList(growable: false);
+    final cappedPosts = SyndicateEngine.trimTicker(posts);
     if (cappedPosts.length != posts.length) {
       _schedulePostPersistence(cappedPosts);
     }
@@ -189,12 +190,13 @@ class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
         timestampMillis: DateTime.now().millisecondsSinceEpoch,
       ),
       ...state.userPosts,
-    ].take(maxPosts).toList(growable: false);
+    ];
+    final cappedPosts = SyndicateEngine.trimTicker(posts);
     state = LifeInvaderState(
       stalkedIds: state.stalkedIds,
-      userPosts: List<LifeInvaderUserPost>.unmodifiable(posts),
+      userPosts: List<LifeInvaderUserPost>.unmodifiable(cappedPosts),
     );
-    _schedulePostPersistence(posts);
+    _schedulePostPersistence(cappedPosts);
   }
 
   Future<void> deletePost(LifeInvaderUserPost post) async {

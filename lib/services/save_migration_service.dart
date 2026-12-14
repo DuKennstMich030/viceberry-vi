@@ -34,6 +34,7 @@ abstract final class SaveMigrationService {
     'vice_empire_race_wins': _isInt,
     'vice_empire_race_starts': _isInt,
     'heist_last_event': _isString,
+    'syndicate_completed_heists': _isInt,
     'session_player_name': _isString,
     'session_character_focus': _isString,
     'session_hub_accent_theme': _isString,

@@ -1068,7 +1068,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
     final nextTitle = nextTarget == null
         ? null
         : poiDetails[nextTarget.id]?.title.resolve('de');
-    final counters = ref.watch(globalCountersProvider);
+    final syndicateRank = ref.watch(syndicateRankProvider);
     final exchange = AppConfig.enableSimulationModules
         ? ref.watch(exchangeProvider)
         : null;
@@ -1114,7 +1114,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
                 ),
               ),
               Text(
-                counters.crewRank.title,
+                '${syndicateRank.title} · Level ${syndicateRank.level}',
                 style: TextStyle(
                   color: accent,
                   fontSize: 11,
@@ -1122,6 +1122,13 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 6),
+          LinearProgressIndicator(value: syndicateRank.progress),
+          const SizedBox(height: 3),
+          Text(
+            '${syndicateRank.xp} Syndikat-XP',
+            style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
           Wrap(

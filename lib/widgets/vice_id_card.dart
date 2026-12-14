@@ -348,9 +348,7 @@ class ViceIdCard extends ConsumerWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            isGerman
-                                ? 'CREW-PASS'
-                                : 'CREW PASS',
+                            'Crew-Pass · ${AppConfig.appName}',
                             style: TextStyle(
                               color: accent,
                               fontWeight: FontWeight.w900,

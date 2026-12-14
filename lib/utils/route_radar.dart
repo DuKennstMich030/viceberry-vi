@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../services/syndicate_engine.dart';
 import 'vehicle_stats.dart';
 
 /// Ausgangspunkt der GPS-Route (Karten-Koordinaten 0..1000).
@@ -67,13 +68,16 @@ RouteInfo computeRoute({
   final base = vehicle ?? (owned.isEmpty ? kRentalCar : owned.first);
   final chosen = base.tuned(tuning[base.name] ?? VehicleTuning.stock);
   // Straßen sind kurvig (+25 %); Stadtdurchschnitt ≈ 45 % der Höchstgeschwindigkeit.
-  final km = best * kKmPerMapUnit * 1.25;
+  final km = SyndicateEngine.routeDistanceKm([
+    RoutePoint(hub.point.dx, hub.point.dy),
+    RoutePoint(target.dx, target.dy),
+  ]);
   final avgKmh = chosen.topSpeedKmh * 0.45;
   return RouteInfo(
     hub: hub,
     target: target,
     km: km,
-    minutes: km / avgKmh * 60,
+    minutes: SyndicateEngine.travelMinutes(km, avgKmh),
     vehicleName: chosen.name,
   );
 }
