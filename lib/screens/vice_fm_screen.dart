@@ -428,7 +428,7 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
                   children: [
                     Icon(Icons.graphic_eq, color: accent),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'OFFLINE · TUNER',
                       style: TextStyle(
                         color: accent,
