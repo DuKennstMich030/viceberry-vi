@@ -217,8 +217,8 @@ class LeonidaAtlasPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = const Color(0xFF6FB6C4).withValues(alpha: 0.2);
-    const depths = <double, String>{1.06: '-10 m', 1.13: '-40 m', 1.22: '-120 m'};
-    depths.forEach((scale, label) {
+    const depths = <(double, String)>[(1.06, '-10 m'), (1.13, '-40 m'), (1.22, '-120 m')];
+    for (final (scale, label) in depths) {
       final ring = <Offset>[
         for (final point in _mainland)
           Offset(
@@ -237,7 +237,7 @@ class LeonidaAtlasPainter extends CustomPainter {
         Offset(center.dx + (150 - center.dx) * scale, center.dy + (700 - center.dy) * scale),
         size: 7,
       );
-    });
+    }
   }
 
   void _drawCityNetwork(Canvas canvas) {
