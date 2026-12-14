@@ -387,7 +387,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // 2. Platin-Trophäen (55 Trophäen, 0 verpassbar)
+  // 2. Trophäen (Platin, Gold, Silber, Bronze – 0 verpassbar)
   // ---------------------------------------------------------------------------
 
   Widget _buildTrophiesView(String lang, bool isGerman) {
@@ -494,7 +494,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // 3. Singleplayer-Cheats (61 Cheats, *-Badge für Unbestätigt)
+  // 3. Singleplayer-Cheats (*-Badge für Unbestätigt)
   // ---------------------------------------------------------------------------
 
   Widget _buildCheatsView(String lang, bool isGerman) {

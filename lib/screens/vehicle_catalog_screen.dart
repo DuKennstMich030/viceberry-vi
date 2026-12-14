@@ -63,6 +63,11 @@ const List<_Vehicle> _vehicles = [
   _Vehicle('Buckingham Sunset Heli', _VehicleClass.helicopter, 265, 1780000, 70, 58, 66, 60),
 ];
 
+/// Name und Klasse aller Fahrzeuge (für die Spotlight-Suche).
+List<({String name, String detail})> get vehicleSearchEntries => [
+      for (final v in _vehicles) (name: v.name, detail: v.vehicleClass.label),
+    ];
+
 class VehicleCatalogScreen extends ConsumerStatefulWidget {
   const VehicleCatalogScreen({required this.onNavigate, super.key});
 

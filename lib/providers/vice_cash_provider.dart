@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'database_providers.dart';
+import 'ingame_apps_provider.dart';
+import 'session_profile_provider.dart';
+import 'vice_empire_provider.dart';
 
 const int viceCashStartBalance = 250000;
 
@@ -116,3 +119,158 @@ class ViceCashNotifier extends Notifier<ViceCashState> {
 
 final viceCashProvider =
     NotifierProvider<ViceCashNotifier, ViceCashState>(ViceCashNotifier.new);
+
+/// Art eines Tagesauftrags – bestimmt, welcher Spiel-Zähler beobachtet wird.
+enum ContractKind { vaultCrack, raceWin, pinCheck }
+
+@immutable
+class DailyContract {
+  const DailyContract({
+    required this.kind,
+    required this.title,
+    required this.target,
+    required this.reward,
+    required this.progress,
+    required this.claimed,
+  });
+
+  final ContractKind kind;
+  final String title;
+  final int target;
+  final int reward;
+
+  /// Fortschritt seit Tagesbeginn, begrenzt auf [target].
+  final int progress;
+  final bool claimed;
+
+  bool get done => progress >= target;
+  bool get claimable => done && !claimed;
+}
+
+/// 3 tägliche „Leonida Contracts“: automatisch erkannt (Zähler-Differenz zum
+/// Tagesbeginn), per 1-Tap-Claim als Vice-Cash ausgezahlt.
+class DailyContractsNotifier extends Notifier<List<DailyContract>> {
+  static const String _dayKey = 'contracts_day';
+  static const String _baseVaultKey = 'contracts_base_vault';
+  static const String _baseRaceKey = 'contracts_base_race';
+  static const String _basePinsKey = 'contracts_base_pins';
+  static const String _claimedKey = 'contracts_claimed';
+
+  static String _today() {
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${now.year}-${two(now.month)}-${two(now.day)}';
+  }
+
+  /// Tagesabhängige Varianten (deterministisch aus dem Datum).
+  static ({int target, int reward}) _variant(ContractKind kind, String day) {
+    final seed = day.codeUnits.fold<int>(7, (a, b) => (a * 31 + b) & 0x7FFFFFFF);
+    final salt = kind.index * 17 + 3;
+    final roll = ((seed ~/ 7) + salt) % 3;
+    switch (kind) {
+      case ContractKind.vaultCrack:
+        final target = roll + 1;
+        return (target: target, reward: target * 9000 + 3000);
+      case ContractKind.raceWin:
+        final target = roll == 2 ? 2 : 1;
+        return (target: target, reward: target * 15000 + 5000);
+      case ContractKind.pinCheck:
+        final target = roll + 1;
+        return (target: target, reward: target * 4000 + 2000);
+    }
+  }
+
+  static String _title(ContractKind kind, int target) {
+    switch (kind) {
+      case ContractKind.vaultCrack:
+        return target == 1
+            ? 'Knacke 1 Tresor im Neon Vault'
+            : 'Knacke $target Tresore im Neon Vault';
+      case ContractKind.raceWin:
+        return target == 1
+            ? 'Gewinne 1 Street Race in Vice Empire'
+            : 'Gewinne $target Street Races in Vice Empire';
+      case ContractKind.pinCheck:
+        return target == 1
+            ? 'Markiere 1 Karten-Pin als erledigt'
+            : 'Markiere $target Karten-Pins als erledigt';
+    }
+  }
+
+  int _current(ContractKind kind) {
+    switch (kind) {
+      case ContractKind.vaultCrack:
+        return ref.watch(vaultStatsProvider.select((v) => v.totalCracks));
+      case ContractKind.raceWin:
+        return ref.watch(viceEmpireProvider.select((v) => v.raceWins));
+      case ContractKind.pinCheck:
+        return ref.watch(
+          sessionProfileProvider.select((v) => v.checkedCardPins.length),
+        );
+    }
+  }
+
+  String _baseKey(ContractKind kind) => switch (kind) {
+        ContractKind.vaultCrack => _baseVaultKey,
+        ContractKind.raceWin => _baseRaceKey,
+        ContractKind.pinCheck => _basePinsKey,
+      };
+
+  @override
+  List<DailyContract> build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final today = _today();
+    final current = {
+      for (final kind in ContractKind.values) kind: _current(kind),
+    };
+    if (prefs.getString(_dayKey) != today) {
+      prefs.setString(_dayKey, today);
+      prefs.setStringList(_claimedKey, const <String>[]);
+      for (final kind in ContractKind.values) {
+        prefs.setInt(_baseKey(kind), current[kind]!);
+      }
+    }
+    final claimed = prefs.getStringList(_claimedKey) ?? const <String>[];
+    return [
+      for (final kind in ContractKind.values)
+        () {
+          final variant = _variant(kind, today);
+          final base = prefs.getInt(_baseKey(kind)) ?? current[kind]!;
+          return DailyContract(
+            kind: kind,
+            title: _title(kind, variant.target),
+            target: variant.target,
+            reward: variant.reward,
+            progress: (current[kind]! - base).clamp(0, variant.target),
+            claimed: claimed.contains(kind.name),
+          );
+        }(),
+    ];
+  }
+
+  /// Wechselt nach Mitternacht (App läuft weiter) auf die neuen Aufträge.
+  void refreshDay() {
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (prefs.getString(_dayKey) != _today()) ref.invalidateSelf();
+  }
+
+  /// Zahlt den Bonus aus. `false`, wenn nicht abholbereit.
+  Future<bool> claim(ContractKind kind) async {
+    final contract = state.firstWhere((c) => c.kind == kind);
+    if (!contract.claimable) return false;
+    final prefs = ref.read(sharedPreferencesProvider);
+    final claimed = <String>{
+      ...(prefs.getStringList(_claimedKey) ?? const <String>[]),
+      kind.name,
+    };
+    await prefs.setStringList(_claimedKey, claimed.toList()..sort());
+    await ref.read(viceCashProvider.notifier).deposit(contract.reward);
+    ref.invalidateSelf();
+    return true;
+  }
+}
+
+final dailyContractsProvider =
+    NotifierProvider<DailyContractsNotifier, List<DailyContract>>(
+  DailyContractsNotifier.new,
+);

@@ -30,6 +30,10 @@ jobs:
           mkdir -p assets/fonts assets/sprites assets/icon
           flutter create --platforms=android --org de.dukennstmich030 --project-name viceberry .
           sed -i 's/android:label="[^"]*"/android:label="ViceBerry VI"/' android/app/src/main/AndroidManifest.xml
+          # Nativer Synth-Sound (MethodChannel viceberry/synth) statt Standard-MainActivity
+          kotlin_dir=android/app/src/main/kotlin/de/dukennstmich030/viceberry
+          mkdir -p "$kotlin_dir"
+          cp android_native/MainActivity.kt "$kotlin_dir/MainActivity.kt"
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
           sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 36/' android/app/build.gradle.kts
           cat << 'EOF' >> android/build.gradle.kts

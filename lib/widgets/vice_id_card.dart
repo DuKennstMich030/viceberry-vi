@@ -15,6 +15,7 @@ import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
 import '../services/progress_sync_service.dart';
 import 'crew_qr.dart';
+import 'daily_contracts_card.dart';
 
 class ViceIdCard extends ConsumerWidget {
   const ViceIdCard({super.key});
@@ -345,7 +346,7 @@ class ViceIdCard extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'v2.0',
+                          'v${AppConfig.appVersion}',
                           style: TextStyle(
                             color: accent,
                             fontWeight: FontWeight.w900,
@@ -461,16 +462,18 @@ class ViceIdCard extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 14),
+              const DailyContractsCard(),
+              const SizedBox(height: 14),
               Row(
                 children: [
-                  CrewQrBlock(data: '$kViceBerryWebUrl|$syncCode'),
+                  const CrewQrBlock(data: kViceBerryWebUrl),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Crew-QR-Pass',
+                          'Vice-ID QR-Code',
                           style: TextStyle(
                             color: accent,
                             fontWeight: FontWeight.w900,
@@ -478,14 +481,14 @@ class ViceIdCard extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${progress.percentage} % · Web-Link & Fortschritts-Code',
+                          '${progress.percentage} % · Kamera-scannbarer Web-Link',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         const SizedBox(height: 6),
                         OutlinedButton.icon(
                           onPressed: () => showCrewQrDialog(
                             context,
-                            data: '$kViceBerryWebUrl|$syncCode',
+                            data: kViceBerryWebUrl,
                             playerName: profile.playerName.isEmpty
                                 ? AppConfig.appName
                                 : profile.playerName,
@@ -493,7 +496,7 @@ class ViceIdCard extends ConsumerWidget {
                             accent: accent,
                           ),
                           icon: const Icon(Icons.qr_code_2),
-                          label: const Text('Crew-QR anzeigen'),
+                          label: const Text('QR vergrößern'),
                         ),
                       ],
                     ),

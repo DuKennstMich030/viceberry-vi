@@ -8,6 +8,7 @@ import '../providers/ingame_apps_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../services/ifruit_feedback_service.dart';
+import '../widgets/daily_contracts_card.dart';
 
 enum _VaultTier {
   streetSafe('Street Safe', 100, 0.44, [2, 3, 4]),
@@ -195,6 +196,8 @@ class _VaultGameScreenState extends ConsumerState<VaultGameScreen>
             style: TextStyle(color: accent, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
+          const DailyContractsCard(),
+          const SizedBox(height: 12),
           SegmentedButton<_VaultTier>(
             showSelectedIcon: false,
             segments: [
@@ -308,10 +311,17 @@ class _VaultStat extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: 2),
           Text(
             value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(color: accent, fontWeight: FontWeight.w800),
           ),
         ],

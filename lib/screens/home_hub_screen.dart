@@ -16,6 +16,7 @@ import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../services/ifruit_feedback_service.dart';
+import '../widgets/spotlight_search_sheet.dart';
 import '../widgets/vice_id_card.dart';
 import 'lifeinvader_screen.dart';
 
@@ -35,6 +36,7 @@ enum HubAction {
   vaultCracker,
   exchange,
   vehicleCatalog,
+  arsenal,
 }
 
 class _NextMove {
@@ -446,6 +448,52 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         ],
       ),
     ),
+    );
+  }
+
+  Widget _buildSpotlightButton() {
+    final accent = Color(
+      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+      child: Material(
+        color: Colors.black.withValues(alpha: 0.42),
+        borderRadius: BorderRadius.circular(13),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(13),
+          onTap: () => SpotlightSearchSheet.show(
+            context,
+            onNavigate: widget.onNavigate,
+          ),
+          child: Container(
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.search, size: 18, color: accent),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Spotlight – Pins, Codes, Autos, Waffen …',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -945,6 +993,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
             children: [
               _buildPhoneBar(),
               _buildStatusBar(chapter),
+              _buildSpotlightButton(),
               const Expanded(child: SizedBox.expand()),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),

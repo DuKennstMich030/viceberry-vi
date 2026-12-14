@@ -239,6 +239,11 @@ class _SilhouettePainter extends CustomPainter {
       old.scope != scope;
 }
 
+/// Name und Klasse aller Waffen (für die Spotlight-Suche).
+List<({String name, String detail})> get weaponSearchEntries => [
+      for (final w in _weapons) (name: w.name, detail: w.weaponClass.label),
+    ];
+
 class AmmuNationScreen extends ConsumerStatefulWidget {
   const AmmuNationScreen({super.key});
 

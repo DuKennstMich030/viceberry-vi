@@ -641,8 +641,8 @@
         "en": "Vice Got a Price!"
       },
       "description": {
-        "de": "Platin-Trophäe: Alle 54 übrigen Trophäen freischalten (0 verpassbare Trophäen).",
-        "en": "Platinum Trophy: Unlock all 54 other trophies (0 missable trophies)."
+        "de": "Platin-Trophäe: Alle übrigen Trophäen der Liste freischalten (0 verpassbare Trophäen).",
+        "en": "Platinum Trophy: Unlock all other trophies on the list (0 missable trophies)."
       },
       "tier": "platinum",
       "isSecret": false,
@@ -670,8 +670,8 @@
         "en": "The Truth Is Out There"
       },
       "description": {
-        "de": "Beinhaltet u. a. den Erdgeschoss-Safe im Marbelle Hotel (Crosstown, Code: 955214).",
-        "en": "Involves the ground-floor safe at the Marbelle Hotel (Crosstown, code: 955214)."
+        "de": "Silber-Trophäe: Beinhaltet u. a. den Erdgeschoss-Safe im Marbelle Hotel (Crosstown, Code: 955214).",
+        "en": "Silver Trophy: Involves the ground-floor safe at the Marbelle Hotel (Crosstown, code: 955214)."
       },
       "tier": "silver",
       "isSecret": true,

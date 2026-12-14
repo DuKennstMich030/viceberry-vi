@@ -43,7 +43,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   void _navigateFromHub(HubAction action, {String? query}) {
     final destination = switch (action) {
       HubAction.map => 1,
-      HubAction.codes => 2,
+      HubAction.codes || HubAction.arsenal => 2,
       HubAction.checklist => 3,
       HubAction.saves || HubAction.heistPlanner => 4,
       HubAction.cheats => 3,
@@ -65,6 +65,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           _customsTab = 0;
         case HubAction.vehicleCatalog:
           _customsTab = 1;
+        case HubAction.arsenal:
+          _codexTab = 1;
         case HubAction.lifeInvader:
           _lifeTab = 0;
         case HubAction.exchange:
