@@ -9,7 +9,7 @@ const String kViceBerryWebUrl = 'https://dukennstmich030.github.io/viceberry-vi/
 class CrewQrBlock extends StatelessWidget {
   const CrewQrBlock({required this.data, this.size = 96, super.key});
 
-  static const double quietZone = 12;
+  static const double quietZone = 10;
 
   final String data;
   final double size;
@@ -17,31 +17,32 @@ class CrewQrBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final qr = QrCode.encode(data);
-    final cell = ((size - quietZone * 2) / qr.size).floorToDouble();
+    final cell = ((size - quietZone * 2) / qr.size).floorToDouble().clamp(1.0, 64.0);
     final rows = <Widget>[
       for (var r = 0; r < qr.size; r++)
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var c = 0; c < qr.size; c++)
-              Container(
+              SizedBox(
                 width: cell,
                 height: cell,
-                color: qr.isDark(c, r) ? Colors.black : Colors.white,
+                child: ColoredBox(
+                  color: qr.isDark(c, r)
+                      ? const Color(0xFF000000)
+                      : const Color(0xFFFFFFFF),
+                ),
               ),
           ],
         ),
     ];
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        width: size,
-        height: size,
-        color: Colors.white,
-        padding: const EdgeInsets.all(quietZone),
-        alignment: Alignment.center,
-        child: Column(mainAxisSize: MainAxisSize.min, children: rows),
-      ),
+    return Container(
+      width: size,
+      height: size,
+      color: Colors.white,
+      padding: const EdgeInsets.all(quietZone),
+      alignment: Alignment.center,
+      child: Column(mainAxisSize: MainAxisSize.min, children: rows),
     );
   }
 }

@@ -506,17 +506,17 @@ class ViceIdCard extends ConsumerWidget {
                   children: [
                     Center(
                       child: Container(
-                        width: 156,
-                        height: 156,
+                        width: 160,
+                        height: 160,
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const RepaintBoundary(
                           child: SizedBox(
-                            width: 156,
-                            height: 156,
-                            child: CrewQrBlock(data: kViceBerryWebUrl, size: 156),
+                            width: 160,
+                            height: 160,
+                            child: CrewQrBlock(data: kViceBerryWebUrl, size: 160),
                           ),
                         ),
                       ),

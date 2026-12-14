@@ -58,6 +58,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
     maxZoom: _maxZoom,
   );
 
+  /// Startansicht: Mitte von Leonida + Fit-Zoom (wird in onMapReady gesetzt).
+  static final LatLng _defaultCenter = AtlasPinLayer.toLatLng(500.0, 500.0);
+  double get _defaultZoom => _fitZoom ?? _minZoomLimit;
+
   final MapController _mapController = MapController();
   final PinLayerController _pinController = PinLayerController();
   final TextEditingController _searchController = TextEditingController();
@@ -544,7 +548,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       return;
     }
     // Exakte Mitte von Leonida + Standard-Zoom (nie in einen leeren Bereich).
-    _safeMove(AtlasPinLayer.toLatLng(500.0, 500.0), fitZoom);
+    _safeMove(_defaultCenter, _defaultZoom);
   }
 
   /// Offene, sichtbare Pins nach Luftlinie ab dem aktiven Safehouse (max. [limit]).
@@ -572,7 +576,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     HapticFeedback.lightImpact();
     _safeMove(
       AtlasPinLayer.defaultPoiToLatLng(poi),
-      (_fitZoom ?? _mapController.camera.zoom) + 1.5,
+      _defaultZoom + 0.6,
     );
     _pinController.setSelectedPoi(poi.id);
     _setRoute(poi);
@@ -662,7 +666,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     HapticFeedback.lightImpact();
     _safeMove(
       AtlasPinLayer.defaultPoiToLatLng(nextPin),
-      _mapController.camera.zoom + 1.2,
+      _defaultZoom + 0.6,
     );
     _pinController.setSelectedPoi(nextPin.id);
     _syncPinLayer(

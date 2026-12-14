@@ -406,6 +406,21 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
             ],
           ),
           const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFFF2D95),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                textStyle: const TextStyle(fontWeight: FontWeight.w900),
+              ),
+              onPressed: () => _openRange(_weapons.first),
+              icon: const Icon(Icons.gps_fixed),
+              label: const Text('Schießstand-Challenge starten (30s)'),
+            ),
+          ),
+          const SizedBox(height: 10),
           Wrap(
             spacing: 6,
             runSpacing: 4,
