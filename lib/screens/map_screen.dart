@@ -448,7 +448,63 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void _resetCamera() {
     if (!_mapReady) return;
     HapticFeedback.selectionClick();
-    _mapController.fitCamera(_initialCameraFit);
+    final fitZoom = _fitZoom;
+    if (fitZoom < 0) {
+      _mapController.fitCamera(_initialCameraFit);
+      return;
+    }
+    // Exakte Mitte von Leonida + Standard-Zoom (nie in einen leeren Bereich).
+    _mapController.move(AtlasPinLayer.toLatLng(500.0, 500.0), fitZoom);
+  }
+
+  void _focusNextTarget() {
+    if (!_mapReady) return;
+    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+    final shield = ref.read(storyShieldProvider);
+    final bitset = ref.read(completedPoiBitsetProvider);
+    final completedIds =
+        ref.read(completedPoiIdsProvider).valueOrNull ?? const <String>{};
+    final session = ref.read(sessionProfileProvider);
+    final origin = session.activeSafehouse.point;
+    double distSq(PoiIndexEntry poi) =>
+        (poi.x - origin.dx) * (poi.x - origin.dx) +
+        (poi.y - origin.dy) * (poi.y - origin.dy);
+    PoiIndexEntry? next;
+    for (final poi in ref.read(poiIndexProvider)) {
+      if (!shield.isVisible(
+            storyChapter: poi.storyChapter,
+            spoilerTier: poi.spoilerTier,
+          ) ||
+          isPoiCompletedInBitset(bitset, poi.idx) ||
+          completedIds.contains(poi.id) ||
+          session.checkedCardPins.contains(poi.id)) {
+        continue;
+      }
+      if (next == null || distSq(poi) < distSq(next)) next = poi;
+    }
+    if (next == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isGerman ? 'Keine offenen Ziele mehr.' : 'No open targets left.',
+          ),
+        ),
+      );
+      return;
+    }
+    HapticFeedback.lightImpact();
+    _mapController.move(
+      AtlasPinLayer.defaultPoiToLatLng(next),
+      (_fitZoom < 0 ? _mapController.camera.zoom : _fitZoom + 1.5)
+          .clamp(_minZoom, _maxZoom)
+          .toDouble(),
+    );
+    _pinController.setSelectedPoi(next.id);
+    _setRoute(next);
+    _syncPinLayer(
+      visiblePois: ref.read(filteredPoisProvider),
+      completedBitset: bitset,
+    );
   }
 
   void _focusNextOpenPin() {
@@ -1048,7 +1104,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       height: 38,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.only(right: 60),
+                        padding: const EdgeInsets.only(right: 68),
                         children: [
                           _quickFilterChip(
                             label: isGerman ? 'Alle' : 'All',
@@ -1113,6 +1169,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
           child: Column(
             children: [
               _MapControlButton(
+                icon: Icons.navigation,
+                tooltip: isGerman ? 'Nächstes Ziel' : 'Next target',
+                onPressed: _focusNextTarget,
+              ),
+              const SizedBox(height: 6),
+              _MapControlButton(
                 icon: Icons.my_location,
                 tooltip: isGerman
                     ? 'Nächsten offenen Pin finden'
@@ -1169,16 +1231,13 @@ class _MapPinCountBadgeState extends ConsumerState<_MapPinCountBadge> {
     );
     final totalPinCount = pinIds.length;
     final foundPinCount = foundPinIds.intersection(pinIds).length;
-    final chapter = ref.watch(
-      storyShieldProvider.select((s) => s.maxStoryChapter),
-    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
       child: Text(
         isGerman
-            ? '$foundPinCount / $totalPinCount gefunden · $visibleCount sichtbar · K$chapter'
-            : '$foundPinCount / $totalPinCount found · $visibleCount visible · Ch.$chapter',
+            ? '$foundPinCount/$totalPinCount · $visibleCount Pins'
+            : '$foundPinCount/$totalPinCount · $visibleCount Pins',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(

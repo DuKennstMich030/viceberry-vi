@@ -5,54 +5,42 @@ import '../utils/qr_code.dart';
 
 const String kViceBerryWebUrl = 'https://dukennstmich030.github.io/viceberry-vi/';
 
-class CrewQrPainter extends CustomPainter {
-  CrewQrPainter(this.data) : _qr = QrCode.encode(data);
-
-  final String data;
-  final QrCode _qr;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
-    // 4 Module Ruhezone gemäß ISO/IEC 18004 – wichtig für Kamera-Scanner.
-    const quiet = 4;
-    final cell = size.shortestSide / (_qr.size + quiet * 2);
-    final dark = Paint()..color = Colors.black;
-    for (var r = 0; r < _qr.size; r++) {
-      for (var c = 0; c < _qr.size; c++) {
-        if (!_qr.isDark(c, r)) continue;
-        canvas.drawRect(
-          Rect.fromLTWH(
-            (c + quiet) * cell,
-            (r + quiet) * cell,
-            cell + 0.4,
-            cell + 0.4,
-          ),
-          dark,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CrewQrPainter oldDelegate) =>
-      oldDelegate.data != data;
-}
-
+/// QR-Code als echtes Widget-Grid (Column aus Rows), ohne CustomPaint.
 class CrewQrBlock extends StatelessWidget {
   const CrewQrBlock({required this.data, this.size = 96, super.key});
+
+  static const double quietZone = 12;
 
   final String data;
   final double size;
 
   @override
   Widget build(BuildContext context) {
+    final qr = QrCode.encode(data);
+    final cell = ((size - quietZone * 2) / qr.size).floorToDouble();
+    final rows = <Widget>[
+      for (var r = 0; r < qr.size; r++)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var c = 0; c < qr.size; c++)
+              Container(
+                width: cell,
+                height: cell,
+                color: qr.isDark(c, r) ? Colors.black : Colors.white,
+              ),
+          ],
+        ),
+    ];
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
-      child: SizedBox(
+      child: Container(
         width: size,
         height: size,
-        child: CustomPaint(painter: CrewQrPainter(data)),
+        color: Colors.white,
+        padding: const EdgeInsets.all(quietZone),
+        alignment: Alignment.center,
+        child: Column(mainAxisSize: MainAxisSize.min, children: rows),
       ),
     );
   }
