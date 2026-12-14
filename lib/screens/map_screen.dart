@@ -227,7 +227,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     } catch (_) {
       // Stil bleibt für diese Sitzung aktiv, auch ohne persistenten Speicher.
     }
-    final isGerman = true;
+    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -518,7 +518,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   Future<void> _promptCustomMapPin(Offset point) async {
     final controller = TextEditingController();
-    final isGerman = true;
+    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
     final name = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -567,7 +567,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   void _showCustomPinDetailSheet(CustomMapPin pin) {
-    final isGerman = true;
+    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: PalmGridTheme.surfaceBg,
@@ -829,7 +829,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void _openGpsRadar() {
     if (!mounted || !_mapReady) return;
     HapticFeedback.selectionClick();
-    final isGerman = true;
+    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
     final targets = _nearestOpenPins(5);
     if (targets.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -871,7 +871,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
         const Offset(500, 500);
     final candidates = _nearestOpenPins(1, from: viewCenter);
     if (candidates.isEmpty) {
-      final isGerman = true;
+      final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -1321,7 +1321,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isGerman = true;
+    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
     final customPins = ref.watch(customMapPinsProvider);
     final shield = ref.watch(storyShieldProvider);
     final maxStoryChapter = shield.maxStoryChapter;
@@ -1716,7 +1716,7 @@ class _MapPinCountBadge extends ConsumerStatefulWidget {
 class _MapPinCountBadgeState extends ConsumerState<_MapPinCountBadge> {
   @override
   Widget build(BuildContext context) {
-    final isGerman = true;
+    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
     final visibleCount = ref.watch(
       filteredPoisProvider.select((list) => list.length),
     );
@@ -1812,7 +1812,7 @@ class _GpsRadarSheetState extends ConsumerState<_GpsRadarSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isGerman = true;
+    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
     final lang = isGerman ? 'de' : 'en';
     final cash = ref.watch(viceCashProvider);
     final safehouse = ref.watch(
