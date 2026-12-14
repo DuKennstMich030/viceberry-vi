@@ -9,12 +9,6 @@ import 'vice_empire_provider.dart';
 
 const int viceCashStartBalance = 250000;
 
-/// Anzahl der Fahrzeuge im Leonida Autohaus.
-const int garageSize = 14;
-
-/// Anzahl der Waffen im Ammu-Nation Arsenal.
-const int arsenalSize = 10;
-
 /// Formatiert Beträge als `$1.234.567`.
 String formatViceCash(num value) {
   final negative = value < 0;

@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'providers/database_providers.dart';
+import 'config/app_config.dart';
+import 'providers/safehouse_income_provider.dart';
 import 'services/database/user_progress_db.dart';
 import 'services/json_catalog_service.dart';
 import 'services/save_migration_service.dart';
@@ -32,6 +34,10 @@ Future<void> main() async {
   ]);
   final prefs = results[0] as SharedPreferencesWithCache;
   await SaveMigrationService.migrate(prefs);
+  if (AppConfig.enableSimulationModules &&
+      (prefs.getInt(safehouseClaimKey) ?? 0) <= 0) {
+    await prefs.setInt(safehouseClaimKey, DateTime.now().millisecondsSinceEpoch);
+  }
   final catalogBundle = results[1] as CatalogBundle;
 
   runApp(

@@ -123,11 +123,10 @@ class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
   static const String _postsKey = 'lifeinvader_user_posts';
   static const int maxPosts = SyndicateEngine.maxTickerEntries;
 
-  Timer? _persistTimer;
+  Future<void> _pendingWrite = Future<void>.value();
 
   @override
   LifeInvaderState build() {
-    ref.onDispose(() => _persistTimer?.cancel());
     final prefs = ref.watch(sharedPreferencesProvider);
     final posts = <LifeInvaderUserPost>[];
     final rawPosts = prefs.getString(_postsKey);
@@ -146,7 +145,13 @@ class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
     }
     final cappedPosts = SyndicateEngine.trimTicker(posts);
     if (cappedPosts.length != posts.length) {
-      _schedulePostPersistence(cappedPosts);
+      unawaited(_persistPosts(cappedPosts).catchError((Object error, StackTrace stack) {
+        FlutterError.reportError(FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'Einsatz-Ticker',
+        ));
+      }));
     }
     return LifeInvaderState(
       stalkedIds: Set<String>.unmodifiable(
@@ -156,16 +161,14 @@ class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
     );
   }
 
-  void _schedulePostPersistence(List<LifeInvaderUserPost> posts) {
-    _persistTimer?.cancel();
-    _persistTimer = Timer(const Duration(milliseconds: 350), () {
-      unawaited(
-        ref.read(sharedPreferencesProvider).setString(
-              _postsKey,
-              jsonEncode(posts.map((post) => post.toJson()).toList()),
-            ),
-      );
-    });
+  Future<void> _persistPosts(List<LifeInvaderUserPost> posts) {
+    final prefs = ref.read(sharedPreferencesProvider);
+    final data = jsonEncode(
+      SyndicateEngine.trimTicker(posts).map((post) => post.toJson()).toList(),
+    );
+    final write = _pendingWrite.then((_) => prefs.setString(_postsKey, data));
+    _pendingWrite = write.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return write;
   }
 
   Future<void> toggleStalk(String postId) async {
@@ -196,7 +199,7 @@ class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
       stalkedIds: state.stalkedIds,
       userPosts: List<LifeInvaderUserPost>.unmodifiable(cappedPosts),
     );
-    _schedulePostPersistence(cappedPosts);
+    await _persistPosts(cappedPosts);
   }
 
   Future<void> deletePost(LifeInvaderUserPost post) async {
@@ -207,7 +210,7 @@ class LifeInvaderNotifier extends Notifier<LifeInvaderState> {
       stalkedIds: state.stalkedIds,
       userPosts: List<LifeInvaderUserPost>.unmodifiable(posts),
     );
-    _schedulePostPersistence(posts);
+    await _persistPosts(posts);
   }
 }
 

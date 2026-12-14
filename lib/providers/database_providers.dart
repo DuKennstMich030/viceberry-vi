@@ -6,6 +6,7 @@ import '../models/cheat_model.dart';
 import '../models/mission_model.dart';
 import '../models/poi_model.dart';
 import '../models/safe_code_model.dart';
+import '../models/simulation_catalog.dart';
 import '../services/database/user_progress_db.dart';
 import '../services/json_catalog_service.dart';
 
@@ -75,6 +76,14 @@ final checklistCatalogProvider = Provider<ChecklistCatalog>((ref) {
 /// Offline-Katalog aller Singleplayer-Cheats.
 final cheatsCatalogProvider = Provider<List<CheatModel>>((ref) {
   return ref.watch(importedCatalogBundleProvider).cheats;
+});
+
+final vehiclesCatalogProvider = Provider<List<CatalogVehicle>>((ref) {
+  return ref.watch(importedCatalogBundleProvider).vehicles;
+});
+
+final weaponsCatalogProvider = Provider<List<CatalogWeapon>>((ref) {
+  return ref.watch(importedCatalogBundleProvider).weapons;
 });
 
 /// Offline-Katalog aller bekannten Patch- & Bug-Workarounds.

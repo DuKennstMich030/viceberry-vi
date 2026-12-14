@@ -387,7 +387,7 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
 
   Widget _buildScreen(BuildContext context) {
     if (_playing && !_radioAnimation.isAnimating) {
-      _radioAnimation.repeat();
+      _radioAnimation.forward(from: 0);
     } else if (!_playing && _radioAnimation.isAnimating) {
       _radioAnimation.stop();
     }

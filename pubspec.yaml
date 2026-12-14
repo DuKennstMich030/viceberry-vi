@@ -1,7 +1,7 @@
 name: palmgrid_guide
 description: Independent, unofficial offline-first field guide companion app.
 publish_to: 'none'
-version: 6.0.0+15
+version: 8.0.0+16
 
 environment:
   sdk: '>=3.5.0 <4.0.0'

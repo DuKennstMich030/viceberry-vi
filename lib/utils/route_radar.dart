@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../models/simulation_catalog.dart';
 import '../services/syndicate_engine.dart';
 import 'vehicle_stats.dart';
 
@@ -51,6 +52,7 @@ class RouteInfo {
 RouteInfo computeRoute({
   required Offset target,
   required Set<String> garage,
+  required List<CatalogVehicle> vehicleCatalog,
   RouteHub? origin,
   VehicleStat? vehicle,
   Map<String, VehicleTuning> tuning = const <String, VehicleTuning>{},
@@ -64,7 +66,7 @@ RouteInfo computeRoute({
       hub = candidate;
     }
   }
-  final owned = ownedRoadVehicles(garage);
+  final owned = ownedRoadVehicles(garage, vehicleCatalog);
   final base = vehicle ?? (owned.isEmpty ? kRentalCar : owned.first);
   final chosen = base.tuned(tuning[base.name] ?? VehicleTuning.stock);
   // Straßen sind kurvig (+25 %); Stadtdurchschnitt ≈ 45 % der Höchstgeschwindigkeit.

@@ -1,12 +1,18 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:palmgrid_guide/config/app_config.dart';
+import 'package:palmgrid_guide/providers/database_providers.dart';
+import 'package:palmgrid_guide/providers/safehouse_income_provider.dart';
+import 'package:palmgrid_guide/providers/vice_cash_provider.dart';
 import 'package:palmgrid_guide/services/backup_service.dart';
+import 'package:palmgrid_guide/services/json_catalog_service.dart';
 import 'package:palmgrid_guide/services/save_migration_service.dart';
 import 'package:palmgrid_guide/services/syndicate_engine.dart';
 
@@ -130,5 +136,40 @@ void main() {
     expect(km, closeTo(15, 0.0001));
     expect(SyndicateEngine.travelMinutes(km, double.nan), closeTo(18, 0.0001));
     expect(SyndicateEngine.routeDistanceKm(const []), 0);
+  });
+
+  test('simulation catalogs are loaded from their JSON assets', () async {
+    final service = JsonCatalogService();
+    final vehicles = await service.loadVehicles();
+    final weapons = await service.loadWeapons();
+    final vehicleJson = jsonDecode(
+      await rootBundle.loadString(JsonCatalogService.vehiclesAssetPath),
+    ) as Map<String, dynamic>;
+    final weaponJson = jsonDecode(
+      await rootBundle.loadString(JsonCatalogService.weaponsAssetPath),
+    ) as Map<String, dynamic>;
+    expect(vehicles.map((entry) => entry.name).toSet().length,
+        (vehicleJson['vehicles'] as List).length);
+    expect(weapons.map((entry) => entry.id).toSet().length,
+        (weaponJson['weapons'] as List).length);
+  });
+
+  test('safehouse claim credits once and persists the claim time', () async {
+    final lastClaim = DateTime.now().millisecondsSinceEpoch - 3600000;
+    final prefs = await preferences({
+      safehouseClaimKey: lastClaim,
+      'vice_cash_balance': 1000,
+    });
+    final container = ProviderContainer(overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+    ]);
+    addTearDown(container.dispose);
+    final notifier = container.read(safehouseIncomeProvider.notifier);
+    final amount = await notifier.claim();
+    expect(amount, greaterThan(0));
+    expect(container.read(viceCashProvider).balance, 1000 + amount);
+    expect(prefs.getInt(safehouseClaimKey), greaterThan(lastClaim));
+    expect(await notifier.claim(), 0);
+    expect(container.read(viceCashProvider).balance, 1000 + amount);
   });
 }

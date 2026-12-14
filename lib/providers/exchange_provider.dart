@@ -173,19 +173,33 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
   Future<void> applyCompletedActivity({
     required bool heist,
     required String title,
+  }) =>
+      applyMilestone(
+        milestone: heist ? MarketMilestone.heist : MarketMilestone.race,
+        title: title,
+      );
+
+  Future<void> applyMilestone({
+    required MarketMilestone milestone,
+    required String title,
   }) async {
-    final milestone = heist ? MarketMilestone.heist : MarketMilestone.race;
     final prices = <String, double>{...state.prices};
     final history = <String, List<double>>{
       for (final e in state.history.entries) e.key: [...e.value],
     };
+    final actualDeltas = <String, double>{};
     for (final stock in exchangeStocks) {
+      final previous = SyndicateEngine.clampMarketPrice(
+        state.priceOf(stock.symbol),
+        stock.basePrice,
+      );
       final next = SyndicateEngine.marketPriceAfterMilestone(
-        price: state.priceOf(stock.symbol),
+        price: previous,
         basePrice: stock.basePrice,
         symbol: stock.symbol,
         milestone: milestone,
       );
+      actualDeltas[stock.symbol] = (next - previous) / previous;
       prices[stock.symbol] = next;
       final points = history[stock.symbol];
       if (points == null || points.isEmpty) continue;
@@ -201,7 +215,11 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
     );
     await ref.read(lifeInvaderProvider.notifier).publish(
           author: 'Börsen-Insider',
-          text: SyndicateEngine.marketHeadline(milestone, title),
+          text: SyndicateEngine.marketHeadline(
+            milestone,
+            title,
+            effectiveDeltas: actualDeltas,
+          ),
         );
   }
 

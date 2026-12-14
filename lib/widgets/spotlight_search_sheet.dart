@@ -6,9 +6,7 @@ import '../app.dart';
 import '../providers/database_providers.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/session_profile_provider.dart';
-import '../screens/ammu_nation_screen.dart' show weaponSearchEntries;
 import '../screens/home_hub_screen.dart' show HubAction;
-import '../screens/vehicle_catalog_screen.dart' show vehicleSearchEntries;
 import '../services/json_catalog_service.dart' show CatalogBundle;
 import 'map/district_dossier.dart';
 import 'map/leonida_geometry.dart';
@@ -186,25 +184,25 @@ class _SpotlightSearchSheetState extends ConsumerState<SpotlightSearchSheet> {
         ),
       );
     }
-    for (final v in vehicleSearchEntries) {
+    for (final v in bundle.vehicles) {
       hits.add(
         SpotlightHit(
           kind: SpotlightKind.vehicle,
           id: v.name,
           title: v.name,
-          subtitle: v.detail,
-          haystack: '${v.name} ${v.detail}'.toLowerCase(),
+          subtitle: v.vehicleClass.label,
+          haystack: '${v.name} ${v.vehicleClass.label}'.toLowerCase(),
         ),
       );
     }
-    for (final w in weaponSearchEntries) {
+    for (final w in bundle.weapons) {
       hits.add(
         SpotlightHit(
           kind: SpotlightKind.weapon,
-          id: w.name,
+          id: w.id,
           title: w.name,
-          subtitle: w.detail,
-          haystack: '${w.name} ${w.detail}'.toLowerCase(),
+          subtitle: w.weaponClass.label,
+          haystack: '${w.name} ${w.weaponClass.label}'.toLowerCase(),
         ),
       );
     }

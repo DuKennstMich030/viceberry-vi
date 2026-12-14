@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
+import '../config/app_config.dart';
+import '../providers/database_providers.dart';
 import '../providers/exchange_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/vice_cash_provider.dart';
@@ -103,10 +105,12 @@ class _ViceEmpireScreenState extends ConsumerState<ViceEmpireScreen> {
         (won ? 0.98 : 1.04);
     if (won) await ref.read(viceCashProvider.notifier).deposit(prize);
     await ref.read(viceEmpireProvider.notifier).recordRace(won: won);
-    await ref.read(exchangeProvider.notifier).applyCompletedActivity(
-          heist: false,
-          title: race.name,
-        );
+    if (AppConfig.enableSimulationModules) {
+      await ref.read(exchangeProvider.notifier).applyCompletedActivity(
+            heist: false,
+            title: race.name,
+          );
+    }
     if (!mounted) return;
     setState(() {
       _lastResult = won
@@ -126,7 +130,7 @@ class _ViceEmpireScreenState extends ConsumerState<ViceEmpireScreen> {
     final empire = ref.watch(viceEmpireProvider);
     final theme = Theme.of(context);
     final options = <VehicleStat>[
-      ...ownedRoadVehicles(cash.garage),
+      ...ownedRoadVehicles(cash.garage, ref.watch(vehiclesCatalogProvider)),
       kRentalCar,
     ];
     final baseVehicle = _activeVehicle(options);

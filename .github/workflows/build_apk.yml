@@ -121,6 +121,9 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
+      - name: Test
+        run: flutter test
+
       - name: Build BLNVI ARM64 Release APK
         run: flutter build apk --release --split-per-abi
 

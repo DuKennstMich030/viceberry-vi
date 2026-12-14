@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show FontFeature;
 
@@ -15,6 +16,7 @@ import '../providers/exchange_provider.dart';
 import '../providers/global_counters_provider.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/overall_progress_provider.dart';
+import '../providers/safehouse_income_provider.dart';
 import '../providers/ingame_apps_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
@@ -42,6 +44,74 @@ enum HubAction {
   vehicleCatalog,
   arsenal,
   legal,
+}
+
+class _SafehouseClaimBar extends ConsumerStatefulWidget {
+  const _SafehouseClaimBar();
+
+  @override
+  ConsumerState<_SafehouseClaimBar> createState() => _SafehouseClaimBarState();
+}
+
+class _SafehouseClaimBarState extends ConsumerState<_SafehouseClaimBar> {
+  Timer? _timer;
+  bool _claiming = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _claim() async {
+    setState(() => _claiming = true);
+    try {
+      final amount = await ref.read(safehouseIncomeProvider.notifier).claim();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(amount > 0
+            ? '${formatViceCash(amount)} Simulationsguthaben abgeholt.'
+            : 'Noch kein Guthaben verfügbar.'),
+      ));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Abholen fehlgeschlagen: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _claiming = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(safehouseIncomeProvider);
+    final amount = ref
+        .read(safehouseIncomeProvider.notifier)
+        .pending(DateTime.now().millisecondsSinceEpoch);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            'Verstecke · Simulation: ${formatViceCash(amount)}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        TextButton(
+          onPressed: _claiming || amount == 0 ? null : _claim,
+          child: const Text('Abholen'),
+        ),
+      ],
+    );
+  }
 }
 
 class _NextMove {
@@ -1130,6 +1200,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
             '${syndicateRank.xp} Syndikat-XP',
             style: theme.textTheme.bodySmall,
           ),
+          if (AppConfig.enableSimulationModules) const _SafehouseClaimBar(),
           const SizedBox(height: 8),
           Wrap(
             spacing: 5,

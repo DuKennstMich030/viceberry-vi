@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../screens/code_vault_screen.dart' show favoriteCodeIdsProvider;
 import '../services/syndicate_engine.dart';
-import '../utils/vehicle_stats.dart';
 import 'database_providers.dart';
 import 'heist_events_provider.dart';
 import 'map_filter_provider.dart';
@@ -108,7 +107,12 @@ final globalCountersProvider = Provider<GlobalCounters>((ref) {
             (code.linkedPoiId != null && found.contains(code.linkedPoiId)),
       )
       .length;
-  final vehicleNames = <String>{for (final v in kVehicleStats) v.name};
+  final vehicleNames = <String>{
+    for (final vehicle in ref.watch(vehiclesCatalogProvider)) vehicle.name,
+  };
+  final weaponIds = <String>{
+    for (final weapon in ref.watch(weaponsCatalogProvider)) weapon.id,
+  };
   final trophyIds = <String>{for (final t in trophies) t.id};
 
   return GlobalCounters(
@@ -117,9 +121,9 @@ final globalCountersProvider = Provider<GlobalCounters>((ref) {
     codesFound: codesFound,
     codesTotal: codes.length,
     garageOwned: cash.garage.where(vehicleNames.contains).length,
-    garageTotal: garageSize,
-    arsenalOwned: cash.arsenal.length.clamp(0, arsenalSize).toInt(),
-    arsenalTotal: arsenalSize,
+    garageTotal: vehicleNames.length,
+    arsenalOwned: cash.arsenal.intersection(weaponIds).length,
+    arsenalTotal: weaponIds.length,
     trophiesUnlocked: unlocked.where(trophyIds.contains).length,
     trophiesTotal: trophies.length,
     progressPercent: progress.percentage,

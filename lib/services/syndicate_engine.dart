@@ -228,8 +228,12 @@ abstract final class SyndicateEngine {
     return clampMarketPrice(previous * (1 + delta), basePrice);
   }
 
-  static String marketHeadline(MarketMilestone milestone, String title) {
-    final moves = marketDeltas(milestone).entries.map((entry) {
+  static String marketHeadline(
+    MarketMilestone milestone,
+    String title, {
+    Map<String, double>? effectiveDeltas,
+  }) {
+    final moves = (effectiveDeltas ?? marketDeltas(milestone)).entries.map((entry) {
       final percent = (entry.value * 100).toStringAsFixed(1).replaceAll('.', ',');
       return '${entry.key} ${entry.value >= 0 ? '+' : ''}$percent %';
     }).join(' · ');

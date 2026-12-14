@@ -7,10 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
+import '../config/app_config.dart';
 import '../models/custom_map_pin.dart';
 import '../models/poi_model.dart';
 import '../providers/custom_map_pins_provider.dart';
 import '../providers/database_providers.dart';
+import '../providers/exchange_provider.dart';
 import '../providers/global_counters_provider.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/route_stops_provider.dart';
@@ -372,7 +374,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     required Set<String> garage,
     required Map<String, VehicleTuning> tuning,
   }) {
-    final vehicles = ownedRoadVehicles(garage);
+    final vehicles = ownedRoadVehicles(garage, ref.read(vehiclesCatalogProvider));
     VehicleStat? vehicle;
     for (final candidate in vehicles) {
       if (candidate.name == _radarVehicle) {
@@ -1369,7 +1371,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
     final routeTarget = _routeTarget;
     VehicleStat? radarVehicle;
-    for (final v in ownedRoadVehicles(garage)) {
+    final vehicleCatalog = ref.watch(vehiclesCatalogProvider);
+    for (final v in ownedRoadVehicles(garage, vehicleCatalog)) {
       if (v.name == _radarVehicle) radarVehicle = v;
     }
     final route = routeTarget == null
@@ -1377,6 +1380,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
         : computeRoute(
             target: routeTarget,
             garage: garage,
+            vehicleCatalog: vehicleCatalog,
             origin: RouteHub(safehouse.label, safehouse.point),
             vehicle: radarVehicle,
             tuning: tuning,
@@ -1817,7 +1821,8 @@ class _GpsRadarSheetState extends ConsumerState<_GpsRadarSheet> {
       sessionProfileProvider.select((p) => p.activeSafehouse),
     );
     final details = ref.watch(poiByIdProvider);
-    final owned = ownedRoadVehicles(cash.garage);
+    final vehicleCatalog = ref.watch(vehiclesCatalogProvider);
+    final owned = ownedRoadVehicles(cash.garage, vehicleCatalog);
     VehicleStat? selected;
     for (final v in owned) {
       if (v.name == _vehicle) selected = v;
@@ -1908,6 +1913,7 @@ class _GpsRadarSheetState extends ConsumerState<_GpsRadarSheet> {
                   computeRoute(
                     target: Offset(widget.targets[i].x, widget.targets[i].y),
                     garage: cash.garage,
+                    vehicleCatalog: vehicleCatalog,
                     origin: RouteHub(safehouse.label, safehouse.point),
                     vehicle: selected,
                     tuning: cash.tuning,
@@ -2017,7 +2023,8 @@ class _RoutePlannerBottomSheetState
       sessionProfileProvider.select((profile) => profile.activeSafehouse),
     );
     final cash = ref.watch(viceCashProvider);
-    final vehicles = ownedRoadVehicles(cash.garage);
+    final vehicles =
+        ownedRoadVehicles(cash.garage, ref.watch(vehiclesCatalogProvider));
     VehicleStat? activeVehicle;
     for (final vehicle in vehicles) {
       if (vehicle.name == widget.activeVehicleName) {
@@ -2217,6 +2224,7 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
     final route = computeRoute(
       target: Offset(detail.x, detail.y),
       garage: garage,
+      vehicleCatalog: ref.watch(vehiclesCatalogProvider),
       origin: RouteHub(safehouse.label, safehouse.point),
     );
     const neon = Color(0xFF00F0FF);
@@ -2417,8 +2425,21 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
                       isCompleted: !isCompleted,
                     );
                 if (!mounted) return;
+                if (isCompleted && sessionChecked.contains(detail.id)) {
+                  await ref
+                      .read(sessionProfileProvider.notifier)
+                      .setCardPinChecked(detail.id, false);
+                  if (!mounted) return;
+                }
                 if (!isCompleted) {
                   ref.read(routeStopsProvider.notifier).removeStop(detail.id);
+                  if (AppConfig.enableSimulationModules) {
+                    await ref.read(exchangeProvider.notifier).applyMilestone(
+                          milestone: MarketMilestone.pin,
+                          title: detail.title.resolve('de'),
+                        );
+                    if (!mounted) return;
+                  }
                 }
                 await ref
                     .read(sessionProfileProvider.notifier)

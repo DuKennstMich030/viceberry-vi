@@ -254,7 +254,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
             )
           : IndexedStack(
               index: _selectedIndex,
-              children: [
+              children: <Widget>[
                 HomeHubScreen(
                   onNavigate: _navigateFromHub,
                   onQuickResume: _quickResume,
@@ -360,7 +360,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 else
                   const SizedBox.shrink(),
                 const LegalScreen(),
-              ],
+              ].asMap().entries.map((entry) => TickerMode(
+                    enabled: entry.key == _selectedIndex,
+                    child: entry.value,
+                  )).toList(growable: false),
             ),
     );
   }

@@ -55,7 +55,13 @@ class HubTabbedHost extends StatelessWidget {
         Expanded(
           child: IndexedStack(
             index: selected,
-            children: [for (final tab in tabs) tab.child],
+            children: [
+              for (var index = 0; index < tabs.length; index++)
+                TickerMode(
+                  enabled: index == selected,
+                  child: tabs[index].child,
+                ),
+            ],
           ),
         ),
       ],
