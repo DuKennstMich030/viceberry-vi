@@ -19,6 +19,7 @@ import '../services/ifruit_feedback_service.dart';
 import '../widgets/spotlight_search_sheet.dart';
 import '../widgets/vice_id_card.dart';
 import 'lifeinvader_screen.dart';
+import 'vice_fm_screen.dart';
 
 enum HubAction {
   map,
@@ -797,6 +798,80 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     );
   }
 
+  Widget _buildMiniRadio() {
+    final fm = ref.watch(viceFmControllerProvider);
+    return ListenableBuilder(
+      listenable: fm,
+      builder: (context, _) {
+        if (!fm.active) return const SizedBox.shrink();
+        final station = fm.station;
+        final accent = station.accent;
+        final track = fm.currentTrack;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => widget.onNavigate(HubAction.viceFm),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: accent.withValues(alpha: 0.6)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.radio, color: accent, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${station.title} · ${station.frequency}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: accent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        Text(
+                          '${track.title} – ${track.artist}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: fm.playing ? 'Pause' : 'Play',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      fm.togglePlayback();
+                    },
+                    icon: Icon(
+                      fm.playing ? Icons.pause_circle_filled : Icons.play_circle_fill,
+                      color: accent,
+                      size: 30,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildActionGrid() {
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
@@ -1012,6 +1087,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                       _nextMove(chapterWarnings, chapter, languageCode),
                     ),
                     const SizedBox(height: 4),
+                    _buildMiniRadio(),
                     _buildActionGrid(),
                   ],
                 ),

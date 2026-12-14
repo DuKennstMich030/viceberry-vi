@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app.dart';
 import '../models/mission_model.dart';
@@ -934,6 +935,8 @@ class _MissionCard extends StatelessWidget {
                 style: theme.textTheme.bodySmall,
               ),
             ],
+            const SizedBox(height: 4),
+            _GoldMedalChecklist(missionId: mission.id, isGerman: isGerman),
             if (onJumpToMap != null) ...[
               const SizedBox(height: 6),
               Align(
@@ -982,3 +985,83 @@ class _InlineTag extends StatelessWidget {
   }
 }
 
+
+/// Aufklappbare Gold-Medaillen-Bedingungen & Taktik-Schritte (lokal gespeichert).
+class _GoldMedalChecklist extends StatefulWidget {
+  const _GoldMedalChecklist({required this.missionId, required this.isGerman});
+
+  final String missionId;
+  final bool isGerman;
+
+  @override
+  State<_GoldMedalChecklist> createState() => _GoldMedalChecklistState();
+}
+
+class _GoldMedalChecklistState extends State<_GoldMedalChecklist> {
+  static const List<(String, String)> _steps = [
+    ('Zeitlimit einhalten', 'Beat the time limit'),
+    ('Genug Kopfschüsse landen', 'Land the required headshots'),
+    ('Keinen Schaden nehmen', 'Take no damage'),
+    ('Vorher speichern & Ausrüstung auffüllen', 'Save first & restock gear'),
+    ('Route/Deckung vorab festlegen', 'Plan route and cover beforehand'),
+  ];
+
+  String get _key => 'gold_medal_${widget.missionId}';
+  Set<int> _done = <int>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList(_key) ?? const <String>[];
+    if (!mounted) return;
+    setState(() => _done = saved.map(int.tryParse).whereType<int>().toSet());
+  }
+
+  Future<void> _toggle(int index, bool value) async {
+    setState(() => value ? _done.add(index) : _done.remove(index));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      _key,
+      _done.map((i) => i.toString()).toList(growable: false),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final de = widget.isGerman;
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: EdgeInsets.zero,
+        dense: true,
+        leading: const Icon(Icons.emoji_events_outlined, size: 18),
+        title: Text(
+          de
+              ? 'Gold-Medaillen-Bedingungen & Taktik-Schritte (${_done.length}/${_steps.length})'
+              : 'Gold medal conditions & tactics (${_done.length}/${_steps.length})',
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        ),
+        children: [
+          for (var i = 0; i < _steps.length; i++)
+            CheckboxListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _done.contains(i),
+              onChanged: (v) => _toggle(i, v ?? false),
+              title: Text(
+                de ? _steps[i].$1 : _steps[i].$2,
+                style: const TextStyle(fontSize: 12),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
