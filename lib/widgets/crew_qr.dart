@@ -90,7 +90,7 @@ Future<void> showCrewQrDialog(
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text('Vice-ID QR · ${AppConfig.creatorHandle}'),
+      title: Text('Crew-Pass-QR · ${AppConfig.creatorHandle}'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

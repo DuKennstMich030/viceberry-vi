@@ -10,7 +10,7 @@ import 'session_profile_provider.dart';
 import 'vice_cash_provider.dart';
 
 /// Gefundene Karten-Pins (SQLite + Session), strikt auf den aktuellen
-/// Katalog begrenzt – einzige Quelle für Hub, Vice-ID, Karte und Spotlight.
+/// Katalog begrenzt – einzige Quelle für Hub, Crew-Pass, Karte und Taktik-Suche.
 final foundPoiIdsProvider = Provider<Set<String>>((ref) {
   final validIds = <String>{
     for (final poi in ref.watch(poiIndexProvider)) poi.id,
@@ -61,7 +61,7 @@ class GlobalCounters {
   CrewRank get crewRank => CrewRank.forScore(crewScore);
 }
 
-/// Dynamischer Crew-Rang der Vice-ID.
+/// Dynamischer Crew-Rang des Crew-Passes.
 enum CrewRank {
   rookie('Rookie', 0),
   pro('Profi', 45),

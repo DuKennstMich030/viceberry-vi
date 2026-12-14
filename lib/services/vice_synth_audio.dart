@@ -38,7 +38,7 @@ class _SynthStyle {
   final double drive;
 }
 
-// Reihenfolge entspricht dem Sender-Enum im Vice-FM-Screen:
+// Reihenfolge entspricht dem Sender-Enum im Funk-Kanal:
 // Flash FM, Emotion 98.3, V-Rock, Fever 105, Vice Wave.
 const List<_SynthStyle> _styles = <_SynthStyle>[
   _SynthStyle(

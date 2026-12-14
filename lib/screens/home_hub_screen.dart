@@ -1,4 +1,5 @@
-import 'dart:ui' show FontFeature, ImageFilter;
+import 'dart:math' as math;
+import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +20,6 @@ import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../services/ifruit_feedback_service.dart';
-import '../widgets/spotlight_search_sheet.dart';
 import '../widgets/vice_id_card.dart';
 import 'lifeinvader_screen.dart';
 import 'vice_fm_screen.dart';
@@ -41,6 +41,7 @@ enum HubAction {
   exchange,
   vehicleCatalog,
   arsenal,
+  legal,
 }
 
 class _NextMove {
@@ -62,13 +63,11 @@ class _HubActionData {
     this.action,
     this.label,
     this.icon,
-    this.gradient,
   );
 
   final HubAction action;
   final String label;
   final IconData icon;
-  final List<Color> gradient;
 }
 
 class _ChapterProgressBadge extends StatelessWidget {
@@ -124,36 +123,36 @@ class HomeHubScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeHubScreen> createState() => _HomeHubScreenState();
 }
 
-class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
-  static const List<List<_HubActionData>> _launcherRows = [
-    [
-      _HubActionData(HubAction.map, 'Karte', Icons.map_rounded,
-          [Color(0xFF00C6FF), Color(0xFF0072FF)]),
-      _HubActionData(HubAction.codes, 'Codex', Icons.dialpad_rounded,
-          [Color(0xFFB721FF), Color(0xFF21D4FD)]),
-      _HubActionData(HubAction.checklist, '100 %', Icons.checklist_rounded,
-          [Color(0xFF7CFF6B), Color(0xFF00B09B)]),
-      _HubActionData(HubAction.heistPlanner, 'Raubzüge',
-          Icons.account_balance_rounded, [Color(0xFFFF512F), Color(0xFFDD2476)]),
-    ],
-    [
-      _HubActionData(HubAction.viceCustoms, 'Werkstatt',
-          Icons.directions_car_filled_rounded,
-          [Color(0xFFFFB347), Color(0xFFFF5E62)]),
-      _HubActionData(HubAction.viceFm, 'Vice-FM', Icons.radio_rounded,
-          [Color(0xFFFF65C3), Color(0xFF7F5AF0)]),
-      _HubActionData(HubAction.lifeInvader, 'LifeInvader',
-          Icons.dynamic_feed_rounded, [Color(0xFF4FACFE), Color(0xFF8E2DE2)]),
-      _HubActionData(HubAction.vaultCracker, 'Tresor', Icons.lock_open_rounded,
-          [Color(0xFF11998E), Color(0xFF38EF7D)]),
-    ],
+class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
+    with SingleTickerProviderStateMixin {
+  static const List<_HubActionData> _tacticalActions = [
+    _HubActionData(HubAction.map, 'Karte', Icons.map_outlined),
+    _HubActionData(HubAction.codes, 'Codes & Tresore', Icons.dialpad_outlined),
+    _HubActionData(HubAction.checklist, 'Fortschritt', Icons.checklist_outlined),
+    _HubActionData(HubAction.heistPlanner, 'Einsatzplanung', Icons.route_outlined),
+    _HubActionData(HubAction.viceCustoms, 'Taktik-Werkstatt', Icons.build_outlined),
+    _HubActionData(HubAction.viceFm, 'Funk-Kanal', Icons.radio_outlined),
+    _HubActionData(HubAction.lifeInvader, 'Einsatz-Ticker', Icons.feed_outlined),
+    _HubActionData(HubAction.vaultCracker, 'Tresortraining', Icons.lock_outline),
+    _HubActionData(HubAction.exchange, 'Syndikat-Börse', Icons.show_chart_outlined),
   ];
 
   final TextEditingController _safeSearchController = TextEditingController();
+  late final AnimationController _radarController;
+
+  @override
+  void initState() {
+    super.initState();
+    _radarController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2500),
+    );
+  }
 
   @override
   void dispose() {
     _safeSearchController.dispose();
+    _radarController.dispose();
     super.dispose();
   }
 
@@ -221,6 +220,14 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
 
   void _tapAction(HubAction action) {
     ref.read(iFruitFeedbackProvider).tap();
+    if (action == HubAction.vaultCracker &&
+        !AppConfig.enablePlayableMinigames) {
+      return;
+    }
+    if ((action == HubAction.exchange || action == HubAction.lifeInvader) &&
+        !AppConfig.enableSimulationModules) {
+      return;
+    }
     if (action == HubAction.oledHud) {
       ref.read(sessionProfileProvider.notifier).setOledHudEnabled(true);
     } else {
@@ -254,88 +261,89 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     return '\$$value';
   }
 
-  Widget _buildAppIcon(_HubActionData data) {
-    final badge = _badgeFor(data.action);
-    final isCash = data.action == HubAction.vaultCracker;
-    return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _tapAction(data.action),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 66,
-              height: 62,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: data.gradient,
-                      ),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.35),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: data.gradient.first.withValues(alpha: 0.55),
-                          blurRadius: 14,
-                          spreadRadius: 0.5,
+  String _tileTelemetry(HubAction action) {
+    final badge = _badgeFor(action);
+    if (badge != null) return badge;
+    return switch (action) {
+      HubAction.codes => '${ref.watch(safeCodesCatalogProvider).length} Codes',
+      HubAction.checklist =>
+        '${ref.watch(overallProgressProvider).percentage} % gesamt',
+      HubAction.heistPlanner =>
+        '${ref.watch(missionsCatalogProvider).length} Einsätze',
+      HubAction.viceCustoms =>
+        '${ref.watch(viceCashProvider).garage.length} Fahrzeuge',
+      HubAction.exchange =>
+        '${exchangeStocks.length} Werte',
+      HubAction.map => 'Karten-Ziele',
+      HubAction.viceFm => 'Offline-Kanal',
+      HubAction.lifeInvader => 'Neue Meldungen',
+      HubAction.vaultCracker => 'Training',
+      _ => 'Offline verfügbar',
+    };
+  }
+
+  Widget _buildTacticalTile(_HubActionData data, double width) {
+    return SizedBox(
+      width: width,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => _tapAction(data.action),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 76),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xF00B0F19),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.15),
+                width: 1.5,
+              ),
+              boxShadow: const <BoxShadow>[
+                BoxShadow(
+                  color: Color(0x333DA1BE),
+                  blurRadius: 0,
+                  offset: Offset(0, 1),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Icon(data.icon, color: const Color(0xFF49B6D8), size: 23),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        data.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
                         ),
-                      ],
-                    ),
-                    child: Icon(data.icon, color: Colors.white, size: 30),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _tileTelemetry(data.action),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF9FB0C2),
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
                   ),
-                  if (badge != null)
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 1.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isCash
-                              ? const Color(0xFF6BFF9E)
-                              : const Color(0xFFFF3B6B),
-                          borderRadius: BorderRadius.circular(9),
-                          border: Border.all(color: Colors.black, width: 1),
-                        ),
-                        child: Text(
-                          badge,
-                          style: TextStyle(
-                            color: isCash ? Colors.black : Colors.white,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+                ),
+                const Icon(Icons.chevron_right, size: 17, color: Colors.white54),
+              ],
             ),
-            const SizedBox(height: 4),
-            Text(
-              data.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                shadows: [Shadow(color: Colors.black87, blurRadius: 4)],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -460,84 +468,68 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     );
   }
 
-  Widget _buildPhoneBar() {
-    final accent = Color(
-      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
-    );
-    return InkWell(
-      onTap: _openQuickControl,
-      child: Container(
-      height: 22,
-      color: Colors.black.withValues(alpha: 0.55),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 0),
       child: Row(
         children: [
-          Icon(Icons.signal_cellular_alt, size: 11, color: accent),
-          const SizedBox(width: 4),
           Expanded(
-            child: Text(
-              'VICE-NET 5G · LEONIDA OS · 100 %',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: accent,
-                fontSize: 9,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1,
-              ),
-            ),
-          ),
-          Icon(Icons.tune, size: 11, color: accent),
-          const SizedBox(width: 6),
-          const Icon(Icons.battery_full, size: 12, color: Colors.white70),
-        ],
-      ),
-    ),
-    );
-  }
-
-  Widget _buildSpotlightButton() {
-    final accent = Color(
-      ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
-    );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-      child: Material(
-        color: Colors.black.withValues(alpha: 0.42),
-        borderRadius: BorderRadius.circular(13),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(13),
-          onTap: () => SpotlightSearchSheet.show(
-            context,
-            onNavigate: widget.onNavigate,
-          ),
-          child: Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-            ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.search, size: 18, color: accent),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    'Spotlight – Pins, Codes, Autos, Waffen …',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
+                Text(
+                  AppConfig.appName,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
                   ),
+                ),
+                const Text(
+                  'DuKennstMich030 · Taktik-Kommando',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Colors.white60, fontSize: 10),
                 ),
               ],
             ),
           ),
-        ),
+          AnimatedBuilder(
+            animation: _radarController,
+            builder: (context, child) {
+              if (child == null) return const SizedBox.shrink();
+              if (!_radarController.isAnimating) return child;
+              return RepaintBoundary(
+                child: CustomPaint(
+                  painter: _RadarSweepPainter(progress: _radarController.value),
+                  child: child,
+                ),
+              );
+            },
+            child: IconButton(
+              tooltip: 'Radar-Scan starten',
+              visualDensity: VisualDensity.compact,
+              onPressed: _radarController.isAnimating
+                  ? null
+                  : () => _radarController.forward(from: 0),
+              icon: const Icon(Icons.radar_outlined),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Rechtliches & Backup',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => widget.onNavigate(HubAction.legal),
+            icon: const Icon(Icons.gavel_outlined),
+          ),
+          IconButton(
+            tooltip: 'Schnelleinstellungen',
+            visualDensity: VisualDensity.compact,
+            onPressed: _openQuickControl,
+            icon: const Icon(Icons.tune),
+          ),
+        ],
       ),
     );
   }
@@ -568,16 +560,11 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
             icon: const Icon(Icons.dark_mode_outlined, size: 19),
           ),
           const SizedBox(width: 2),
-          IconButton(
-            tooltip: 'Story-Shield Kapitel $chapter',
-            visualDensity: VisualDensity.compact,
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.black.withValues(alpha: 0.42),
-              foregroundColor: accent,
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
-            ),
+          ActionChip(
+            avatar: Icon(Icons.shield_outlined, size: 15, color: accent),
+            label: Text('Kap. $chapter'),
             onPressed: _openStoryShield,
-            icon: const Icon(Icons.shield_outlined, size: 19),
+            visualDensity: VisualDensity.compact,
           ),
         ],
       ),
@@ -592,16 +579,35 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     final accent = Color(
       ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
     );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
+    final query = _safeSearchController.text.trim().toLowerCase();
+    final List<PoiDetail> locationMatches = hasQuickSearch
+        ? ref.watch(poiByIdProvider).values.where((poi) {
+            return poi.title.resolve(languageCode).toLowerCase().contains(query);
+          }).take(1).toList(growable: false)
+        : const <PoiDetail>[];
+    final locationMatch =
+        locationMatches.isEmpty ? null : locationMatches.first;
+    final List<_HubActionData> moduleMatches = hasQuickSearch
+        ? _tacticalActions.where((entry) {
+            if (entry.action == HubAction.vaultCracker &&
+                !AppConfig.enablePlayableMinigames) {
+              return false;
+            }
+            if ((entry.action == HubAction.exchange ||
+                    entry.action == HubAction.lifeInvader) &&
+                !AppConfig.enableSimulationModules) {
+              return false;
+            }
+            return entry.label.toLowerCase().contains(query);
+          }).take(1).toList(growable: false)
+        : const <_HubActionData>[];
+    final moduleMatch = moduleMatches.isEmpty ? null : moduleMatches.first;
+    return Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.48),
+            color: const Color(0xF00B0F19),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -612,13 +618,22 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                   controller: _safeSearchController,
                   onChanged: (_) => setState(() {}),
                   onSubmitted: (_) {
-                    if (matches.isNotEmpty) _openCodeSearch(matches.first);
+                    if (matches.isNotEmpty) {
+                      _openCodeSearch(matches.first);
+                    } else if (locationMatch != null) {
+                      ref
+                          .read(mapFocusRequestProvider.notifier)
+                          .focusPoi(locationMatch.id);
+                      widget.onNavigate(HubAction.map);
+                    } else if (moduleMatch != null) {
+                      _tapAction(moduleMatch.action);
+                    }
                   },
                   textInputAction: TextInputAction.search,
                   style: const TextStyle(fontSize: 13, color: Colors.white),
                   decoration: InputDecoration(
                     isDense: true,
-                    hintText: 'Quick-Safe-Dial · Code oder Ort',
+                    hintText: 'Taktik-Suche · Code, Ort oder Modul',
                     hintStyle: const TextStyle(
                       color: Colors.white70,
                       fontSize: 12,
@@ -676,22 +691,69 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                   ),
                 ),
               if (hasQuickSearch && matches.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 5),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Kein freigegebener Safe/Code gefunden',
-                      style: TextStyle(color: Colors.white70, fontSize: 11),
+                if (locationMatch != null)
+                  _searchSuggestion(
+                    Icons.place_outlined,
+                    locationMatch.title.resolve(languageCode),
+                    () {
+                      ref
+                          .read(mapFocusRequestProvider.notifier)
+                          .focusPoi(locationMatch.id);
+                      widget.onNavigate(HubAction.map);
+                    },
+                  )
+                else if (moduleMatch != null)
+                  _searchSuggestion(
+                    moduleMatch.icon,
+                    moduleMatch.label,
+                    () => _tapAction(moduleMatch.action),
+                  )
+                else
+                  const Padding(
+                    padding: EdgeInsets.only(top: 5),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Kein passender Code, Ort oder Bereich gefunden',
+                        style: TextStyle(color: Colors.white70, fontSize: 11),
+                      ),
                     ),
                   ),
+            ],
+          ),
+    );
+  }
+
+  Widget _searchSuggestion(
+    IconData icon,
+    String title,
+    VoidCallback onTap,
+  ) =>
+      InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+          child: Row(
+            children: [
+              Icon(icon, size: 16, color: const Color(0xFF49B6D8)),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
+              ),
+              const Icon(Icons.north_east, size: 15, color: Colors.white70),
             ],
           ),
         ),
-      ),
-    );
-  }
+      );
 
   /// Ermittelt den nächsten offenen Schritt: PONR-Anker > offener Safe > Trophäe.
   _NextMove _nextMove(
@@ -715,10 +777,32 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
               ? warning.financialWarning.resolve(languageCode)
               : warning.mechanicsNote.resolve(languageCode);
       return _NextMove(
-        label: 'NEXT BEST MOVE · PONR · K$chapter',
+        label: 'NÄCHSTER ZUG · PONR · K$chapter',
         text: '${warning.title.resolve(languageCode)}: $warningText',
         icon: Icons.warning_amber_rounded,
         onTap: () => widget.onNavigate(HubAction.heistPlanner),
+      );
+    }
+
+    final poiIndex = ref.watch(poiIndexProvider);
+    final poiDetails = ref.watch(poiByIdProvider);
+    for (final poi in poiIndex) {
+      if (foundPois.contains(poi.id) ||
+          !shield.isVisible(
+            storyChapter: poi.storyChapter,
+            spoilerTier: poi.spoilerTier,
+          )) {
+        continue;
+      }
+      final title = poiDetails[poi.id]?.title.resolve(languageCode) ?? poi.id;
+      return _NextMove(
+        label: 'NÄCHSTER ZUG · KARTEN-ZIEL · K$chapter',
+        text: title,
+        icon: Icons.place_outlined,
+        onTap: () {
+          ref.read(mapFocusRequestProvider.notifier).focusPoi(poi.id);
+          widget.onNavigate(HubAction.map);
+        },
       );
     }
 
@@ -733,7 +817,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
       }
       final title = safe.title.resolve(languageCode);
       return _NextMove(
-        label: 'NEXT BEST MOVE · SAFE · K$chapter',
+        label: 'NÄCHSTER ZUG · SAFE · K$chapter',
         text: 'Offener Safe: $title',
         icon: Icons.lock_outline,
         onTap: () => widget.onNavigate(HubAction.codes, query: title),
@@ -747,7 +831,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         continue;
       }
       return _NextMove(
-        label: 'NEXT BEST MOVE · TROPHÄE · K$chapter',
+        label: 'NÄCHSTER ZUG · TROPHÄE · K$chapter',
         text: trophy.title.resolve(languageCode),
         icon: Icons.emoji_events_outlined,
         onTap: () => widget.onNavigate(HubAction.checklist),
@@ -755,10 +839,12 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     }
 
     return _NextMove(
-      label: 'NEXT BEST MOVE · K$chapter',
-      text: 'Alles erledigt – zocke Neon Vault oder stöbere in LifeInvader.',
+      label: 'NÄCHSTER ZUG · K$chapter',
+      text: ref.watch(overallProgressProvider).percentage == 100
+          ? '100 % abgeschlossen · Alle Ziele erledigt.'
+          : 'Alle aktuell sichtbaren Ziele sind erledigt.',
       icon: Icons.check_circle_outline,
-      onTap: () => widget.onNavigate(HubAction.vaultCracker),
+      onTap: widget.onQuickResume,
     );
   }
 
@@ -772,13 +858,6 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         color: const Color(0xDD1B0E23),
         borderRadius: BorderRadius.circular(13),
         border: Border.all(color: accent.withValues(alpha: 0.65)),
-        boxShadow: [
-          BoxShadow(
-            color: accent.withValues(alpha: 0.2),
-            blurRadius: 16,
-            spreadRadius: 1,
-          ),
-        ],
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(13),
@@ -907,25 +986,32 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
   }
 
   Widget _buildActionGrid() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < _launcherRows.length; i++) ...[
-            if (i > 0) const SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: _launcherRows[i].map(_buildAppIcon).toList(growable: false),
-            ),
+    final visibleActions = _tacticalActions.where((entry) {
+      if (entry.action == HubAction.vaultCracker) {
+        return AppConfig.enablePlayableMinigames;
+      }
+      if (entry.action == HubAction.exchange ||
+          entry.action == HubAction.lifeInvader) {
+        return AppConfig.enableSimulationModules;
+      }
+      return true;
+    }).toList(growable: false);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 560 ? 3 : 2;
+        final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (var index = 0; index < visibleActions.length; index++)
+              _buildTacticalTile(
+                visibleActions[index],
+                index == 0 ? constraints.maxWidth : width,
+              ),
           ],
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -983,15 +1069,19 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         ? null
         : poiDetails[nextTarget.id]?.title.resolve('de');
     final counters = ref.watch(globalCountersProvider);
-    final exchange = ref.watch(exchangeProvider);
+    final exchange = AppConfig.enableSimulationModules
+        ? ref.watch(exchangeProvider)
+        : null;
     var mover = exchangeStocks.first;
-    for (final stock in exchangeStocks.skip(1)) {
-      if (exchange.changePercent(stock.symbol).abs() >
-          exchange.changePercent(mover.symbol).abs()) {
-        mover = stock;
+    if (exchange != null) {
+      for (final stock in exchangeStocks.skip(1)) {
+        if (exchange.changePercent(stock.symbol).abs() >
+            exchange.changePercent(mover.symbol).abs()) {
+          mover = stock;
+        }
       }
     }
-    final moverDelta = exchange.changePercent(mover.symbol);
+    final moverDelta = exchange?.changePercent(mover.symbol) ?? 0;
     final moverLabel =
         '${mover.symbol} · ${moverDelta >= 0 ? '+' : ''}'
         '${moverDelta.toStringAsFixed(2).replaceAll('.', ',')} %';
@@ -1002,9 +1092,6 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         color: const Color(0xDD10111B),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: accent.withValues(alpha: 0.62)),
-        boxShadow: [
-          BoxShadow(color: accent.withValues(alpha: 0.14), blurRadius: 16),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1015,7 +1102,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  'EINSATZLEITUNG · LIVE-STATUS',
+                  'TAKTIK-KOMMANDO · LIVE-STATUS',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1086,25 +1173,27 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                     ),
                 ],
               );
-              final moverContent = Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.candlestick_chart_outlined,
-                    color: Color(0xFF63E6BE),
-                    size: 16,
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    'BAWSAQ $moverLabel',
-                    style: const TextStyle(
-                      color: Color(0xFF63E6BE),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              );
+              final moverContent = exchange == null
+                  ? const SizedBox.shrink()
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.candlestick_chart_outlined,
+                          color: Color(0xFF63E6BE),
+                          size: 16,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          'Syndikat-Börse $moverLabel',
+                          style: const TextStyle(
+                            color: Color(0xFF63E6BE),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    );
               return wide
                   ? Row(
                       children: [
@@ -1174,12 +1263,6 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                     fontWeight: FontWeight.w300,
                     letterSpacing: 5,
                     fontFeatures: [FontFeature.tabularFigures()],
-                    shadows: [
-                      Shadow(
-                        color: accent.withValues(alpha: 0.67),
-                        blurRadius: 34,
-                      ),
-                    ],
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -1190,12 +1273,6 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                     color: accent,
                     letterSpacing: 2,
                     fontSize: 12,
-                    shadows: [
-                      Shadow(
-                        color: accent.withValues(alpha: 0.58),
-                        blurRadius: 18,
-                      ),
-                    ],
                   ),
                 ),
                 const Spacer(),
@@ -1293,34 +1370,12 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          'assets/images/vice_beach_bg.jpg',
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => const ColoredBox(
-            color: Color(0xFF160B28),
-          ),
-        ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0xAA10071C),
-                Color(0x160A0710),
-                Color(0xAA0A0710),
-                Color(0xE6080710),
-              ],
-              stops: [0, 0.34, 0.7, 1],
-            ),
-          ),
-        ),
+        const ColoredBox(color: Color(0xFF0B0F19)),
         SafeArea(
           child: Column(
             children: [
-              _buildPhoneBar(),
+              _buildHeader(),
               _buildStatusBar(chapter),
-              _buildSpotlightButton(),
               Expanded(
                 child: Align(
                   alignment: Alignment.bottomCenter,
@@ -1365,13 +1420,6 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                   border: Border.all(
                     color: accent.withValues(alpha: 0.7),
                   ),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: accent.withValues(alpha: 0.28),
-                      blurRadius: 12,
-                      spreadRadius: 1,
-                    ),
-                  ],
                 ),
                 child: Text(
                   '${AppConfig.appName} · ${AppConfig.creatorHandle}',
@@ -1649,7 +1697,7 @@ class _QuickControlSheet extends ConsumerWidget {
                 Icon(Icons.signal_cellular_alt, color: accent),
                 const SizedBox(width: 8),
                 Text(
-                  'VICE-NET 5G · Kontrollzentrum',
+                  'Schnelleinstellungen',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: accent,
                         fontWeight: FontWeight.w900,
@@ -1723,4 +1771,40 @@ class _QuickControlSheet extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _RadarSweepPainter extends CustomPainter {
+  const _RadarSweepPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.shortestSide * 0.39;
+    final ringPaint = Paint()
+      ..color = const Color(0x6649B6D8)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    canvas.drawCircle(center, radius, ringPaint);
+    canvas.drawCircle(center, radius * 0.55, ringPaint);
+
+    final angle = -1.57079632679 + progress * 6.28318530718;
+    final endpoint = center +
+        Offset(
+          radius * math.cos(angle),
+          radius * math.sin(angle),
+        );
+    canvas.drawLine(
+      center,
+      endpoint,
+      Paint()
+        ..color = const Color(0xFF49B6D8)
+        ..strokeWidth = 1.5,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _RadarSweepPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }

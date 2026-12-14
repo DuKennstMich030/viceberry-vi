@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 enum VehicleBlueprintKind { supercar, muscle, bike, boat, helicopter }
 
-/// Zeichnet einen Pfad mit Neon-Glow (wiederverwendet für Waffen-Silhouetten).
+/// Zeichnet einen kontrastreichen, zweifach konturierten Vektorpfad.
 void paintNeonPath(
   Canvas canvas,
   Path path,
@@ -19,11 +19,10 @@ void paintNeonPath(
     path,
     Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = width * 3
+      ..strokeWidth = width + 1.5
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round
-      ..color = color.withValues(alpha: 0.35)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      ..color = color.withValues(alpha: 0.35),
   );
   canvas.drawPath(
     path,

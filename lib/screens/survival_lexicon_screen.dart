@@ -17,11 +17,11 @@ const List<_LexiconTopic> _topics = [
     Color(0xFF00E676),
     [
       'Geldtransporter und Banken in Downtown sind die schnellsten Quellen.',
-      'Verkaufe gestohlene Fahrzeuge bei Vice Customs statt sie zu horten.',
-      'Handle auf der Leonida Exchange (BAWSAQ) nach Story-Ereignissen: '
+      'Verkaufe gestohlene Fahrzeuge in der Taktik-Werkstatt statt sie zu horten.',
+      'Beobachte die Syndikat-Börse nach Story-Ereignissen: '
           'Kurse reagieren auf Nachrichten.',
-      'Spiele den Neon Vault Cracker täglich – Gewinne landen direkt auf '
-          'deinem Vice-Cash-Konto.',
+      'Nutze das Tresortraining – Gewinne landen direkt auf deinem '
+          'Crew-Guthaben.',
       'Gib erst Geld für Garage und Arsenal aus, wenn der Heist-Puffer steht.',
     ],
   ),
@@ -105,7 +105,7 @@ class _SurvivalLexiconScreenState extends ConsumerState<SurvivalLexiconScreen> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         Text(
-          'Leonida Survival & Taktik-Lexikon',
+          'Überlebens- und Taktik-Lexikon',
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
           ),

@@ -18,7 +18,7 @@ const int _maxPayout = 40000;
 ///
 /// Schaden bestimmt Punkte pro Treffer und Treffer pro Ziel, die Feuerrate
 /// bestimmt Schussabstand, Magazingröße und Nachladezeit, die Präzision die
-/// Trefferzone. Die Punkte werden am Ende in Vice-Cash ($) ausgezahlt.
+/// Trefferzone. Die Punkte werden am Ende als Crew-Guthaben ausgezahlt.
 class ShootingRangeScreen extends ConsumerStatefulWidget {
   const ShootingRangeScreen({
     required this.weaponName,
@@ -290,7 +290,7 @@ class _ShootingRangeScreenState extends ConsumerState<ShootingRangeScreen> {
                     ? '$_score Punkte · $_kills Ziele · $_hits/$_shots Treffer '
                         '($accuracyPct %)\nAuszahlung: ${formatViceCash(_payout)}'
                     : '30 Sekunden. Schaden und Feuerrate deiner Waffe '
-                        'bestimmen Punkte und Nachladezeit – Vice-Cash als Preis.',
+                        'bestimmen Punkte und Nachladezeit – Crew-Guthaben als Preis.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium,
               ),

@@ -768,8 +768,8 @@
         "en": "Plate Artist"
       },
       "description": {
-        "de": "Bronze-Trophäe: Gestalte in Vice Customs ein eigenes Kennzeichen.",
-        "en": "Bronze Trophy: Design a custom license plate at Vice Customs."
+        "de": "Bronze-Trophäe: Gestalte in der Taktik-Werkstatt ein eigenes Kennzeichen.",
+        "en": "Bronze Trophy: Design a custom license plate in Taktik-Werkstatt."
       },
       "tier": "bronze",
       "isSecret": false,
@@ -866,8 +866,8 @@
         "en": "Mod Shop Master"
       },
       "description": {
-        "de": "Silber-Trophäe: Speichere drei Tuning-Presets in Vice Customs.",
-        "en": "Silver Trophy: Save three tuning presets at Vice Customs."
+        "de": "Silber-Trophäe: Speichere drei Tuning-Presets in der Taktik-Werkstatt.",
+        "en": "Silver Trophy: Save three tuning presets in Taktik-Werkstatt."
       },
       "tier": "silver",
       "isSecret": false,
@@ -950,8 +950,8 @@
         "en": "Gossip Celebrity"
       },
       "description": {
-        "de": "Silber-Trophäe: Veröffentliche einen Status-Post und stalke zehn Beiträge in LifeInvader.",
-        "en": "Silver Trophy: Publish a status post and stalk ten posts in LifeInvader."
+        "de": "Silber-Trophäe: Veröffentliche einen Statusbeitrag und verfolge zehn Beiträge im Einsatz-Ticker.",
+        "en": "Silver Trophy: Publish a status update and follow ten posts in Einsatz-Ticker."
       },
       "tier": "silver",
       "isSecret": true,

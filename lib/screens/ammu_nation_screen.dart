@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
+import '../config/app_config.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../services/ifruit_feedback_service.dart';
@@ -240,7 +241,7 @@ class _SilhouettePainter extends CustomPainter {
       old.scope != scope;
 }
 
-/// Name und Klasse aller Waffen (für die Spotlight-Suche).
+/// Name und Klasse aller Waffen (für die Taktik-Suche).
 List<({String name, String detail})> get weaponSearchEntries => [
       for (final w in _weapons) (name: w.name, detail: w.weaponClass.label),
     ];
@@ -293,7 +294,7 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
         content: Text(
           ok
               ? '${weapon.name} liegt jetzt in deinem Arsenal.'
-              : 'Nicht genug Vice-Cash für ${weapon.name}.',
+              : 'Nicht genug Crew-Guthaben für ${weapon.name}.',
         ),
       ),
     );
@@ -400,27 +401,29 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
                 ],
               ),
               Text(
-                'Vice-Cash ${formatViceCash(cash.balance)} · Arsenal ${cash.arsenal.length}/$arsenalSize',
+                'Crew-Guthaben ${formatViceCash(cash.balance)} · Arsenal ${cash.arsenal.length}/$arsenalSize',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ),
           const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFFF2D95),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                textStyle: const TextStyle(fontWeight: FontWeight.w900),
+          if (AppConfig.enablePlayableMinigames) ...[
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFFF2D95),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  textStyle: const TextStyle(fontWeight: FontWeight.w900),
+                ),
+                onPressed: () => _openRange(_weapons.first),
+                icon: const Icon(Icons.gps_fixed),
+                label: const Text('Schießstand-Challenge starten (30 s)'),
               ),
-              onPressed: () => _openRange(_weapons.first),
-              icon: const Icon(Icons.gps_fixed),
-              label: const Text('Schießstand-Challenge starten (30s)'),
             ),
-          ),
-          const SizedBox(height: 10),
+            const SizedBox(height: 10),
+          ],
           Wrap(
             spacing: 6,
             runSpacing: 4,
@@ -474,7 +477,8 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
-                        if (cash.ownsWeapon(weapon.id))
+                        if (AppConfig.enablePlayableMinigames &&
+                            cash.ownsWeapon(weapon.id))
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,

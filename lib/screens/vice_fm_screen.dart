@@ -105,7 +105,7 @@ extension ViceFmStationX on ViceFmStation {
       };
 }
 
-/// Geteilter Radio-Zustand (Sender, Track, Wiedergabe) für Vice-FM-Screen und
+/// Geteilter Radio-Zustand (Sender, Track, Wiedergabe) für den Funk-Kanal und
 /// den Mini-Player im Home-Hub. Besitzt den Synth-Player.
 class ViceFmController extends ChangeNotifier {
   final ViceSynthPlayer synth = ViceSynthPlayer();
@@ -210,7 +210,7 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
     _radioAnimation = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2200),
-    )..repeat();
+    );
   }
 
   @override
@@ -386,6 +386,11 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
   }
 
   Widget _buildScreen(BuildContext context) {
+    if (_playing && !_radioAnimation.isAnimating) {
+      _radioAnimation.repeat();
+    } else if (!_playing && _radioAnimation.isAnimating) {
+      _radioAnimation.stop();
+    }
     final station = _station;
     final accent = station.accent;
     final isGerman = Localizations.localeOf(context).languageCode == 'de';
@@ -395,7 +400,7 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
           Text(
-            'VICE-FM RADIO',
+            'FUNK-KANAL',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: accent,
                   letterSpacing: 1.6,
@@ -404,8 +409,8 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
           const SizedBox(height: 4),
           Text(
             isGerman
-                ? 'Der Soundtrack deiner Leonida-Nacht.'
-                : 'The soundtrack to your Leonida night.',
+                ? 'Offline-Musik und persönliche Sender.'
+                : 'Offline music and personal stations.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 18),
@@ -415,12 +420,6 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
               color: const Color(0xFF101722),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: accent.withValues(alpha: 0.6)),
-              boxShadow: [
-                BoxShadow(
-                  color: accent.withValues(alpha: 0.16),
-                  blurRadius: 24,
-                ),
-              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -429,8 +428,8 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
                   children: [
                     Icon(Icons.graphic_eq, color: accent),
                     const SizedBox(width: 8),
-                    Text(
-                      isGerman ? 'LIVE · TUNER' : 'LIVE · TUNER',
+                    const Text(
+                      'OFFLINE · TUNER',
                       style: TextStyle(
                         color: accent,
                         fontSize: 11,
@@ -451,12 +450,6 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
                     fontSize: 44,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 2,
-                    shadows: [
-                      Shadow(
-                        color: accent.withValues(alpha: 0.7),
-                        blurRadius: 22,
-                      ),
-                    ],
                   ),
                 ),
                 Text(
@@ -472,12 +465,14 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
                 const SizedBox(height: 15),
                 SizedBox(
                   height: 66,
-                  child: AnimatedBuilder(
-                    animation: _radioAnimation,
-                    builder: (context, _) => CustomPaint(
-                      painter: _FrequencyBandPainter(
-                        phase: _radioAnimation.value,
-                        accent: accent,
+                  child: RepaintBoundary(
+                    child: AnimatedBuilder(
+                      animation: _radioAnimation,
+                      builder: (context, _) => CustomPaint(
+                        painter: _FrequencyBandPainter(
+                          phase: _radioAnimation.value,
+                          accent: accent,
+                        ),
                       ),
                     ),
                   ),
@@ -505,12 +500,6 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
                                 alpha: 0.38 + ((wave + 1) * 0.25),
                               ),
                               borderRadius: BorderRadius.circular(4),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: accent.withValues(alpha: 0.3),
-                                  blurRadius: 7,
-                                ),
-                              ],
                             ),
                           );
                         }),
@@ -656,8 +645,7 @@ class _FrequencyBandPainter extends CustomPainter {
     final needlePaint = Paint()
       ..color = accent
       ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+      ..strokeCap = StrokeCap.round;
     canvas.drawLine(
       Offset(needleX, 2),
       Offset(needleX, baseline + 4),

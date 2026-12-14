@@ -68,27 +68,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/vice_beach_bg.jpg',
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => const ColoredBox(
-              color: Color(0xFF160B28),
-            ),
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x66160B28),
-                  Color(0xCC160B28),
-                  Color(0xF20A0710),
-                ],
-                stops: [0, 0.44, 1],
-              ),
-            ),
-          ),
+          const ColoredBox(color: Color(0xFF0B0F19)),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -99,22 +79,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        AppConfig.appNameUpper,
+                        AppConfig.appName,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.headlineSmall?.copyWith(
-                          color: const Color(0xFFFF70C8),
-                          letterSpacing: 4,
-                          shadows: const [
-                            Shadow(
-                              color: Color(0xAAFF31B2),
-                              blurRadius: 24,
-                            ),
-                          ],
+                          color: const Color(0xFF49B6D8),
+                          letterSpacing: 1,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        AppConfig.tagline,
+                        AppConfig.appSubtitle,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodySmall,
                       ),

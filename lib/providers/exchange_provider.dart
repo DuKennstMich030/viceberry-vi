@@ -45,10 +45,10 @@ const List<Stock> exchangeStocks = [
   ),
   Stock(
     symbol: 'VCST',
-    name: 'Vice Customs',
+    name: 'Taktik-Werkstatt',
     basePrice: 76,
     volatility: 0.024,
-    tip: 'Neue Tuning-Teile, neue Kunden: Wer Fahrzeuge liefert, treibt den Kurs von Vice Customs.',
+    tip: 'Neue Tuning-Teile und Kundschaft: Fahrzeuglieferungen bewegen den Kurs.',
   ),
   Stock(
     symbol: 'CLCK',
@@ -141,7 +141,7 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
     final timer = Timer.periodic(const Duration(seconds: 3), (_) => _tick());
     ref.onDispose(timer.cancel);
 
-    // Bargeld ist das gemeinsame Vice-Cash-Konto.
+    // Bargeld ist das gemeinsame Crew-Guthaben.
     ref.listen<ViceCashState>(viceCashProvider, (previous, next) {
       if (next.balance == state.cash) return;
       state = ExchangeState(
@@ -220,7 +220,7 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
       return '${stock.symbol} ${delta >= 0 ? '+' : ''}$percent %';
     }).join(' · ');
     await ref.read(lifeInvaderProvider.notifier).publish(
-          author: 'BAWSAQ-Insider',
+          author: 'Börsen-Insider',
           text: heist
               ? 'Insider: "$title" ist abgeschlossen. Simulierter Kursimpuls: '
                   '$moves.'
@@ -292,7 +292,7 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
     return true;
   }
 
-  /// Verkauft das gesamte Depot zum Marktpreis aufs Vice-Cash-Konto.
+  /// Verkauft das gesamte Depot zum Marktpreis aufs Crew-Guthaben.
   Future<void> liquidateAll() async {
     for (final entry in {...state.holdings}.entries) {
       await sell(entry.key, entry.value);

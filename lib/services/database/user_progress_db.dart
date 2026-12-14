@@ -1,13 +1,20 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../models/save_slot_model.dart';
+import '../../utils/backup_file_stub.dart'
+    if (dart.library.io) '../../utils/backup_file_io.dart' as backup_file;
 
 part 'user_progress_db.g.dart';
+
+class BackupFileReference {
+  const BackupFileReference(this.path);
+
+  final String path;
+}
 
 /// Abgehakte Karten-Pins (`user_progress.sqlite`, getrennt vom Katalog).
 class PoiProgressEntries extends Table {
@@ -496,7 +503,7 @@ class UserProgressDb extends _$UserProgressDb {
     if (decoded is! Map<String, dynamic> ||
         decoded['format'] != 'viceberry-progress' ||
         decoded['version'] != 1) {
-      throw const FormatException('Ungültiges ViceBerry-Fortschritts-Backup.');
+      throw const FormatException('Ungültiges Fortschritts-Backup.');
     }
 
     List<Map<String, dynamic>> rows(String key) {
@@ -614,20 +621,17 @@ class UserProgressDb extends _$UserProgressDb {
 
   /// Exportiert `user_progress.sqlite` inklusive WAL-Daten in eine eigenständige
   /// Backup-Datei (für `share_plus` in Tab 5).
-  Future<File> exportBackupToFile(String destinationPath) async {
+  Future<BackupFileReference> exportBackupToFile(String destinationPath) async {
     if (kIsWeb) {
       throw UnsupportedError('Web-Backups werden als JSON exportiert.');
     }
-    final targetFile = File(destinationPath);
-    if (await targetFile.exists()) {
-      await targetFile.delete();
-    }
+    await backup_file.deleteBackupFileIfExists(destinationPath);
     final escapedPath = destinationPath.replaceAll("'", "''");
     await customStatement("VACUUM INTO '$escapedPath'");
-    return targetFile;
+    return BackupFileReference(destinationPath);
   }
 
-  Future<File> exportBackupFile(String destinationPath) =>
+  Future<BackupFileReference> exportBackupFile(String destinationPath) =>
       exportBackupToFile(destinationPath);
 
   /// Spielt ein exportiertes `user_progress.sqlite`-Backup transaktionssicher
@@ -636,9 +640,8 @@ class UserProgressDb extends _$UserProgressDb {
     if (kIsWeb) {
       throw UnsupportedError('Web-Backups werden als JSON importiert.');
     }
-    final sourceFile = File(sourcePath);
-    if (!await sourceFile.exists()) {
-      throw FileSystemException('Backup-Datei nicht gefunden', sourcePath);
+    if (!await backup_file.backupFileExists(sourcePath)) {
+      throw FormatException('Backup-Datei nicht gefunden: $sourcePath');
     }
 
     final escapedPath = sourcePath.replaceAll("'", "''");

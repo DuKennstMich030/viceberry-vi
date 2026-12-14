@@ -3,20 +3,23 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'config/app_config.dart';
-import 'providers/database_providers.dart';
+import 'providers/app_locale_provider.dart';
 import 'screens/shell_screen.dart';
+import 'theme/tactical_theme.dart';
+
+export 'providers/app_locale_provider.dart' show appLocaleProvider;
 
 /// Eigenständige „Field-Device“-Farb- und Typografie-Palette (Legal-by-Design).
 ///
-/// Bewusst abgesetzt vom GTA-VI-Cover-Verlauf und ohne iOS-System-Lookalike.
+/// Zentrale, markenneutrale Palette für die taktische Offline-Oberfläche.
 abstract final class PalmGridTheme {
-  static const Color scaffoldBg = Color(0xFF0E141B);
-  static const Color surfaceBg = Color(0xFF161F2A);
+  static const Color scaffoldBg = TacticalTheme.slate;
+  static const Color surfaceBg = TacticalTheme.slateRaised;
   static const Color surfaceElevated = Color(0xFF1F2B38);
-  static const Color oceanAccent = Color(0xFF2EC4B6);
-  static const Color coralAccent = Color(0xFFFF6B4A);
-  static const Color textPrimary = Color(0xFFF2F5F8);
-  static const Color textSecondary = Color(0xFF9FB0C2);
+  static const Color oceanAccent = TacticalTheme.oceanBlue;
+  static const Color coralAccent = TacticalTheme.warmCoral;
+  static const Color textPrimary = TacticalTheme.textPrimary;
+  static const Color textSecondary = TacticalTheme.textSecondary;
   static const Color borderSubtle = Color(0xFF2B3A4A);
 
   static ThemeData dark() {
@@ -203,29 +206,6 @@ abstract final class PalmGridTheme {
     );
   }
 }
-
-/// Persistierter App-Sprachzustand (`de` / `en`) via `SharedPreferencesWithCache`.
-class AppLocaleNotifier extends Notifier<Locale> {
-  static const String _localeKey = 'app_language_code';
-
-  @override
-  Locale build() {
-    final prefs = ref.watch(sharedPreferencesProvider);
-    final savedCode = prefs.getString(_localeKey) ?? 'de';
-    return Locale(savedCode == 'en' ? 'en' : 'de');
-  }
-
-  Future<void> setLanguageCode(String code) async {
-    final normalized = code.toLowerCase().startsWith('en') ? 'en' : 'de';
-    if (state.languageCode == normalized) return;
-    state = Locale(normalized);
-    await ref.read(sharedPreferencesProvider).setString(_localeKey, normalized);
-  }
-}
-
-final appLocaleProvider = NotifierProvider<AppLocaleNotifier, Locale>(
-  AppLocaleNotifier.new,
-);
 
 /// Wurzel-Widget der Offline-First-Companion-App.
 class PalmGridApp extends ConsumerWidget {

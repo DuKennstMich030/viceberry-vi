@@ -1,4 +1,4 @@
-name: Deploy ViceBerry VI Web App
+name: Deploy BLNVI Web App
 
 on:
   push:

@@ -110,7 +110,7 @@ class ViceCustomsNotifier extends Notifier<ViceCustomsState> {
     }
 
     return ViceCustomsState(
-      plateText: prefs.getString(_plateTextKey) ?? 'VICE 030',
+      plateText: prefs.getString(_plateTextKey) ?? 'BLN 030',
       plateDesign: _designFromName(savedDesign) ?? PlateDesign.viceSunset,
       savedPresets: Set<TuningPreset>.unmodifiable(savedPresets),
       activePreset: _presetFromName(prefs.getString(_activePresetKey)),
@@ -204,7 +204,7 @@ final viceCustomsProvider =
   ViceCustomsNotifier.new,
 );
 
-/// Zuletzt aus dem Leonida Autohaus an Vice Customs übergebenes Fahrzeug.
+/// Zuletzt an die Taktik-Werkstatt übergebenes Fahrzeug.
 class CustomsVehicleNotifier extends Notifier<String?> {
   @override
   String? build() => null;

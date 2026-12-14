@@ -1,15 +1,15 @@
 {
-  "name": "ViceBerry VI",
-  "short_name": "ViceBerry VI",
+  "name": "BLNVI",
+  "short_name": "BLNVI",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#160B28",
-  "theme_color": "#FF4D8D",
+  "background_color": "#0B0F19",
+  "theme_color": "#121826",
   "icons": [
     {
-      "src": "assets/assets/icon/app_icon.jpg",
-      "type": "image/jpeg",
+      "src": "assets/assets/icon/fieldguide_icon.png",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

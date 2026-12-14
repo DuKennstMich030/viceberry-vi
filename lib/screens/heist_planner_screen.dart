@@ -116,7 +116,7 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
           : 'Armored SUV · tactical transport',
       null => isGerman
           ? 'Kein aktives Vice-Customs-Preset'
-          : 'No active Vice Customs preset',
+          : 'Kein aktives Tuning-Preset.',
     };
   }
 
@@ -140,13 +140,9 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          isGerman
-              ? executed
-                  ? 'Beute ${_formatMoney(netProfit)} auf dein Vice-Cash-Konto überwiesen – BAWSAQ & LifeInvader reagieren.'
-                  : 'Gespeichert – BAWSAQ (AMMU/BRGR) und LifeInvader reagieren.'
-              : executed
-                  ? 'Loot ${_formatMoney(netProfit)} wired to your Vice-Cash account – BAWSAQ & LifeInvader are reacting.'
-                  : 'Saved – BAWSAQ (AMMU/BRGR) and LifeInvader are reacting.',
+          executed
+              ? 'Beute ${_formatMoney(netProfit)} dem Crew-Guthaben gutgeschrieben.'
+              : 'Einsatz gespeichert.',
         ),
       ),
     );
@@ -208,7 +204,7 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Vice-Cash: ${formatViceCash(ref.watch(viceCashProvider).balance)}',
+            'Crew-Guthaben: ${formatViceCash(ref.watch(viceCashProvider).balance)}',
             style: TextStyle(color: accent, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
@@ -462,7 +458,7 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
             initialValue: activePreset,
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.directions_car_filled_outlined),
-              labelText: isGerman ? 'Vice Customs Setup' : 'Vice Customs build',
+              labelText: 'Taktik-Werkstatt-Setup',
             ),
             hint: Text(
               isGerman ? 'Preset speichern und aktivieren' : 'Save and activate a preset',
@@ -509,9 +505,7 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
               onPressed: () => widget.onNavigate(HubAction.viceCustoms),
               icon: const Icon(Icons.tune),
               label: Text(
-                isGerman
-                    ? 'Tuning-Preset in Vice Customs speichern'
-                    : 'Save a tuning preset in Vice Customs',
+                'Tuning-Preset in der Taktik-Werkstatt speichern',
               ),
             ),
           ],
