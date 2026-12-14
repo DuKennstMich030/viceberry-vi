@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/syndicate_engine.dart';
 import 'database_providers.dart';
 import 'ingame_apps_provider.dart';
 import 'vice_cash_provider.dart';
@@ -165,42 +166,40 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
     final noise = (_random.nextDouble() * 2 - 1) * stock.volatility;
     final pull = (stock.basePrice - price) / stock.basePrice * 0.02;
     final next = price * (1 + noise + pull);
-    if (!next.isFinite) return stock.basePrice;
-    return next.clamp(stock.basePrice * 0.3, stock.basePrice * 5).toDouble();
+    return SyndicateEngine.clampMarketPrice(next, stock.basePrice);
   }
 
   /// Simulierter, begrenzter Kursimpuls für abgeschlossene Heists und Rennen.
   Future<void> applyCompletedActivity({
     required bool heist,
     required String title,
+  }) =>
+      applyMilestone(
+        milestone: heist ? MarketMilestone.heist : MarketMilestone.race,
+        title: title,
+      );
+
+  Future<void> applyMilestone({
+    required MarketMilestone milestone,
+    required String title,
   }) async {
-    final deltas = heist
-        ? const <String, double>{
-            'AMMU': 0.04,
-            'BRGR': 0.025,
-            'VCST': 0.015,
-            'CLCK': -0.01,
-            'MAZE': -0.025,
-          }
-        : const <String, double>{
-            'AMMU': 0.005,
-            'BRGR': 0.015,
-            'VCST': 0.04,
-            'CLCK': 0.01,
-            'MAZE': 0.002,
-          };
     final prices = <String, double>{...state.prices};
     final history = <String, List<double>>{
       for (final e in state.history.entries) e.key: [...e.value],
     };
+    final actualDeltas = <String, double>{};
     for (final stock in exchangeStocks) {
-      final previous = state.priceOf(stock.symbol);
-      final rawNext = previous * (1 + (deltas[stock.symbol] ?? 0));
-      final next = rawNext.isFinite
-          ? rawNext
-              .clamp(stock.basePrice * 0.3, stock.basePrice * 5)
-              .toDouble()
-          : stock.basePrice;
+      final previous = SyndicateEngine.clampMarketPrice(
+        state.priceOf(stock.symbol),
+        stock.basePrice,
+      );
+      final next = SyndicateEngine.marketPriceAfterMilestone(
+        price: previous,
+        basePrice: stock.basePrice,
+        symbol: stock.symbol,
+        milestone: milestone,
+      );
+      actualDeltas[stock.symbol] = (next - previous) / previous;
       prices[stock.symbol] = next;
       final points = history[stock.symbol];
       if (points == null || points.isEmpty) continue;
@@ -214,18 +213,13 @@ class ExchangeNotifier extends Notifier<ExchangeState> {
       prices: prices,
       history: history,
     );
-    final moves = exchangeStocks.map((stock) {
-      final delta = deltas[stock.symbol] ?? 0;
-      final percent = (delta * 100).toStringAsFixed(1).replaceAll('.', ',');
-      return '${stock.symbol} ${delta >= 0 ? '+' : ''}$percent %';
-    }).join(' · ');
     await ref.read(lifeInvaderProvider.notifier).publish(
           author: 'Börsen-Insider',
-          text: heist
-              ? 'Insider: "$title" ist abgeschlossen. Simulierter Kursimpuls: '
-                  '$moves.'
-              : 'Insider: "$title" ist beendet. Simulierter Kursimpuls: '
-                  '$moves.',
+          text: SyndicateEngine.marketHeadline(
+            milestone,
+            title,
+            effectiveDeltas: actualDeltas,
+          ),
         );
   }
 

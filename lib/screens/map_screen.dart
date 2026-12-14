@@ -7,16 +7,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
+import '../config/app_config.dart';
 import '../models/custom_map_pin.dart';
 import '../models/poi_model.dart';
 import '../providers/custom_map_pins_provider.dart';
 import '../providers/database_providers.dart';
+import '../providers/exchange_provider.dart';
 import '../providers/global_counters_provider.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/route_stops_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../providers/vice_cash_provider.dart';
+import '../services/syndicate_engine.dart';
 import '../utils/route_radar.dart';
 import '../utils/vehicle_stats.dart';
 import '../widgets/map/atlas_pin_layer.dart';
@@ -371,7 +374,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     required Set<String> garage,
     required Map<String, VehicleTuning> tuning,
   }) {
-    final vehicles = ownedRoadVehicles(garage);
+    final vehicles = ownedRoadVehicles(garage, ref.read(vehiclesCatalogProvider));
     VehicleStat? vehicle;
     for (final candidate in vehicles) {
       if (candidate.name == _radarVehicle) {
@@ -384,17 +387,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final tunedVehicle = chosenVehicle.tuned(
       tuning[chosenVehicle.name] ?? VehicleTuning.stock,
     );
-    var distance = 0.0;
-    var previous = safehouse.point;
-    for (final stop in stops) {
-      distance += (stop - previous).distance * kKmPerMapUnit * 1.25;
-      previous = stop;
-    }
-    final averageSpeed = math.max(1, tunedVehicle.topSpeedKmh * 0.45);
+    final distance = SyndicateEngine.routeDistanceKm([
+      RoutePoint(safehouse.point.dx, safehouse.point.dy),
+      for (final stop in stops) RoutePoint(stop.dx, stop.dy),
+    ]);
     return _MapRouteSummary(
       stopCount: stops.length,
       distanceKm: distance,
-      minutes: stops.isEmpty ? 0 : distance / averageSpeed * 60,
+      minutes: SyndicateEngine.travelMinutes(distance, tunedVehicle.topSpeedKmh * 0.45),
       vehicleName: tunedVehicle.name,
     );
   }
@@ -1371,7 +1371,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
     final routeTarget = _routeTarget;
     VehicleStat? radarVehicle;
-    for (final v in ownedRoadVehicles(garage)) {
+    final vehicleCatalog = ref.watch(vehiclesCatalogProvider);
+    for (final v in ownedRoadVehicles(garage, vehicleCatalog)) {
       if (v.name == _radarVehicle) radarVehicle = v;
     }
     final route = routeTarget == null
@@ -1379,6 +1380,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
         : computeRoute(
             target: routeTarget,
             garage: garage,
+            vehicleCatalog: vehicleCatalog,
             origin: RouteHub(safehouse.label, safehouse.point),
             vehicle: radarVehicle,
             tuning: tuning,
@@ -1819,7 +1821,8 @@ class _GpsRadarSheetState extends ConsumerState<_GpsRadarSheet> {
       sessionProfileProvider.select((p) => p.activeSafehouse),
     );
     final details = ref.watch(poiByIdProvider);
-    final owned = ownedRoadVehicles(cash.garage);
+    final vehicleCatalog = ref.watch(vehiclesCatalogProvider);
+    final owned = ownedRoadVehicles(cash.garage, vehicleCatalog);
     VehicleStat? selected;
     for (final v in owned) {
       if (v.name == _vehicle) selected = v;
@@ -1910,6 +1913,7 @@ class _GpsRadarSheetState extends ConsumerState<_GpsRadarSheet> {
                   computeRoute(
                     target: Offset(widget.targets[i].x, widget.targets[i].y),
                     garage: cash.garage,
+                    vehicleCatalog: vehicleCatalog,
                     origin: RouteHub(safehouse.label, safehouse.point),
                     vehicle: selected,
                     tuning: cash.tuning,
@@ -2019,7 +2023,8 @@ class _RoutePlannerBottomSheetState
       sessionProfileProvider.select((profile) => profile.activeSafehouse),
     );
     final cash = ref.watch(viceCashProvider);
-    final vehicles = ownedRoadVehicles(cash.garage);
+    final vehicles =
+        ownedRoadVehicles(cash.garage, ref.watch(vehiclesCatalogProvider));
     VehicleStat? activeVehicle;
     for (final vehicle in vehicles) {
       if (vehicle.name == widget.activeVehicleName) {
@@ -2040,15 +2045,12 @@ class _RoutePlannerBottomSheetState
       stopDetails.add(detail);
       points.add(Offset(detail.x, detail.y));
     }
-    var distanceKm = 0.0;
-    var previous = safehouse.point;
-    for (final point in points) {
-      distanceKm += (point - previous).distance * kKmPerMapUnit * 1.25;
-      previous = point;
-    }
-    final minutes = points.isEmpty
-        ? 0.0
-        : distanceKm / (vehicle.topSpeedKmh * 0.45) * 60;
+    final distanceKm = SyndicateEngine.routeDistanceKm([
+      RoutePoint(safehouse.point.dx, safehouse.point.dy),
+      for (final point in points) RoutePoint(point.dx, point.dy),
+    ]);
+    final minutes =
+        SyndicateEngine.travelMinutes(distanceKm, vehicle.topSpeedKmh * 0.45);
     final available = <PoiIndexEntry>[
       for (final poi in pois)
         if (!found.contains(poi.id) &&
@@ -2214,6 +2216,8 @@ class _PoiDetailBottomSheet extends ConsumerStatefulWidget {
 }
 
 class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
+  bool _savingCompletion = false;
+
   Widget _routeRadar(PoiDetail detail) {
     final garage = ref.watch(viceCashProvider).garage;
     final safehouse = ref.watch(
@@ -2222,6 +2226,7 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
     final route = computeRoute(
       target: Offset(detail.x, detail.y),
       garage: garage,
+      vehicleCatalog: ref.watch(vehiclesCatalogProvider),
       origin: RouteHub(safehouse.label, safehouse.point),
     );
     const neon = Color(0xFF00F0FF);
@@ -2415,19 +2420,39 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
                     ? (isGerman ? 'Als offen markieren' : 'Mark as incomplete')
                     : (isGerman ? 'Als gefunden abhaken' : 'Mark as found'),
               ),
-              onPressed: () async {
+              onPressed: _savingCompletion ? null : () async {
                 HapticFeedback.mediumImpact();
-                await ref.read(userProgressDbProvider).setPoiCompleted(
-                      poiId: detail.id,
-                      isCompleted: !isCompleted,
-                    );
-                if (!mounted) return;
-                if (!isCompleted) {
-                  ref.read(routeStopsProvider.notifier).removeStop(detail.id);
+                setState(() => _savingCompletion = true);
+                try {
+                  await ref
+                      .read(userProgressDbProvider)
+                      .setPoiCompleted(
+                        poiId: detail.id,
+                        isCompleted: !isCompleted,
+                      );
+                  if (!mounted) return;
+                  if (isCompleted && sessionChecked.contains(detail.id)) {
+                    await ref
+                        .read(sessionProfileProvider.notifier)
+                        .setCardPinChecked(detail.id, false);
+                    if (!mounted) return;
+                  }
+                  if (!isCompleted) {
+                    ref.read(routeStopsProvider.notifier).removeStop(detail.id);
+                    if (AppConfig.enableSimulationModules) {
+                      await ref.read(exchangeProvider.notifier).applyMilestone(
+                            milestone: MarketMilestone.pin,
+                            title: detail.title.resolve('de'),
+                          );
+                      if (!mounted) return;
+                    }
+                  }
+                  await ref
+                      .read(sessionProfileProvider.notifier)
+                      .setRecentPin(detail.id, !isCompleted);
+                } finally {
+                  if (mounted) setState(() => _savingCompletion = false);
                 }
-                await ref
-                    .read(sessionProfileProvider.notifier)
-                    .setRecentPin(detail.id, !isCompleted);
               },
             ),
           ],

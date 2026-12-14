@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
+import '../models/simulation_catalog.dart';
+import '../providers/database_providers.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
@@ -9,78 +11,14 @@ import '../services/ifruit_feedback_service.dart';
 import '../widgets/vehicle_blueprint_painter.dart';
 import 'home_hub_screen.dart';
 
-enum _VehicleClass {
-  supercar('Supersportwagen', Icons.speed),
-  muscle('Muscle-Car', Icons.directions_car_filled_outlined),
-  bike('Bike', Icons.two_wheeler),
-  boat('Boot', Icons.directions_boat_outlined),
-  helicopter('Helikopter', Icons.flight);
-
-  const _VehicleClass(this.label, this.icon);
-
-  final String label;
-  final IconData icon;
-}
-
-class _Vehicle {
-  const _Vehicle(
-    this.name,
-    this.vehicleClass,
-    this.topSpeedKmh,
-    this.price,
-    this.speed,
-    this.acceleration,
-    this.handling,
-    this.armor,
-  );
-
-  /// Statistik-Balken (0–100) im GTA-Stil.
-  final int speed;
-  final int acceleration;
-  final int handling;
-  final int armor;
-
-  final String name;
-  final _VehicleClass vehicleClass;
-  final int topSpeedKmh;
-  final int price;
-}
-
-const List<_Vehicle> _vehicles = [
-  _Vehicle('Vapid Nightfang GT', _VehicleClass.supercar, 330, 1450000, 88, 90, 84, 28),
-  _Vehicle('Pegassi Solare RS', _VehicleClass.supercar, 345, 1890000, 95, 94, 80, 25),
-  _Vehicle('Grotti Palmetto Turbo', _VehicleClass.supercar, 318, 1275000, 84, 86, 88, 30),
-  _Vehicle('Declasse Gator Mk II', _VehicleClass.muscle, 255, 385000, 66, 74, 58, 48),
-  _Vehicle('Bravado Sunburst V8', _VehicleClass.muscle, 268, 462000, 72, 78, 62, 46),
-  _Vehicle('Imponte Hurricane 69', _VehicleClass.muscle, 247, 318000, 62, 70, 60, 50),
-  _Vehicle('Shitzu Neon Viper', _VehicleClass.bike, 235, 96000, 80, 92, 86, 6),
-  _Vehicle('Pegassi Reef Rider', _VehicleClass.bike, 218, 72000, 72, 84, 82, 6),
-  _Vehicle('Dinka Coastline 750', _VehicleClass.bike, 205, 58000, 64, 76, 78, 8),
-  _Vehicle('Speedophile Marlin X', _VehicleClass.boat, 138, 540000, 48, 68, 60, 35),
-  _Vehicle('Lampadati Sea Breeze', _VehicleClass.boat, 112, 395000, 40, 55, 66, 32),
-  _Vehicle('Nagasaki Skimmer', _VehicleClass.boat, 96, 120000, 34, 60, 72, 18),
-  _Vehicle('Maibatsu Pelican', _VehicleClass.helicopter, 290, 2250000, 78, 64, 70, 55),
-  _Vehicle('Buckingham Sunset Heli', _VehicleClass.helicopter, 265, 1780000, 70, 58, 66, 60),
-];
-
-/// Name und Klasse aller Fahrzeuge (für die Taktik-Suche).
-List<({String name, String detail})> get vehicleSearchEntries => [
-      for (final v in _vehicles) (name: v.name, detail: v.vehicleClass.label),
-    ];
-
-({VehicleBlueprintKind kind, int speed, int acceleration, int handling})?
-    vehicleBlueprintInfo(String name) {
-  for (final vehicle in _vehicles) {
-    if (vehicle.name == name) {
-      return (
-        kind: VehicleBlueprintKind.values[vehicle.vehicleClass.index],
-        speed: vehicle.speed,
-        acceleration: vehicle.acceleration,
-        handling: vehicle.handling,
-      );
-    }
-  }
-  return null;
+extension on VehicleClass {
+  IconData get icon => switch (this) {
+        VehicleClass.supercar => Icons.speed,
+        VehicleClass.muscle => Icons.directions_car_filled_outlined,
+        VehicleClass.bike => Icons.two_wheeler,
+        VehicleClass.boat => Icons.directions_boat_outlined,
+        VehicleClass.helicopter => Icons.flight,
+      };
 }
 
 class VehicleCatalogScreen extends ConsumerStatefulWidget {
@@ -94,15 +32,15 @@ class VehicleCatalogScreen extends ConsumerStatefulWidget {
 }
 
 class _VehicleCatalogScreenState extends ConsumerState<VehicleCatalogScreen> {
-  _VehicleClass? _filter;
+  VehicleClass? _filter;
 
-  void _handOver(_Vehicle vehicle) {
+  void _handOver(CatalogVehicle vehicle) {
     ref.read(iFruitFeedbackProvider).success();
     ref.read(customsVehicleProvider.notifier).select(vehicle.name);
     widget.onNavigate(HubAction.viceCustoms);
   }
 
-  Future<void> _buy(_Vehicle vehicle) async {
+  Future<void> _buy(CatalogVehicle vehicle) async {
     final feedback = ref.read(iFruitFeedbackProvider);
     final ok = await ref
         .read(viceCashProvider.notifier)
@@ -130,7 +68,9 @@ class _VehicleCatalogScreenState extends ConsumerState<VehicleCatalogScreen> {
       ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
     );
     final cash = ref.watch(viceCashProvider);
-    final visible = _vehicles
+    final vehicles = ref.watch(vehiclesCatalogProvider);
+    final vehicleNames = vehicles.map((vehicle) => vehicle.name).toSet();
+    final visible = vehicles
         .where((v) => _filter == null || v.vehicleClass == _filter)
         .toList(growable: false);
 
@@ -154,6 +94,11 @@ class _VehicleCatalogScreenState extends ConsumerState<VehicleCatalogScreen> {
             ],
           ),
           const SizedBox(height: 8),
+          Text(
+            'Simulationskatalog · keine bestätigten Spielinhalte',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
@@ -175,7 +120,7 @@ class _VehicleCatalogScreenState extends ConsumerState<VehicleCatalogScreen> {
                     ),
                   ),
                 ),
-                Text('Garage: ${cash.garage.length}/${_vehicles.length}'),
+                Text('Garage: ${cash.garage.intersection(vehicleNames).length}/${vehicles.length}'),
               ],
             ),
           ),
@@ -192,7 +137,7 @@ class _VehicleCatalogScreenState extends ConsumerState<VehicleCatalogScreen> {
                   setState(() => _filter = null);
                 },
               ),
-              for (final vehicleClass in _VehicleClass.values)
+              for (final vehicleClass in VehicleClass.values)
                 ChoiceChip(
                   label: Text(vehicleClass.label),
                   selected: _filter == vehicleClass,

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "simulation": true,
+  "vehicles": [
+    {"name":"Vapid Nightfang GT","class":"supercar","topSpeedKmh":330,"price":1450000,"speed":88,"acceleration":90,"handling":84,"armor":28},
+    {"name":"Pegassi Solare RS","class":"supercar","topSpeedKmh":345,"price":1890000,"speed":95,"acceleration":94,"handling":80,"armor":25},
+    {"name":"Grotti Palmetto Turbo","class":"supercar","topSpeedKmh":318,"price":1275000,"speed":84,"acceleration":86,"handling":88,"armor":30},
+    {"name":"Declasse Gator Mk II","class":"muscle","topSpeedKmh":255,"price":385000,"speed":66,"acceleration":74,"handling":58,"armor":48},
+    {"name":"Bravado Sunburst V8","class":"muscle","topSpeedKmh":268,"price":462000,"speed":72,"acceleration":78,"handling":62,"armor":46},
+    {"name":"Imponte Hurricane 69","class":"muscle","topSpeedKmh":247,"price":318000,"speed":62,"acceleration":70,"handling":60,"armor":50},
+    {"name":"Shitzu Neon Viper","class":"bike","topSpeedKmh":235,"price":96000,"speed":80,"acceleration":92,"handling":86,"armor":6},
+    {"name":"Pegassi Reef Rider","class":"bike","topSpeedKmh":218,"price":72000,"speed":72,"acceleration":84,"handling":82,"armor":6},
+    {"name":"Dinka Coastline 750","class":"bike","topSpeedKmh":205,"price":58000,"speed":64,"acceleration":76,"handling":78,"armor":8},
+    {"name":"Speedophile Marlin X","class":"boat","topSpeedKmh":138,"price":540000,"speed":48,"acceleration":68,"handling":60,"armor":35},
+    {"name":"Lampadati Sea Breeze","class":"boat","topSpeedKmh":112,"price":395000,"speed":40,"acceleration":55,"handling":66,"armor":32},
+    {"name":"Nagasaki Skimmer","class":"boat","topSpeedKmh":96,"price":120000,"speed":34,"acceleration":60,"handling":72,"armor":18},
+    {"name":"Maibatsu Pelican","class":"helicopter","topSpeedKmh":290,"price":2250000,"speed":78,"acceleration":64,"handling":70,"armor":55},
+    {"name":"Buckingham Sunset Heli","class":"helicopter","topSpeedKmh":265,"price":1780000,"speed":70,"acceleration":58,"handling":66,"armor":60}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "simulation": true,
+  "weapons": [
+    {"id":"marshal45","name":"Marshal .45 Pistole","class":"pistol","shape":"pistol","price":2500,"damage":34,"rate":48,"accuracy":62,"range":30},
+    {"id":"vicemagnum","name":"Vice Magnum .357","class":"pistol","shape":"revolver","price":9500,"damage":66,"rate":22,"accuracy":70,"range":42},
+    {"id":"cobrasmg","name":"Cobra Micro-SMG","class":"smg","shape":"smg","price":7500,"damage":28,"rate":90,"accuracy":40,"range":26},
+    {"id":"palmsmg","name":"Palm Beach Assault-SMG","class":"smg","shape":"smgLong","price":14000,"damage":38,"rate":78,"accuracy":55,"range":36},
+    {"id":"sunrisecarbine","name":"Carbine Sunrise","class":"assault","shape":"rifle","price":27000,"damage":52,"rate":70,"accuracy":68,"range":62},
+    {"id":"kalashklassik","name":"Kalash Klassik","class":"assault","shape":"rifleCurved","price":22000,"damage":62,"rate":62,"accuracy":52,"range":55},
+    {"id":"pelicanmarksman","name":"Pelican Marksman","class":"sniper","shape":"sniper","price":48000,"damage":92,"rate":12,"accuracy":96,"range":98},
+    {"id":"boomstick","name":"Granatwerfer Boomstick","class":"heavy","shape":"grenade","price":95000,"damage":88,"rate":10,"accuracy":48,"range":60},
+    {"id":"hurricanegun","name":"Minigun Hurricane","class":"heavy","shape":"minigun","price":250000,"damage":40,"rate":100,"accuracy":34,"range":58},
+    {"id":"neonrocket","name":"RPG Neon Rocket","class":"heavy","shape":"rocket","price":180000,"damage":100,"rate":6,"accuracy":56,"range":80}
+  ]
+}

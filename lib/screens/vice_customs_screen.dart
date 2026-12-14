@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
+import '../providers/database_providers.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
 import '../utils/vehicle_stats.dart';
 import '../widgets/vehicle_blueprint_painter.dart';
-import 'vehicle_catalog_screen.dart' show vehicleBlueprintInfo;
 
 class ViceCustomsScreen extends ConsumerStatefulWidget {
   const ViceCustomsScreen({super.key});
@@ -270,8 +270,10 @@ class _VehicleBlueprintPreview extends StatelessWidget {
             borderRadius: BorderRadius.circular(9),
             child: SizedBox(
               height: 82,
-              child: CustomPaint(
-                painter: VehicleBlueprintPainter(kind: kind, color: color),
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: VehicleBlueprintPainter(kind: kind, color: color),
+                ),
               ),
             ),
           ),
@@ -418,7 +420,8 @@ class _TuningGarageState extends ConsumerState<_TuningGarage> {
   Widget build(BuildContext context) {
     final isGerman = widget.isGerman;
     final cash = ref.watch(viceCashProvider);
-    final owned = ownedRoadVehicles(cash.garage);
+    final catalog = ref.watch(vehiclesCatalogProvider);
+    final owned = ownedRoadVehicles(cash.garage, catalog);
     final theme = Theme.of(context);
 
     final header = Text(
@@ -447,7 +450,7 @@ class _TuningGarageState extends ConsumerState<_TuningGarage> {
     );
     final tuning = cash.tuningFor(vehicle.name);
     final tuned = vehicle.tuned(tuning);
-    final blueprint = vehicleBlueprintInfo(vehicle.name);
+    final blueprint = catalog.firstWhere((entry) => entry.name == vehicle.name);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -474,10 +477,9 @@ class _TuningGarageState extends ConsumerState<_TuningGarage> {
           ],
         ),
         const SizedBox(height: 10),
-        if (blueprint != null) ...[
-          _VehicleBlueprintPreview(
+        _VehicleBlueprintPreview(
             name: vehicle.name,
-            kind: blueprint.kind,
+            kind: VehicleBlueprintKind.values[blueprint.vehicleClass.index],
             color: widget.accent,
             plateText: widget.plateText,
             plateDesign: widget.plateDesign,
@@ -492,9 +494,8 @@ class _TuningGarageState extends ConsumerState<_TuningGarage> {
             handling: (blueprint.handling + tuning.handlingBonus)
                 .clamp(0, 100)
                 .toInt(),
-          ),
-          const SizedBox(height: 10),
-        ],
+        ),
+        const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(

@@ -10,6 +10,7 @@ import '../models/checklist_item_model.dart';
 import '../models/mission_model.dart';
 import '../models/poi_model.dart';
 import '../models/safe_code_model.dart';
+import '../models/simulation_catalog.dart';
 
 /// Gebündelter 100-%-Katalog (Aufgaben, 15/18-Sammelkarten-Sets & Trophäen).
 @immutable
@@ -42,6 +43,8 @@ class CatalogBundle {
     required this.checklist,
     required this.cheats,
     required this.bugWorkarounds,
+    required this.vehicles,
+    required this.weapons,
   });
 
   const CatalogBundle.empty()
@@ -52,7 +55,9 @@ class CatalogBundle {
         missions = const <MissionModel>[],
         checklist = const ChecklistCatalog.empty(),
         cheats = const <CheatModel>[],
-        bugWorkarounds = const <BugWorkaroundModel>[];
+        bugWorkarounds = const <BugWorkaroundModel>[],
+        vehicles = const <CatalogVehicle>[],
+        weapons = const <CatalogWeapon>[];
 
   final List<PoiDetail> pois;
   final List<PoiIndexEntry> poiIndex;
@@ -62,6 +67,8 @@ class CatalogBundle {
   final ChecklistCatalog checklist;
   final List<CheatModel> cheats;
   final List<BugWorkaroundModel> bugWorkarounds;
+  final List<CatalogVehicle> vehicles;
+  final List<CatalogWeapon> weapons;
 }
 
 /// Lädt alle statischen, schema-validierten Offline-JSON-Kataloge aus `assets/data/`.
@@ -84,8 +91,10 @@ class JsonCatalogService {
   static const String cheatsAssetPath = 'assets/data/cheats.json';
   static const String bugWorkaroundsAssetPath =
       'assets/data/bug_workarounds.json';
+  static const String vehiclesAssetPath = 'assets/data/vehicles.json';
+  static const String weaponsAssetPath = 'assets/data/weapons.json';
 
-  /// Lädt alle 6 Offline-Kataloge parallel beim App-Start (vor `runApp`).
+  /// Lädt die Offline-Kataloge parallel beim App-Start (vor `runApp`).
   Future<CatalogBundle> loadAll() async {
     final results = await Future.wait([
       loadPois(),
@@ -94,6 +103,8 @@ class JsonCatalogService {
       loadChecklistCatalog(),
       loadCheats(),
       loadBugWorkarounds(),
+      loadVehicles(),
+      loadWeapons(),
     ]);
 
     final pois = results[0] as List<PoiDetail>;
@@ -102,6 +113,8 @@ class JsonCatalogService {
     final checklist = results[3] as ChecklistCatalog;
     final cheats = results[4] as List<CheatModel>;
     final bugWorkarounds = results[5] as List<BugWorkaroundModel>;
+    final vehicles = results[6] as List<CatalogVehicle>;
+    final weapons = results[7] as List<CatalogWeapon>;
 
     final poiIndex = List<PoiIndexEntry>.unmodifiable(pois);
     final poiById = Map<String, PoiDetail>.unmodifiable(<String, PoiDetail>{
@@ -117,6 +130,30 @@ class JsonCatalogService {
       checklist: checklist,
       cheats: cheats,
       bugWorkarounds: bugWorkarounds,
+      vehicles: vehicles,
+      weapons: weapons,
+    );
+  }
+
+  Future<List<CatalogVehicle>> loadVehicles() async {
+    final root = await _loadJsonMap(vehiclesAssetPath);
+    final entries = root?['vehicles'];
+    if (entries is! List) return const <CatalogVehicle>[];
+    return List<CatalogVehicle>.unmodifiable(
+      entries.map((entry) => CatalogVehicle.fromJson(
+            Map<String, dynamic>.from(entry as Map),
+          )),
+    );
+  }
+
+  Future<List<CatalogWeapon>> loadWeapons() async {
+    final root = await _loadJsonMap(weaponsAssetPath);
+    final entries = root?['weapons'];
+    if (entries is! List) return const <CatalogWeapon>[];
+    return List<CatalogWeapon>.unmodifiable(
+      entries.map((entry) => CatalogWeapon.fromJson(
+            Map<String, dynamic>.from(entry as Map),
+          )),
     );
   }
 
@@ -319,6 +356,8 @@ class JsonCatalogService {
       checklist: base.checklist,
       cheats: base.cheats,
       bugWorkarounds: base.bugWorkarounds,
+      vehicles: base.vehicles,
+      weapons: base.weapons,
     );
   }
 

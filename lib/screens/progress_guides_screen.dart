@@ -418,7 +418,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
           !t.isVisibleForChapter(shield.maxStoryChapter) &&
           !sessionUnlocks.contains(t.id);
       if (hidden) return false;
-      return t.title.resolve(lang).toLowerCase().contains(query) ||
+      return t.title.matchesQuery(query) ||
           t.description.resolve(lang).toLowerCase().contains(query);
     }).toList(growable: false);
 
@@ -544,7 +544,7 @@ class _ProgressGuidesScreenState extends ConsumerState<ProgressGuidesScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    trophy.title.resolve(lang),
+                    trophy.title.bilingual(lang),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium,

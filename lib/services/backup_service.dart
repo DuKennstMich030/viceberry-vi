@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_config.dart';
+import 'save_migration_service.dart';
 
 /// Offline-Sicherung aller unterstützten Preferences für Android und PWA.
 class BackupService {
@@ -89,6 +90,7 @@ class BackupService {
     try {
       await _preferences.clear();
       await _writeValues(data);
+      await SaveMigrationService.migrate(_preferences);
     } catch (error) {
       try {
         await _preferences.clear();

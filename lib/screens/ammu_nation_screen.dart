@@ -5,73 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../config/app_config.dart';
+import '../models/simulation_catalog.dart';
+import '../providers/database_providers.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../services/ifruit_feedback_service.dart';
 import '../widgets/vehicle_blueprint_painter.dart';
 import 'shooting_range_screen.dart';
-
-enum WeaponClass {
-  pistol('Pistolen'),
-  smg('MPs'),
-  assault('Sturmgewehre'),
-  sniper('Scharfschützen'),
-  heavy('Schwere Waffen');
-
-  const WeaponClass(this.label);
-
-  final String label;
-}
-
-enum _Shape {
-  pistol,
-  revolver,
-  smg,
-  smgLong,
-  rifle,
-  rifleCurved,
-  sniper,
-  grenade,
-  minigun,
-  rocket,
-}
-
-class _Weapon {
-  const _Weapon(
-    this.id,
-    this.name,
-    this.weaponClass,
-    this.shape,
-    this.price,
-    this.damage,
-    this.rate,
-    this.accuracy,
-    this.range,
-  );
-
-  final String id;
-  final String name;
-  final WeaponClass weaponClass;
-  final _Shape shape;
-  final int price;
-  final int damage;
-  final int rate;
-  final int accuracy;
-  final int range;
-}
-
-const List<_Weapon> _weapons = <_Weapon>[
-  _Weapon('marshal45', 'Marshal .45 Pistole', WeaponClass.pistol, _Shape.pistol, 2500, 34, 48, 62, 30),
-  _Weapon('vicemagnum', 'Vice Magnum .357', WeaponClass.pistol, _Shape.revolver, 9500, 66, 22, 70, 42),
-  _Weapon('cobrasmg', 'Cobra Micro-SMG', WeaponClass.smg, _Shape.smg, 7500, 28, 90, 40, 26),
-  _Weapon('palmsmg', 'Palm Beach Assault-SMG', WeaponClass.smg, _Shape.smgLong, 14000, 38, 78, 55, 36),
-  _Weapon('sunrisecarbine', 'Carbine Sunrise', WeaponClass.assault, _Shape.rifle, 27000, 52, 70, 68, 62),
-  _Weapon('kalashklassik', 'Kalash Klassik', WeaponClass.assault, _Shape.rifleCurved, 22000, 62, 62, 52, 55),
-  _Weapon('pelicanmarksman', 'Pelican Marksman', WeaponClass.sniper, _Shape.sniper, 48000, 92, 12, 96, 98),
-  _Weapon('boomstick', 'Granatwerfer Boomstick', WeaponClass.heavy, _Shape.grenade, 95000, 88, 10, 48, 60),
-  _Weapon('hurricanegun', 'Minigun Hurricane', WeaponClass.heavy, _Shape.minigun, 250000, 40, 100, 34, 58),
-  _Weapon('neonrocket', 'RPG Neon Rocket', WeaponClass.heavy, _Shape.rocket, 180000, 100, 6, 56, 80),
-];
 
 const Map<String, int> _attachmentPrices = <String, int>{
   'silencer': 1500,
@@ -88,7 +28,7 @@ class _SilhouettePainter extends CustomPainter {
     required this.scope,
   });
 
-  final _Shape shape;
+  final WeaponShape shape;
   final Color color;
   final bool silencer;
   final bool magazine;
@@ -140,37 +80,37 @@ class _SilhouettePainter extends CustomPainter {
     late final Offset scopePos;
 
     switch (shape) {
-      case _Shape.pistol:
+      case WeaponShape.pistol:
         neon(_poly(const <Offset>[Offset(60, 26), Offset(142, 26), Offset(142, 40), Offset(108, 40), Offset(100, 62), Offset(84, 62), Offset(88, 40), Offset(60, 40)]));
         neon(_rect(94, 40, 10, 5), fill: false, w: 1.1);
         muzzle = const Offset(142, 33);
         magazinePos = const Offset(86, 62);
         scopePos = const Offset(80, 26);
-      case _Shape.revolver:
+      case WeaponShape.revolver:
         neon(_poly(const <Offset>[Offset(52, 28), Offset(146, 28), Offset(146, 38), Offset(100, 38), Offset(94, 66), Offset(74, 66), Offset(74, 40), Offset(52, 40)]));
         neon(Path()..addOval(Rect.fromCenter(center: const Offset(96, 33), width: 24, height: 18)), w: 1.2);
         muzzle = const Offset(146, 33);
         magazinePos = const Offset(84, 66);
         scopePos = const Offset(90, 28);
-      case _Shape.smg:
+      case WeaponShape.smg:
         neon(_poly(const <Offset>[Offset(40, 30), Offset(150, 30), Offset(150, 40), Offset(108, 42), Offset(100, 64), Offset(86, 64), Offset(88, 42), Offset(70, 42), Offset(56, 52), Offset(40, 48)]));
         neon(_rect(110, 42, 8, 20), fill: false, w: 1.1);
         muzzle = const Offset(150, 35);
         magazinePos = const Offset(112, 62);
         scopePos = const Offset(90, 30);
-      case _Shape.smgLong:
+      case WeaponShape.smgLong:
         neon(_poly(const <Offset>[Offset(24, 34), Offset(56, 28), Offset(160, 28), Offset(160, 38), Offset(112, 40), Offset(104, 60), Offset(88, 60), Offset(92, 42), Offset(60, 44), Offset(24, 48)]));
         neon(_rect(118, 40, 9, 26), fill: false, w: 1.1);
         muzzle = const Offset(160, 33);
         magazinePos = const Offset(120, 66);
         scopePos = const Offset(80, 28);
-      case _Shape.rifle:
+      case WeaponShape.rifle:
         neon(_poly(const <Offset>[Offset(14, 36), Offset(48, 30), Offset(90, 30), Offset(176, 32), Offset(176, 38), Offset(100, 40), Offset(92, 62), Offset(76, 62), Offset(80, 42), Offset(48, 46), Offset(14, 52)]));
         neon(_rect(104, 40, 10, 22), fill: false, w: 1.1);
         muzzle = const Offset(176, 35);
         magazinePos = const Offset(109, 62);
         scopePos = const Offset(100, 30);
-      case _Shape.rifleCurved:
+      case WeaponShape.rifleCurved:
         neon(_poly(const <Offset>[Offset(12, 38), Offset(50, 32), Offset(92, 32), Offset(180, 34), Offset(180, 40), Offset(100, 42), Offset(80, 44), Offset(50, 48), Offset(12, 54)]));
         final mag = Path()
           ..moveTo(98, 42)
@@ -182,7 +122,7 @@ class _SilhouettePainter extends CustomPainter {
         muzzle = const Offset(180, 37);
         magazinePos = const Offset(100, 69);
         scopePos = const Offset(100, 32);
-      case _Shape.sniper:
+      case WeaponShape.sniper:
         neon(_poly(const <Offset>[Offset(8, 40), Offset(40, 34), Offset(120, 34), Offset(192, 36), Offset(192, 41), Offset(120, 42), Offset(60, 48), Offset(8, 54)]));
         neon(_poly(const <Offset>[Offset(130, 41), Offset(120, 60), Offset(112, 60), Offset(116, 42)]), fill: false, w: 1.2);
         neon(_poly(const <Offset>[Offset(150, 41), Offset(160, 60)]), fill: false, w: 1.2);
@@ -191,14 +131,14 @@ class _SilhouettePainter extends CustomPainter {
         muzzle = const Offset(192, 38);
         magazinePos = const Offset(118, 60);
         scopePos = const Offset(97, 22);
-      case _Shape.grenade:
+      case WeaponShape.grenade:
         neon(_poly(const <Offset>[Offset(20, 38), Offset(60, 32), Offset(120, 32), Offset(120, 24), Offset(176, 24), Offset(176, 52), Offset(120, 52), Offset(110, 46), Offset(70, 48), Offset(20, 54)]));
         neon(Path()..addOval(Rect.fromCenter(center: const Offset(96, 36), width: 30, height: 22)), w: 1.2);
         neon(_poly(const <Offset>[Offset(70, 48), Offset(64, 68), Offset(50, 68), Offset(54, 48)]), fill: false, w: 1.2);
         muzzle = const Offset(176, 38);
         magazinePos = const Offset(58, 68);
         scopePos = const Offset(90, 25);
-      case _Shape.minigun:
+      case WeaponShape.minigun:
         for (var i = 0; i < 4; i++) {
           neon(_rect(70, 26 + i * 7.0, 108, 4), w: 1.2);
         }
@@ -208,7 +148,7 @@ class _SilhouettePainter extends CustomPainter {
         muzzle = const Offset(184, 40);
         magazinePos = const Offset(43, 70);
         scopePos = const Offset(110, 26);
-      case _Shape.rocket:
+      case WeaponShape.rocket:
         neon(_rect(30, 28, 130, 22), w: 1.6);
         neon(_poly(const <Offset>[Offset(160, 26), Offset(178, 20), Offset(178, 58), Offset(160, 52)]));
         neon(_poly(const <Offset>[Offset(10, 30), Offset(30, 30), Offset(30, 48), Offset(10, 54)]), fill: false);
@@ -241,11 +181,6 @@ class _SilhouettePainter extends CustomPainter {
       old.scope != scope;
 }
 
-/// Name und Klasse aller Waffen (für die Taktik-Suche).
-List<({String name, String detail})> get weaponSearchEntries => [
-      for (final w in _weapons) (name: w.name, detail: w.weaponClass.label),
-    ];
-
 class AmmuNationScreen extends ConsumerStatefulWidget {
   const AmmuNationScreen({super.key});
 
@@ -259,11 +194,11 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
 
   Set<String> _on(String id) => _attachments[id] ?? const <String>{};
 
-  int _price(_Weapon weapon) =>
+  int _price(CatalogWeapon weapon) =>
       weapon.price +
       _on(weapon.id).fold<int>(0, (sum, a) => sum + (_attachmentPrices[a] ?? 0));
 
-  int _stat(_Weapon w, int base, String stat) {
+  int _stat(CatalogWeapon w, int base, String stat) {
     final on = _on(w.id);
     var value = base;
     if (on.contains('silencer')) {
@@ -278,7 +213,7 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
     return value.clamp(0, 100);
   }
 
-  Future<void> _buy(_Weapon weapon) async {
+  Future<void> _buy(CatalogWeapon weapon) async {
     final feedback = ref.read(iFruitFeedbackProvider);
     final ok = await ref
         .read(viceCashProvider.notifier)
@@ -300,7 +235,7 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
     );
   }
 
-  void _openRange(_Weapon weapon) {
+  void _openRange(CatalogWeapon weapon) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
@@ -347,7 +282,7 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
     );
   }
 
-  Widget _attachmentChip(_Weapon weapon, String key, String label, IconData icon) {
+  Widget _attachmentChip(CatalogWeapon weapon, String key, String label, IconData icon) {
     final selected = _on(weapon.id).contains(key);
     return FilterChip(
       visualDensity: VisualDensity.compact,
@@ -373,7 +308,9 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
       ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
     );
     final cash = ref.watch(viceCashProvider);
-    final visible = _weapons
+    final weapons = ref.watch(weaponsCatalogProvider);
+    final weaponIds = weapons.map((weapon) => weapon.id).toSet();
+    final visible = weapons
         .where((w) => _filter == null || w.weaponClass == _filter)
         .toList(growable: false);
 
@@ -401,13 +338,18 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
                 ],
               ),
               Text(
-                'Crew-Guthaben ${formatViceCash(cash.balance)} · Arsenal ${cash.arsenal.length}/$arsenalSize',
+                'Crew-Guthaben ${formatViceCash(cash.balance)} · Arsenal ${cash.arsenal.intersection(weaponIds).length}/${weapons.length}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ),
           const SizedBox(height: 10),
-          if (AppConfig.enablePlayableMinigames) ...[
+          Text(
+            'Simulationskatalog · keine bestätigten Spielinhalte',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 10),
+          if (AppConfig.enablePlayableMinigames && weapons.isNotEmpty) ...[
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -417,7 +359,7 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   textStyle: const TextStyle(fontWeight: FontWeight.w900),
                 ),
-                onPressed: () => _openRange(_weapons.first),
+                onPressed: () => _openRange(weapons.first),
                 icon: const Icon(Icons.gps_fixed),
                 label: const Text('Schießstand-Challenge starten (30 s)'),
               ),
@@ -536,7 +478,7 @@ class _AmmuNationScreenState extends ConsumerState<AmmuNationScreen> {
                           ),
                         ),
                       ),
-                    if (cash.ownsWeapon(weapon.id))
+                    if (AppConfig.enablePlayableMinigames && cash.ownsWeapon(weapon.id))
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton.tonalIcon(
