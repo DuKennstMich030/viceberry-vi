@@ -20,6 +20,7 @@ import 'vault_game_screen.dart';
 import 'vehicle_catalog_screen.dart';
 import 'vice_fm_screen.dart';
 import '../widgets/hub_tabbed_host.dart';
+import 'ammu_nation_screen.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
@@ -30,6 +31,7 @@ class ShellScreen extends ConsumerStatefulWidget {
 
 class _ShellScreenState extends ConsumerState<ShellScreen> {
   int _selectedIndex = 0;
+  int _codexTab = 0;
   int _savesTab = 0;
   int _customsTab = 0;
   int _lifeTab = 0;
@@ -67,7 +69,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           _lifeTab = 1;
         default:
       }
-      if (action == HubAction.codes) _codeSearchQuery = query ?? '';
+      if (action == HubAction.codes) {
+        _codeSearchQuery = query ?? '';
+        _codexTab = 0;
+      }
       if (action == HubAction.checklist) {
         _guideSegment = ProgressGuideSegment.checklist;
       } else if (action == HubAction.cheats) {
@@ -107,7 +112,9 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               title: Text(
                 switch (_selectedIndex) {
                   1 => isGerman ? 'Karte' : 'Map',
-                  2 => isGerman ? 'Codex & Codes' : 'Codex & Codes',
+                  2 => _codexTab == 0
+                      ? 'Codex & Codes'
+                      : 'Ammu-Nation Arsenal',
                   3 => isGerman
                       ? '100 % · Cheats · Guides'
                       : 'Progress & Guides',
@@ -137,7 +144,24 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               children: [
                 HomeHubScreen(onNavigate: _navigateFromHub),
                 const MapScreen(),
-                CodeVaultScreen(initialSearchQuery: _codeSearchQuery),
+                HubTabbedHost(
+                  selected: _codexTab,
+                  onChanged: (tab) => setState(() => _codexTab = tab),
+                  tabs: [
+                    HubTab(
+                      label: 'Codes',
+                      icon: Icons.lock_outline,
+                      child: CodeVaultScreen(
+                        initialSearchQuery: _codeSearchQuery,
+                      ),
+                    ),
+                    const HubTab(
+                      label: 'Ammu-Nation',
+                      icon: Icons.gps_fixed,
+                      child: AmmuNationScreen(),
+                    ),
+                  ],
+                ),
                 ProgressGuidesScreen(initialSegment: _guideSegment),
                 HubTabbedHost(
                   selected: _savesTab,

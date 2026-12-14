@@ -204,21 +204,35 @@ class _LifeInvaderScreenState extends ConsumerState<LifeInvaderScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
-          Row(
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Icon(Icons.dynamic_feed, color: accent),
-              const SizedBox(width: 8),
-              Text(
-                'LifeInvader Leonida',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: accent,
-                      fontWeight: FontWeight.w900,
-                    ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.dynamic_feed, color: accent),
+                  const SizedBox(width: 8),
+                  Text(
+                    'LifeInvader Leonida',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w900,
+                        ),
+                  ),
+                ],
               ),
-              const Spacer(),
-              Text(
-                'Stalk-Counter: ${state.stalkedIds.length} gestalkt',
-                style: Theme.of(context).textTheme.bodySmall,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  'Stalk-Counter: ${state.stalkedIds.length} gestalkt',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ),
             ],
           ),
@@ -371,8 +385,8 @@ class _FeedCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(post.icon, size: 18, color: accent),
-                const SizedBox(width: 8),
+                _PostAvatar(source: post.source, icon: post.icon, accent: accent),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     '${post.source} · ${post.handle}',
@@ -413,6 +427,52 @@ class _FeedCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Farbenfroher In-Game-Avatar je Account.
+class _PostAvatar extends StatelessWidget {
+  const _PostAvatar({
+    required this.source,
+    required this.icon,
+    required this.accent,
+  });
+
+  final String source;
+  final IconData icon;
+  final Color accent;
+
+  List<Color> get _colors => switch (source) {
+        'VIP-Insider' => const [Color(0xFFFFD34D), Color(0xFFFF3D9A)],
+        'Weazel News' => const [Color(0xFFFF4B4B), Color(0xFFB3001B)],
+        'Sprunk' => const [Color(0xFF7CFF4D), Color(0xFF00A650)],
+        'Pisswasser' => const [Color(0xFFFFC21A), Color(0xFFE56B00)],
+        'Ammu-Nation' => const [Color(0xFFFF9A3D), Color(0xFF9E2A00)],
+        'Vice Customs' => const [Color(0xFF38F2FF), Color(0xFF8A3DFF)],
+        'Leonida-Klatsch' => const [Color(0xFFFF7AD9), Color(0xFF7A3DFF)],
+        _ => [accent, accent.withValues(alpha: 0.5)],
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = _colors;
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: colors,
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 1.5),
+        boxShadow: [
+          BoxShadow(color: colors.first.withValues(alpha: 0.45), blurRadius: 8),
+        ],
+      ),
+      child: Icon(icon, size: 20, color: Colors.white),
     );
   }
 }

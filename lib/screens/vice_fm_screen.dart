@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../providers/session_profile_provider.dart';
+import '../services/vice_synth_audio.dart';
 import 'home_hub_screen.dart';
 
 enum _ViceFmStation {
@@ -121,6 +122,8 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
   late final AnimationController _radioAnimation;
   _ViceFmStation _station = _ViceFmStation.flashFm;
   int _trackIndex = 0;
+  final ViceSynthPlayer _synth = ViceSynthPlayer();
+  bool _playing = false;
 
   @override
   void initState() {
@@ -134,7 +137,79 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
   @override
   void dispose() {
     _radioAnimation.dispose();
+    _synth.dispose();
     super.dispose();
+  }
+
+  /// Startet die Synth-Wiedergabe neu, wenn Sender oder Track wechseln.
+  void _retune() {
+    if (_playing) {
+      _synth.start(_station.index, _trackIndex);
+    }
+  }
+
+  Future<void> _togglePlayback() async {
+    HapticFeedback.selectionClick();
+    if (_playing) {
+      _synth.pause();
+      setState(() => _playing = false);
+    } else {
+      setState(() => _playing = true);
+      await _synth.start(_station.index, _trackIndex);
+    }
+  }
+
+  Widget _buildPlayer(Color accent, bool isGerman) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF101722),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accent.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: accent,
+                  foregroundColor: Colors.black,
+                ),
+                onPressed: _togglePlayback,
+                icon: Icon(_playing ? Icons.pause : Icons.play_arrow),
+                label: Text(
+                  _playing
+                      ? 'Pause'
+                      : (isGerman ? 'Sender abspielen' : 'Play station'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                _synth.volume == 0 ? Icons.volume_off : Icons.volume_up,
+                color: accent,
+                size: 20,
+              ),
+              Expanded(
+                child: Slider(
+                  value: _synth.volume,
+                  activeColor: accent,
+                  onChanged: (value) => setState(() => _synth.setVolume(value)),
+                ),
+              ),
+            ],
+          ),
+          if (!_synth.supported)
+            Text(
+              isGerman
+                  ? 'Synth-Audio läuft im Web-Build. Auf diesem Gerät zeigt der Sender nur Tracklist und Visualizer.'
+                  : 'Synth audio plays in the web build. On this device the station shows tracklist and visualizer only.',
+              style: const TextStyle(color: Colors.white54, fontSize: 11),
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _buildNowPlaying(
@@ -174,6 +249,7 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
                 onPressed: () {
                   HapticFeedback.selectionClick();
                   setState(() => _trackIndex = (_trackIndex + 1) % playlist.length);
+                  _retune();
                 },
                 icon: Icon(Icons.skip_next, color: accent),
               ),
@@ -199,7 +275,10 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
           const Divider(height: 20, color: Colors.white12),
           for (var i = 0; i < playlist.length; i++)
             InkWell(
-              onTap: () => setState(() => _trackIndex = i),
+              onTap: () {
+                setState(() => _trackIndex = i);
+                _retune();
+              },
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
@@ -408,11 +487,14 @@ class _ViceFmScreenState extends ConsumerState<ViceFmScreen>
                     _station = option;
                     _trackIndex = 0;
                   });
+                  _retune();
                 },
               );
             }).toList(growable: false),
           ),
           const SizedBox(height: 16),
+          _buildPlayer(accent, isGerman),
+          const SizedBox(height: 12),
           _buildNowPlaying(station, accent, isGerman),
           const SizedBox(height: 12),
           Container(

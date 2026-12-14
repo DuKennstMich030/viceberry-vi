@@ -11,6 +11,7 @@ import '../providers/map_filter_provider.dart';
 import '../providers/overall_progress_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
+import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
 import '../services/progress_sync_service.dart';
 
@@ -234,6 +235,7 @@ class ViceIdCard extends ConsumerWidget {
     final profile = ref.watch(sessionProfileProvider);
     final customs = ref.watch(viceCustomsProvider);
     final vault = ref.watch(vaultStatsProvider);
+    final cash = ref.watch(viceCashProvider);
     final safeCodesTotal = ref.watch(safeCodesCatalogProvider).length;
     final stalkedCount = ref.watch(lifeInvaderProvider).stalkedIds.length;
     final progress = ref.watch(overallProgressProvider);
@@ -342,7 +344,7 @@ class ViceIdCard extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'V7',
+                          'RC 1.0',
                           style: TextStyle(
                             color: accent,
                             fontWeight: FontWeight.w900,
@@ -430,6 +432,28 @@ class ViceIdCard extends ConsumerWidget {
                       icon: Icons.timer_outlined,
                       label: isGerman ? 'Session-Zeit' : 'Session time',
                       value: _formatDuration(profile.sessionDuration),
+                      accent: accent,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _IdCardStat(
+                      icon: Icons.garage_outlined,
+                      label: 'Fahrzeuge',
+                      value: 'Garage: ${cash.garage.length}/$garageSize',
+                      accent: accent,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _IdCardStat(
+                      icon: Icons.gps_fixed,
+                      label: 'Waffen',
+                      value: 'Arsenal: ${cash.arsenal.length}/$arsenalSize',
                       accent: accent,
                     ),
                   ),

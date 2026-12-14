@@ -17,6 +17,7 @@ import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../widgets/map/atlas_pin_layer.dart';
 import '../widgets/map/leonida_atlas_painter.dart';
+import '../widgets/map/leonida_geometry.dart';
 
 /// Interaktive Offline-Spielkarte auf Basis von `flutter_map` (`CrsSimple`)
 /// mit automatischer Start-Einpassung (`CameraFit.bounds`), entkoppeltem
@@ -58,6 +59,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   ui.Image? _spriteAtlas;
   bool _mapReady = false;
+  bool _legendOpen = false;
+  double _fitZoom = -1;
 
   @override
   void initState() {
@@ -312,6 +315,104 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final cam = _mapController.camera;
     final nextZoom = (cam.zoom + delta).clamp(_minZoom, _maxZoom);
     _mapController.move(cam.center, nextZoom);
+  }
+
+  void _goToDistrict(LeonidaDistrict district) {
+    if (!_mapReady) return;
+    HapticFeedback.selectionClick();
+    final base = _fitZoom < 0 ? _mapController.camera.zoom : _fitZoom;
+    _mapController.move(
+      AtlasPinLayer.toLatLng(district.center.dx, district.center.dy),
+      (base + district.zoomBoost).clamp(_minZoom, _maxZoom),
+    );
+  }
+
+  Widget _districtBar() {
+    return SizedBox(
+      height: 34,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          for (final district in LeonidaGeometry.districts)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: ActionChip(
+                visualDensity: VisualDensity.compact,
+                avatar: const Icon(Icons.place, size: 14),
+                label: Text(district.name, style: const TextStyle(fontSize: 12)),
+                onPressed: () => _goToDistrict(district),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _legend(bool isGerman) {
+    final entries = <(Color, String)>[
+      (const Color(0xFFE0B77A), isGerman ? 'Highway' : 'Highway'),
+      (const Color(0xFFB9C5B2), isGerman ? 'Hauptstraße' : 'Main road'),
+      (const Color(0xFF89968B), isGerman ? 'Brücke' : 'Bridge'),
+      (const Color(0xFFE2C98A), isGerman ? 'Sandstrand' : 'Beach'),
+      (const Color(0xFF1E4A3C), isGerman ? 'Sumpf / Everglades' : 'Swamp'),
+      (const Color(0xFF9A8763), isGerman ? 'Hafen-Pier' : 'Harbor pier'),
+      (PalmGridTheme.coralAccent, isGerman ? 'Offener Pin' : 'Open pin'),
+    ];
+    return _glass(
+      radius: 14,
+      padding: const EdgeInsets.all(8),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 180),
+        alignment: Alignment.bottomLeft,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkWell(
+              onTap: () => setState(() => _legendOpen = !_legendOpen),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.map_outlined, size: 16),
+                  const SizedBox(width: 6),
+                  Text(
+                    isGerman ? 'Legende' : 'Legend',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Icon(
+                    _legendOpen ? Icons.expand_more : Icons.expand_less,
+                    size: 16,
+                  ),
+                ],
+              ),
+            ),
+            if (_legendOpen)
+              for (final entry in entries)
+                Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 18,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: entry.$1,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(entry.$2, style: const TextStyle(fontSize: 11)),
+                    ],
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _resetCamera() {
@@ -645,6 +746,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
             ),
             onMapReady: () {
               _mapReady = true;
+              _fitZoom = _mapController.camera.zoom;
               final pendingFocus = ref.read(mapFocusRequestProvider);
               if (pendingFocus != null && pendingFocus.isNotEmpty) {
                 _focusOnPoiId(pendingFocus);
@@ -849,6 +951,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   ),
                 ],
               ),
+              const SizedBox(height: 4),
+              _districtBar(),
               const SizedBox(height: 2),
               const Align(
                 alignment: Alignment.centerLeft,
@@ -856,6 +960,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
               ),
             ],
           ),
+        ),
+
+        Positioned(
+          left: 12,
+          bottom: 16,
+          child: _legend(isGerman),
         ),
 
         // Karten-Steuerung unten rechts

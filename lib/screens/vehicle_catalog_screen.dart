@@ -6,6 +6,7 @@ import '../providers/session_profile_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
 import '../services/ifruit_feedback_service.dart';
+import '../widgets/vehicle_blueprint_painter.dart';
 import 'home_hub_screen.dart';
 
 enum _VehicleClass {
@@ -191,6 +192,21 @@ class _VehicleCatalogScreenState extends ConsumerState<VehicleCatalogScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: SizedBox(
+                        height: 96,
+                        width: double.infinity,
+                        child: CustomPaint(
+                          painter: VehicleBlueprintPainter(
+                            kind: VehicleBlueprintKind
+                                .values[vehicle.vehicleClass.index],
+                            color: accent,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
                         Icon(vehicle.vehicleClass.icon, color: accent),
