@@ -15,6 +15,8 @@ import '../providers/database_providers.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
+import '../providers/vice_cash_provider.dart';
+import '../utils/route_radar.dart';
 import '../widgets/map/atlas_pin_layer.dart';
 import '../widgets/map/district_dossier.dart';
 import '../widgets/map/leonida_atlas_painter.dart';
@@ -62,6 +64,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   bool _mapReady = false;
   bool _legendOpen = false;
   double _fitZoom = -1;
+  RouteInfo? _route;
 
   @override
   void initState() {
@@ -125,6 +128,17 @@ class _MapScreenState extends ConsumerState<MapScreen>
     super.dispose();
   }
 
+  void _setRoute(PoiIndexEntry? poi) {
+    final next = poi == null
+        ? null
+        : computeRoute(
+            target: Offset(poi.x, poi.y),
+            garage: ref.read(viceCashProvider).garage,
+          );
+    if (!mounted) return;
+    setState(() => _route = next);
+  }
+
   void _handleMapTap(TapPosition tapPosition, LatLng _) {
     final offset = tapPosition.relative;
     if (offset == null || !_mapReady) return;
@@ -137,6 +151,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
 
     if (hit == null) {
+      _setRoute(null);
       _pinController.setSelectedPoi(null);
       _syncPinLayer(
         visiblePois: ref.read(filteredPoisProvider),
@@ -147,6 +162,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     HapticFeedback.selectionClick();
     _pinController.setSelectedPoi(hit.id);
+    _setRoute(hit);
     _showPoiDetailSheet(hit.id);
   }
 
@@ -161,6 +177,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       _mapController.move(target, targetZoom);
     }
     _pinController.setSelectedPoi(detail.id);
+    _setRoute(detail);
     _syncPinLayer(
       visiblePois: ref.read(filteredPoisProvider),
       completedBitset: ref.read(completedPoiBitsetProvider),
@@ -184,6 +201,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       },
     ).whenComplete(() {
       if (mounted) {
+        _setRoute(null);
         _pinController.setSelectedPoi(null);
         _syncPinLayer(
           visiblePois: ref.read(filteredPoisProvider),
@@ -793,6 +811,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   painter: LeonidaAtlasPainter(
                     camera: MapCamera.of(mapContext),
                     includeNorthFog: maxStoryChapter < 3,
+                    routeFrom: _route?.hub.point,
+                    routeTo: _route?.target,
                   ),
                 ),
               ),
@@ -1111,6 +1131,44 @@ class _PoiDetailBottomSheet extends ConsumerStatefulWidget {
 }
 
 class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
+  Widget _routeRadar(PoiDetail detail) {
+    final garage = ref.watch(viceCashProvider).garage;
+    final route = computeRoute(
+      target: Offset(detail.x, detail.y),
+      garage: garage,
+    );
+    const neon = Color(0xFF00F0FF);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: neon.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: neon.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.navigation, color: neon, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'GPS · ${route.distanceLabel} ab ${route.hub.name}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  '${route.timeLabel} mit ${route.vehicleName}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final detail = widget.detail;
@@ -1173,6 +1231,8 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
               detail.title.resolve(lang),
               style: theme.textTheme.titleLarge,
             ),
+            const SizedBox(height: 8),
+            _routeRadar(detail),
             if (detail.description.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(

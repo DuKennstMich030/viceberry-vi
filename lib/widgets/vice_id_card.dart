@@ -14,6 +14,7 @@ import '../providers/story_shield_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
 import '../services/progress_sync_service.dart';
+import 'crew_qr.dart';
 
 class ViceIdCard extends ConsumerWidget {
   const ViceIdCard({super.key});
@@ -344,7 +345,7 @@ class ViceIdCard extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'v1.0',
+                          'v2.0',
                           style: TextStyle(
                             color: accent,
                             fontWeight: FontWeight.w900,
@@ -455,6 +456,46 @@ class ViceIdCard extends ConsumerWidget {
                       label: 'Waffen',
                       value: 'Arsenal: ${cash.arsenal.length}/$arsenalSize',
                       accent: accent,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  CrewQrBlock(data: '$kViceBerryWebUrl|$syncCode'),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Crew-QR-Pass',
+                          style: TextStyle(
+                            color: accent,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${progress.percentage} % · Web-Link & Fortschritts-Code',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 6),
+                        OutlinedButton.icon(
+                          onPressed: () => showCrewQrDialog(
+                            context,
+                            data: '$kViceBerryWebUrl|$syncCode',
+                            playerName: profile.playerName.isEmpty
+                                ? AppConfig.appName
+                                : profile.playerName,
+                            percentage: progress.percentage,
+                            accent: accent,
+                          ),
+                          icon: const Icon(Icons.qr_code_2),
+                          label: const Text('Crew-QR anzeigen'),
+                        ),
+                      ],
                     ),
                   ),
                 ],
