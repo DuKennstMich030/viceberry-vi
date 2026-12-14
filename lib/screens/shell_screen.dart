@@ -19,6 +19,7 @@ import 'vice_customs_screen.dart';
 import 'vault_game_screen.dart';
 import 'vehicle_catalog_screen.dart';
 import 'vice_fm_screen.dart';
+import '../widgets/hub_tabbed_host.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
@@ -29,6 +30,9 @@ class ShellScreen extends ConsumerStatefulWidget {
 
 class _ShellScreenState extends ConsumerState<ShellScreen> {
   int _selectedIndex = 0;
+  int _savesTab = 0;
+  int _customsTab = 0;
+  int _lifeTab = 0;
   String _codeSearchQuery = '';
   ProgressGuideSegment _guideSegment = ProgressGuideSegment.checklist;
 
@@ -37,20 +41,32 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       HubAction.map => 1,
       HubAction.codes => 2,
       HubAction.checklist => 3,
-      HubAction.saves => 4,
+      HubAction.saves || HubAction.heistPlanner => 4,
       HubAction.cheats => 3,
       HubAction.guides => 3,
       HubAction.device => 5,
       HubAction.oledHud => 0,
-      HubAction.viceCustoms => 6,
-      HubAction.heistPlanner => 7,
-      HubAction.viceFm => 8,
-      HubAction.lifeInvader => 9,
-      HubAction.vaultCracker => 10,
-      HubAction.exchange => 11,
-      HubAction.vehicleCatalog => 12,
+      HubAction.viceCustoms || HubAction.vehicleCatalog => 6,
+      HubAction.viceFm => 7,
+      HubAction.lifeInvader || HubAction.exchange => 8,
+      HubAction.vaultCracker => 9,
     };
     setState(() {
+      switch (action) {
+        case HubAction.saves:
+          _savesTab = 0;
+        case HubAction.heistPlanner:
+          _savesTab = 1;
+        case HubAction.viceCustoms:
+          _customsTab = 0;
+        case HubAction.vehicleCatalog:
+          _customsTab = 1;
+        case HubAction.lifeInvader:
+          _lifeTab = 0;
+        case HubAction.exchange:
+          _lifeTab = 1;
+        default:
+      }
       if (action == HubAction.codes) _codeSearchQuery = query ?? '';
       if (action == HubAction.checklist) {
         _guideSegment = ProgressGuideSegment.checklist;
@@ -91,15 +107,18 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                   3 => isGerman
                       ? '100 % · Cheats · Guides'
                       : 'Progress & Guides',
-                  4 => isGerman ? 'Saves & Story' : 'Saves & Story',
+                  4 => _savesTab == 0
+                      ? 'Saves & Story'
+                      : 'BuckMe Heist-Planer',
                   5 => isGerman ? 'Gerät & Backup' : 'Device & Backup',
-                  6 => 'Vice Customs',
-                  7 => 'BuckMe Heist-Planer',
-                  8 => 'Vice-FM Radio',
-                  9 => 'LifeInvader Leonida',
-                  10 => 'Neon Vault Cracker',
-                  11 => 'Leonida Exchange (BAWSAQ)',
-                  12 => 'Leonida Autohaus & Fleet',
+                  6 => _customsTab == 0
+                      ? 'Vice Customs'
+                      : 'Leonida Autohaus & Fleet',
+                  7 => 'Vice-FM Radio',
+                  8 => _lifeTab == 0
+                      ? 'LifeInvader Leonida'
+                      : 'Leonida Exchange (BAWSAQ)',
+                  9 => 'Neon Vault Cracker',
                   _ => AppConfig.appNameUpper,
                 },
               ),
@@ -116,15 +135,57 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 const MapScreen(),
                 CodeVaultScreen(initialSearchQuery: _codeSearchQuery),
                 ProgressGuidesScreen(initialSegment: _guideSegment),
-                const SavesStoryScreen(),
+                HubTabbedHost(
+                  selected: _savesTab,
+                  onChanged: (tab) => setState(() => _savesTab = tab),
+                  tabs: [
+                    HubTab(
+                      label: 'Saves & Story',
+                      icon: Icons.save_outlined,
+                      child: const SavesStoryScreen(),
+                    ),
+                    HubTab(
+                      label: 'BuckMe Heist-Planer',
+                      icon: Icons.account_balance_wallet_outlined,
+                      child: HeistPlannerScreen(onNavigate: _navigateFromHub),
+                    ),
+                  ],
+                ),
                 const DeviceLegalScreen(),
-                const ViceCustomsScreen(),
-                HeistPlannerScreen(onNavigate: _navigateFromHub),
+                HubTabbedHost(
+                  selected: _customsTab,
+                  onChanged: (tab) => setState(() => _customsTab = tab),
+                  tabs: [
+                    const HubTab(
+                      label: 'Vice Customs',
+                      icon: Icons.directions_car_filled_outlined,
+                      child: ViceCustomsScreen(),
+                    ),
+                    HubTab(
+                      label: 'Autohaus & Fleet',
+                      icon: Icons.garage_outlined,
+                      child: VehicleCatalogScreen(onNavigate: _navigateFromHub),
+                    ),
+                  ],
+                ),
                 ViceFmScreen(onNavigate: _navigateFromHub),
-                const LifeInvaderScreen(),
+                HubTabbedHost(
+                  selected: _lifeTab,
+                  onChanged: (tab) => setState(() => _lifeTab = tab),
+                  tabs: const [
+                    HubTab(
+                      label: 'LifeInvader',
+                      icon: Icons.dynamic_feed,
+                      child: LifeInvaderScreen(),
+                    ),
+                    HubTab(
+                      label: 'Leonida Exchange',
+                      icon: Icons.candlestick_chart_outlined,
+                      child: ExchangeScreen(),
+                    ),
+                  ],
+                ),
                 const VaultGameScreen(),
-                const ExchangeScreen(),
-                VehicleCatalogScreen(onNavigate: _navigateFromHub),
               ],
             ),
     );

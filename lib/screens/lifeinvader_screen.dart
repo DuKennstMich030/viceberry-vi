@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../config/app_config.dart';
+import '../providers/heist_events_provider.dart';
 import '../providers/ingame_apps_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../services/ifruit_feedback_service.dart';
@@ -129,6 +130,16 @@ class _LifeInvaderScreenState extends ConsumerState<LifeInvaderScreen> {
     FocusScope.of(context).unfocus();
   }
 
+  String _heistNews(HeistEvent heist) {
+    final grouped = heist.netProfit.toString().replaceAllMapped(
+          RegExp(r'\B(?=(\d{3})+(?!\d))'),
+          (match) => '.',
+        );
+    return heist.executed
+        ? 'EILMELDUNG: Dreister Coup bei „${heist.target}“! Die Täter sollen rund $grouped \$ erbeutet haben. Ammu-Nation-Aktien steigen, die Polizei tappt im Dunkeln.'
+        : 'EILMELDUNG: Gerüchte über einen geplanten Coup bei „${heist.target}“ – Insider rechnen mit etwa $grouped \$ Beute. Crews decken sich schon bei Ammu-Nation ein.';
+  }
+
   String _formatTime(int millis) {
     final time = DateTime.fromMillisecondsSinceEpoch(millis);
     String two(int v) => v.toString().padLeft(2, '0');
@@ -140,6 +151,7 @@ class _LifeInvaderScreenState extends ConsumerState<LifeInvaderScreen> {
     final profile = ref.watch(sessionProfileProvider);
     final state = ref.watch(lifeInvaderProvider);
     final accent = Color(profile.hubAccentTheme.colorValue);
+    final heist = ref.watch(heistEventProvider);
 
     return SafeArea(
       child: ListView(
@@ -164,6 +176,28 @@ class _LifeInvaderScreenState extends ConsumerState<LifeInvaderScreen> {
             ],
           ),
           const SizedBox(height: 12),
+          if (heist != null) ...[
+            _FeedCard(
+              post: _FeedPost(
+                'weazel_heist',
+                'Weazel News',
+                '@WeazelBreaking',
+                _heistNews(heist),
+                Icons.campaign_outlined,
+                verified: true,
+              ),
+              accent: const Color(0xFFFF6B6B),
+              stalked: state.stalkedIds.contains('weazel_heist'),
+              onStalk: () {
+                ref.read(iFruitFeedbackProvider).tap();
+                ref
+                    .read(lifeInvaderProvider.notifier)
+                    .toggleStalk('weazel_heist');
+              },
+              breaking: true,
+            ),
+            const SizedBox(height: 4),
+          ],
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -264,17 +298,25 @@ class _FeedCard extends StatelessWidget {
     required this.accent,
     required this.stalked,
     required this.onStalk,
+    this.breaking = false,
   });
 
   final _FeedPost post;
   final Color accent;
   final bool stalked;
   final VoidCallback onStalk;
+  final bool breaking;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       color: PalmGridTheme.surfaceBg,
+      shape: breaking
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: accent.withValues(alpha: 0.7)),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
+import '../providers/heist_events_provider.dart';
 import '../providers/vice_customs_provider.dart';
 import 'home_hub_screen.dart';
 
@@ -86,6 +87,25 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
           ? 'Kein aktives Vice-Customs-Preset'
           : 'No active Vice Customs preset',
     };
+  }
+
+  Future<void> _record(double netProfit, bool executed, bool isGerman) async {
+    HapticFeedback.mediumImpact();
+    await ref.read(heistEventProvider.notifier).record(
+          target: _scenario.label,
+          netProfit: netProfit.round(),
+          executed: executed,
+        );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isGerman
+              ? 'Gespeichert – BAWSAQ (AMMU/BRGR) und LifeInvader reagieren.'
+              : 'Saved – BAWSAQ (AMMU/BRGR) and LifeInvader are reacting.',
+        ),
+      ),
+    );
   }
 
   @override
@@ -198,6 +218,36 @@ class _HeistPlannerScreenState extends ConsumerState<HeistPlannerScreen> {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _record(netProfit, false, isGerman),
+                  icon: const Icon(Icons.calculate_outlined, size: 18),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(isGerman ? 'Kalkulieren' : 'Calculate'),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor: Colors.black,
+                  ),
+                  onPressed: () => _record(netProfit, true, isGerman),
+                  icon: const Icon(Icons.flash_on, size: 18),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(isGerman ? 'Heist ausführen' : 'Execute heist'),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 18),
           Text(

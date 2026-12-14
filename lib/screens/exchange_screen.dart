@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../providers/exchange_provider.dart';
+import '../providers/heist_events_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../services/ifruit_feedback_service.dart';
 
@@ -51,8 +52,28 @@ class _ExchangeScreenState extends ConsumerState<ExchangeScreen> {
     }
   }
 
+  Widget _tradeButton({required bool buy, required int quantity}) {
+    return FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: buy ? _gainColor : _lossColor,
+        foregroundColor: Colors.black,
+        minimumSize: const Size.fromHeight(46),
+      ),
+      onPressed: () => _trade(buy: buy, quantity: quantity),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          '${buy ? 'Kaufen' : 'Verkaufen'} ${quantity}x',
+          maxLines: 1,
+          softWrap: false,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final heist = ref.watch(heistEventProvider);
     final exchange = ref.watch(exchangeProvider);
     final accent = Color(
       ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
@@ -180,34 +201,34 @@ class _ExchangeScreenState extends ConsumerState<ExchangeScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              for (final quantity in const [1, 10]) ...[
-                Expanded(
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _gainColor,
-                      foregroundColor: Colors.black,
-                    ),
-                    onPressed: () => _trade(buy: true, quantity: quantity),
-                    child: Text('Kaufen x$quantity'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
-              for (final quantity in const [1, 10]) ...[
-                Expanded(
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _lossColor,
-                      foregroundColor: Colors.black,
-                    ),
-                    onPressed: () => _trade(buy: false, quantity: quantity),
-                    child: Text('Verkaufen x$quantity'),
-                  ),
-                ),
-                if (quantity == 1) const SizedBox(width: 8),
-              ],
+              Expanded(child: _tradeButton(buy: true, quantity: 1)),
+              const SizedBox(width: 8),
+              Expanded(child: _tradeButton(buy: true, quantity: 10)),
             ],
           ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: _tradeButton(buy: false, quantity: 1)),
+              const SizedBox(width: 8),
+              Expanded(child: _tradeButton(buy: false, quantity: 10)),
+            ],
+          ),
+          if (heist != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(Icons.local_fire_department_outlined, color: accent, size: 18),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Heist-Echo: ${heist.target} bewegt AMMU & BRGR.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 12),
           Card(
             color: PalmGridTheme.surfaceBg,

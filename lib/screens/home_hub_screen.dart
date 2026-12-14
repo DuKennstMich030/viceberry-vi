@@ -75,24 +75,16 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
       _HubActionData(HubAction.codes, 'Codex & Codes', Icons.dialpad),
       _HubActionData(
         HubAction.checklist,
-        '100 % & Trophäen',
+        '100 % & Cheats',
         Icons.checklist_outlined,
       ),
-      _HubActionData(HubAction.saves, 'Saves & Story', Icons.save_outlined),
+      _HubActionData(
+        HubAction.saves,
+        'Saves & Heists',
+        Icons.save_outlined,
+      ),
     ],
     [
-      _HubActionData(HubAction.cheats, 'Cheats', Icons.bolt_outlined),
-      _HubActionData(
-        HubAction.guides,
-        'Guides & Bugs',
-        Icons.menu_book_outlined,
-      ),
-      _HubActionData(HubAction.oledHud, 'OLED-HUD', Icons.hourglass_bottom),
-      _HubActionData(
-        HubAction.device,
-        'Gerät & Backup',
-        Icons.settings_outlined,
-      ),
       _HubActionData(
         HubAction.viceCustoms,
         'Vice Customs',
@@ -103,8 +95,6 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         'Vice-FM Radio',
         Icons.radio_outlined,
       ),
-    ],
-    [
       _HubActionData(
         HubAction.lifeInvader,
         'LifeInvader',
@@ -114,16 +104,6 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         HubAction.vaultCracker,
         'Neon Vault',
         Icons.lock_open,
-      ),
-      _HubActionData(
-        HubAction.exchange,
-        'Leonida Exchange',
-        Icons.candlestick_chart_outlined,
-      ),
-      _HubActionData(
-        HubAction.vehicleCatalog,
-        'Autohaus & Fleet',
-        Icons.garage_outlined,
       ),
     ],
   ];
@@ -173,6 +153,24 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
       builder: (context) => const _PlayerCockpitSheet(),
+    );
+  }
+
+  void _openQuickControl() {
+    ref.read(iFruitFeedbackProvider).tap();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: PalmGridTheme.surfaceBg,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (sheetContext) => _QuickControlSheet(
+        onOpenDevice: () {
+          Navigator.of(sheetContext).pop();
+          widget.onNavigate(HubAction.device);
+        },
+      ),
     );
   }
 
@@ -261,32 +259,36 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
         onLongPress: _openPlayerCockpit,
         borderRadius: BorderRadius.circular(13),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(13),
             border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
           ),
           child: Row(
             children: [
-              const Icon(Icons.person_outline, size: 18),
-              const SizedBox(width: 3),
-              Flexible(
-                child: Text(
-                  '${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} · $focus',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+              const Icon(Icons.person_outline, size: 15),
+              const SizedBox(width: 2),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '${profile.playerName.isEmpty ? AppConfig.appName : profile.playerName} · $focus',
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 3),
               Tooltip(
                 message:
                     '${progress.completedCount} / ${progress.totalCount} · ${progress.percentage}%',
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(8),
@@ -295,7 +297,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
                     '${progress.percentage}%',
                     style: TextStyle(
                       color: accent,
-                      fontSize: 10,
+                      fontSize: 9.5,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -356,8 +358,10 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
     final accent = Color(
       ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
     );
-    return Container(
-      height: 18,
+    return InkWell(
+      onTap: _openQuickControl,
+      child: Container(
+      height: 22,
       color: Colors.black.withValues(alpha: 0.55),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
@@ -377,9 +381,12 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen> {
               ),
             ),
           ),
+          Icon(Icons.tune, size: 11, color: accent),
+          const SizedBox(width: 6),
           const Icon(Icons.battery_full, size: 12, color: Colors.white70),
         ],
       ),
+    ),
     );
   }
 
@@ -1192,6 +1199,106 @@ class _PlayerCockpitSheetState extends ConsumerState<_PlayerCockpitSheet> {
                   ),
                 );
               }),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// iFruit-Kontrollzentrum: schnelle Umschalter für Theme, Clip-Mode, Sound & Haptik.
+class _QuickControlSheet extends ConsumerWidget {
+  const _QuickControlSheet({required this.onOpenDevice});
+
+  final VoidCallback onOpenDevice;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(sessionProfileProvider);
+    final notifier = ref.read(sessionProfileProvider.notifier);
+    final accent = Color(profile.hubAccentTheme.colorValue);
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.signal_cellular_alt, color: accent),
+                const SizedBox(width: 8),
+                Text(
+                  'VICE-NET 5G · Kontrollzentrum',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: accent,
+                        fontWeight: FontWeight.w900,
+                      ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'iFruit-Theme',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final theme in HubAccentTheme.values)
+                  ChoiceChip(
+                    avatar: CircleAvatar(
+                      backgroundColor: Color(theme.colorValue),
+                      radius: 7,
+                    ),
+                    label: Text(switch (theme) {
+                      HubAccentTheme.viceSunsetPink => 'Sunset',
+                      HubAccentTheme.midnightCyan => 'Cyan',
+                      HubAccentTheme.classicIfruitLime => 'Lime',
+                    }),
+                    selected: profile.hubAccentTheme == theme,
+                    onSelected: (_) {
+                      HapticFeedback.selectionClick();
+                      notifier.setHubAccentTheme(theme);
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.videocam_outlined),
+              title: const Text('Clip-Mode'),
+              value: profile.clipModeEnabled,
+              onChanged: (value) => notifier.setClipModeEnabled(value),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.volume_up_outlined),
+              title: const Text('iFruit-Sound'),
+              value: profile.soundEnabled,
+              onChanged: (value) => notifier.setSoundEnabled(value),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.vibration),
+              title: const Text('iFruit-Haptik'),
+              value: profile.hapticsEnabled,
+              onChanged: (value) => notifier.setHapticsEnabled(value),
+            ),
+            const SizedBox(height: 6),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: accent,
+                foregroundColor: Colors.black,
+              ),
+              onPressed: onOpenDevice,
+              icon: const Icon(Icons.settings_outlined),
+              label: const Text('Gerät & Backup'),
+            ),
           ],
         ),
       ),

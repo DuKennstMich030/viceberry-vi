@@ -851,7 +851,7 @@ class _MissionCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '#${mission.globalOrder} · ${mission.title.bilingual(lang)}',
+                          '#${mission.globalOrder} · ${mission.title.resolve(lang)}',
                           style: theme.textTheme.titleMedium?.copyWith(
                             decoration: isCompleted
                                 ? TextDecoration.lineThrough

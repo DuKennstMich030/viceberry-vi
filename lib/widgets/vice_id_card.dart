@@ -6,6 +6,7 @@ import '../app.dart';
 import '../config/app_config.dart';
 import '../models/poi_model.dart';
 import '../providers/database_providers.dart';
+import '../screens/code_vault_screen.dart' show favoriteCodeIdsProvider;
 import '../providers/ingame_apps_provider.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/overall_progress_provider.dart';
@@ -246,11 +247,17 @@ class ViceIdCard extends ConsumerWidget {
     final foundIds = <String>{...databaseFound, ...profile.checkedCardPins};
     final validPoiIds = <String>{for (final poi in pois) poi.id};
     foundIds.retainAll(validPoiIds);
-    final safeIds = <String>{
-      for (final poi in pois)
-        if (poi.category == PoiCategory.safe) poi.id,
-    };
-    final foundSafes = foundIds.intersection(safeIds).length;
+    final favoriteCodeIds =
+        ref.watch(favoriteCodeIdsProvider).valueOrNull ?? const <String>{};
+    final foundSafes = ref
+        .watch(safeCodesCatalogProvider)
+        .where(
+          (code) =>
+              favoriteCodeIds.contains(code.id) ||
+              foundIds.contains(code.id) ||
+              (code.linkedPoiId != null && foundIds.contains(code.linkedPoiId)),
+        )
+        .length;
     final completedPoiIds = <String>{...foundIds}..retainAll(validPoiIds);
     final syncCode = ProgressSyncPayload.encode(
       completedPoiIds: completedPoiIds,
