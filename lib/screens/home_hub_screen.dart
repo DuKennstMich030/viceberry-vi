@@ -8,10 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../config/app_config.dart';
+import '../models/hub_action.dart';
 import '../models/mission_model.dart';
 import '../models/poi_model.dart';
-import '../models/safe_code_model.dart';
-import '../models/simulation_catalog.dart';
 import '../providers/database_providers.dart';
 import '../providers/exchange_provider.dart';
 import '../providers/global_counters_provider.dart';
@@ -21,33 +20,14 @@ import '../providers/safehouse_income_provider.dart';
 import '../providers/ingame_apps_provider.dart';
 import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
+import '../providers/tactical_search_provider.dart';
 import '../providers/vice_cash_provider.dart';
-import '../providers/vice_customs_provider.dart';
 import '../services/ifruit_feedback_service.dart';
-import '../utils/vehicle_search.dart';
+import '../services/tactical_search_engine.dart';
+import '../widgets/spotlight_search_sheet.dart';
 import '../widgets/vice_id_card.dart';
 import 'lifeinvader_screen.dart';
 import 'vice_fm_screen.dart';
-
-enum HubAction {
-  map,
-  codes,
-  checklist,
-  saves,
-  cheats,
-  guides,
-  device,
-  oledHud,
-  viceCustoms,
-  viceFm,
-  heistPlanner,
-  lifeInvader,
-  vaultCracker,
-  exchange,
-  vehicleCatalog,
-  arsenal,
-  legal,
-}
 
 class _SafehouseClaimBar extends ConsumerStatefulWidget {
   const _SafehouseClaimBar();
@@ -131,18 +111,6 @@ class _NextMove {
   final VoidCallback onTap;
 }
 
-class _HubActionData {
-  const _HubActionData(
-    this.action,
-    this.label,
-    this.icon,
-  );
-
-  final HubAction action;
-  final String label;
-  final IconData icon;
-}
-
 class _ChapterProgressBadge extends StatelessWidget {
   const _ChapterProgressBadge({
     required this.chapter,
@@ -198,18 +166,6 @@ class HomeHubScreen extends ConsumerStatefulWidget {
 
 class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
     with SingleTickerProviderStateMixin {
-  static const List<_HubActionData> _tacticalActions = [
-    _HubActionData(HubAction.map, 'Karte', Icons.map_outlined),
-    _HubActionData(HubAction.codes, 'Codes & Tresore', Icons.dialpad_outlined),
-    _HubActionData(HubAction.checklist, 'Fortschritt', Icons.checklist_outlined),
-    _HubActionData(HubAction.heistPlanner, 'Einsatzplanung', Icons.route_outlined),
-    _HubActionData(HubAction.viceCustoms, 'Taktik-Werkstatt', Icons.build_outlined),
-    _HubActionData(HubAction.viceFm, 'Funk-Kanal', Icons.radio_outlined),
-    _HubActionData(HubAction.lifeInvader, 'Einsatz-Ticker', Icons.feed_outlined),
-    _HubActionData(HubAction.vaultCracker, 'Tresortraining', Icons.lock_outline),
-    _HubActionData(HubAction.exchange, 'Syndikat-Börse', Icons.show_chart_outlined),
-  ];
-
   final TextEditingController _safeSearchController = TextEditingController();
   late final AnimationController _radarController;
 
@@ -284,13 +240,6 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
     );
   }
 
-  void _openCodeSearch(SafeCodeModel code) {
-    widget.onNavigate(
-      HubAction.codes,
-      query: code.title.resolve(ref.read(appLocaleProvider).languageCode),
-    );
-  }
-
   void _tapAction(HubAction action) {
     ref.read(iFruitFeedbackProvider).tap();
     if (action == HubAction.vaultCracker &&
@@ -355,7 +304,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
     };
   }
 
-  Widget _buildTacticalTile(_HubActionData data, double width) {
+  Widget _buildTacticalTile(HubActionEntry data, double width) {
     return SizedBox(
       width: width,
       child: Material(
@@ -645,45 +594,13 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
   }
 
   Widget _buildQuickSafeDial(
-    List<SafeCodeModel> matches,
+    List<SpotlightHit> matches,
     bool hasQuickSearch,
   ) {
     final accent = Color(
       ref.watch(sessionProfileProvider).hubAccentTheme.colorValue,
     );
-    final normalizedQuery = VehicleSearch.normalize(_safeSearchController.text);
-    final vehicles = ref.watch(vehiclesCatalogProvider);
-    final vehicleMatches = hasQuickSearch
-        ? VehicleSearch.matchingVehicles(normalizedQuery, vehicles)
-        : const <CatalogVehicle>[];
-    final showVehicleSearch = hasQuickSearch &&
-        (VehicleSearch.isWorkshopQuery(normalizedQuery) ||
-            vehicleMatches.isNotEmpty);
-    final List<PoiDetail> locationMatches = hasQuickSearch
-        ? ref.watch(poiByIdProvider).values.where((poi) {
-            return VehicleSearch
-                .normalize(poi.title.resolve('de'))
-                .contains(normalizedQuery);
-          }).take(1).toList(growable: false)
-        : const <PoiDetail>[];
-    final locationMatch =
-        locationMatches.isEmpty ? null : locationMatches.first;
-    final List<_HubActionData> moduleMatches = hasQuickSearch
-        ? _tacticalActions.where((entry) {
-            if (entry.action == HubAction.vaultCracker &&
-                !AppConfig.enablePlayableMinigames) {
-              return false;
-            }
-            if ((entry.action == HubAction.exchange ||
-                    entry.action == HubAction.lifeInvader) &&
-                !AppConfig.enableSimulationModules) {
-              return false;
-            }
-            return VehicleSearch.normalize(entry.label)
-                .contains(normalizedQuery);
-          }).take(1).toList(growable: false)
-        : const <_HubActionData>[];
-    final moduleMatch = moduleMatches.isEmpty ? null : moduleMatches.first;
+    final visibleMatches = matches.take(3).toList(growable: false);
     return Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: BoxDecoration(
@@ -700,17 +617,8 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
                   controller: _safeSearchController,
                   onChanged: (_) => setState(() {}),
                   onSubmitted: (_) {
-                    if (showVehicleSearch) {
-                      widget.onNavigate(HubAction.viceCustoms);
-                    } else if (matches.isNotEmpty) {
-                      _openCodeSearch(matches.first);
-                    } else if (locationMatch != null) {
-                      ref
-                          .read(mapFocusRequestProvider.notifier)
-                          .focusPoi(locationMatch.id);
-                      widget.onNavigate(HubAction.map);
-                    } else if (moduleMatch != null) {
-                      _tapAction(moduleMatch.action);
+                    if (visibleMatches.isNotEmpty) {
+                      _selectTacticalHit(visibleMatches.first);
                     }
                   },
                   textInputAction: TextInputAction.search,
@@ -722,10 +630,13 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
                       color: Colors.white70,
                       fontSize: 12,
                     ),
-                    prefixIcon: Icon(
-                      Icons.dialpad_outlined,
-                      size: 18,
-                      color: accent,
+                    prefixIcon: IconButton(
+                      tooltip: 'Vollsuche öffnen',
+                      icon: Icon(Icons.search, size: 19, color: accent),
+                      onPressed: () => SpotlightSearchSheet.show(
+                        context,
+                        onNavigate: widget.onNavigate,
+                      ),
                     ),
                     suffixIcon: _safeSearchController.text.isEmpty
                         ? null
@@ -740,90 +651,31 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
                   ),
                 ),
               ),
-              if (hasQuickSearch && matches.isNotEmpty)
-                InkWell(
-                  onTap: () => _openCodeSearch(matches.first),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.lock_open_outlined,
-                          size: 16,
-                          color: accent,
-                        ),
-                        const SizedBox(width: 7),
-                        Expanded(
-                          child: Text(
-                            matches.first.title.resolve('de'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const Icon(
-                          Icons.north_east,
-                          size: 15,
-                          color: Colors.white70,
-                        ),
-                      ],
+              if (hasQuickSearch && visibleMatches.isNotEmpty)
+                for (final hit in visibleMatches)
+                  _searchSuggestion(
+                    hit.kind.icon,
+                    hit.title,
+                    () => _selectTacticalHit(hit),
+                  ),
+              if (hasQuickSearch && visibleMatches.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 5),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Kein passender Treffer gefunden',
+                      style: TextStyle(color: Colors.white70, fontSize: 11),
                     ),
                   ),
                 ),
-              if (showVehicleSearch) ...[
-                _searchSuggestion(
-                  Icons.garage_outlined,
-                  VehicleSearch.workshopLabel(vehicles.length),
-                  () => widget.onNavigate(HubAction.viceCustoms),
-                ),
-                for (final vehicle in vehicleMatches)
-                  _searchSuggestion(
-                    Icons.directions_car_outlined,
-                    vehicle.name,
-                    () {
-                      ref
-                          .read(customsVehicleProvider.notifier)
-                          .select(vehicle.name);
-                      widget.onNavigate(HubAction.viceCustoms);
-                    },
-                  ),
-              ],
-              if (hasQuickSearch && matches.isEmpty && !showVehicleSearch)
-                if (locationMatch != null)
-                  _searchSuggestion(
-                    Icons.place_outlined,
-                    locationMatch.title.resolve('de'),
-                    () {
-                      ref
-                          .read(mapFocusRequestProvider.notifier)
-                          .focusPoi(locationMatch.id);
-                      widget.onNavigate(HubAction.map);
-                    },
-                  )
-                else if (moduleMatch != null)
-                  _searchSuggestion(
-                    moduleMatch.icon,
-                    moduleMatch.label,
-                    () => _tapAction(moduleMatch.action),
-                  )
-                else
-                  const Padding(
-                    padding: EdgeInsets.only(top: 5),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Kein passender Code, Ort oder Bereich gefunden',
-                        style: TextStyle(color: Colors.white70, fontSize: 11),
-                      ),
-                    ),
-                  ),
             ],
           ),
     );
+  }
+
+  void _selectTacticalHit(SpotlightHit hit) {
+    unawaited(SpotlightSearchSheet.openHit(context, hit, widget.onNavigate));
   }
 
   Widget _searchSuggestion(
@@ -1088,7 +940,8 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
   }
 
   Widget _buildActionGrid() {
-    final visibleActions = _tacticalActions.where((entry) {
+    final visibleActions = hubActionEntries.where((entry) {
+      if (entry.action == HubAction.lexicon) return false;
       if (entry.action == HubAction.vaultCracker) {
         return AppConfig.enablePlayableMinigames;
       }
@@ -1440,26 +1293,13 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
       storyShieldProvider.select((shield) => shield.maxStoryChapter),
     );
     final languageCode = ref.watch(appLocaleProvider).languageCode;
-    final storyShield = ref.watch(storyShieldProvider);
     final query = _safeSearchController.text.trim();
     final hasQuickSearch =
-        query.isNotEmpty && (query.length >= 2 || RegExp(r'\D').hasMatch(query));
-    final unlocks = ref.watch(sessionSpoilerUnlocksProvider);
-    final matches = !hasQuickSearch
-        ? const <SafeCodeModel>[]
-        : ref
-            .watch(safeCodesCatalogProvider)
-            .where(
-              (code) =>
-                  code.matchesSearch(query) &&
-                  (storyShield.isVisible(
-                        storyChapter: code.storyChapter,
-                        spoilerTier: code.spoilerTier,
-                      ) ||
-                      unlocks.contains(code.id)),
-            )
-            .take(3)
-            .toList(growable: false);
+        query.length >= 2 || (query.isNotEmpty && RegExp(r'\d').hasMatch(query));
+    final searchIndex = ref.watch(tacticalSearchIndexProvider);
+    final matches = hasQuickSearch
+        ? TacticalSearchEngine.search(searchIndex, query)
+        : const <SpotlightHit>[];
     final missions = ref.watch(missionsCatalogProvider);
     final chapterWarnings = missions
         .where(

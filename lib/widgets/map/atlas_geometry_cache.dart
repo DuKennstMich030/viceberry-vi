@@ -139,6 +139,7 @@ class AtlasGeometryCache {
             ],
             scale,
             close: true,
+            curved: true,
           ),
         );
       }
@@ -180,23 +181,24 @@ class AtlasGeometryCache {
     }
 
     final labels = <AtlasCachedLabel>[
-      _label('VICE BEACH', const Offset(865, 205)),
-      _label('DOWNTOWN VICE', const Offset(355, 390)),
-      _label('VICE PORT', const Offset(700, 785)),
-      _label('GRASSRIVERS', const Offset(300, 745)),
-      _label('AMBROSIA', const Offset(270, 245)),
-      _label('LEONIDA KEYS', const Offset(330, 965)),
-      _label('ATLANTIC', const Offset(845, 330)),
-      _label('GULF OF LEONIDA', const Offset(240, 915)),
-      _label('OCEAN DRIVE', const Offset(852, 430), minor: true),
-      _label('STARFISH ISLAND', const Offset(627, 520), minor: true),
-      _label('BISCAYNE BAY', const Offset(655, 335), minor: true),
+      _label('VICE BEACH', const Offset(645, 165)),
+      _label('DOWNTOWN VICE', const Offset(505, 395)),
+      _label('VICE PORT', const Offset(580, 590)),
+      _label('GRASSRIVERS', const Offset(300, 660)),
+      _label('AMBROSIA', const Offset(285, 215)),
+      _label('LEONIDA KEYS', const Offset(340, 920)),
+      _label('ATLANTIC', const Offset(845, 330), minor: true),
+      _label('GULF OF LEONIDA', const Offset(240, 915), minor: true),
+      _label('OCEAN DRIVE', const Offset(813, 430), minor: true),
+      _label('STARFISH ISLAND', const Offset(637, 532), minor: true),
+      _label('BISCAYNE BAY', const Offset(645, 320), minor: true),
     ];
 
     return AtlasGeometryCache._(
       worldScale: scale,
       landmasses: List<AtlasCachedPath>.unmodifiable(<AtlasCachedPath>[
-        for (final land in jaggedLand) _path(land, scale, close: true),
+        for (final land in jaggedLand)
+          _path(land, scale, close: true, curved: true),
       ]),
       shelves: List<AtlasCachedPath>.unmodifiable(shelves),
       waterPockets: List<AtlasCachedPath>.unmodifiable(<AtlasCachedPath>[
@@ -230,9 +232,9 @@ class AtlasGeometryCache {
     Offset mapPosition, {
     bool minor = false,
   }) {
-    final size = minor ? 9.0 : 13.0;
     final weight = minor ? FontWeight.w600 : FontWeight.w800;
     final letterSpacing = minor ? 1.0 : 1.4;
+    final size = minor ? 9.0 : 13.0;
     TextPainter createPainter(TextStyle style) => TextPainter(
           text: TextSpan(
             text: text,
@@ -294,12 +296,29 @@ class AtlasGeometryCache {
     List<Offset> points,
     double scale, {
     bool close = false,
+    bool curved = false,
   }) {
     final path = Path();
     if (points.isNotEmpty) {
       path.moveTo(points.first.dx * scale, points.first.dy * scale);
-      for (final point in points.skip(1)) {
-        path.lineTo(point.dx * scale, point.dy * scale);
+      if (curved && close && points.length >= 3) {
+        for (var i = 0; i < points.length; i++) {
+          final previous = points[(i - 1 + points.length) % points.length];
+          final start = points[i];
+          final end = points[(i + 1) % points.length];
+          final next = points[(i + 2) % points.length];
+          final control1 = start + (end - previous) / 12;
+          final control2 = end - (next - start) / 12;
+          path.cubicTo(
+            control1.dx * scale, control1.dy * scale,
+            control2.dx * scale, control2.dy * scale,
+            end.dx * scale, end.dy * scale,
+          );
+        }
+      } else {
+        for (final point in points.skip(1)) {
+          path.lineTo(point.dx * scale, point.dy * scale);
+        }
       }
       if (close) path.close();
     }

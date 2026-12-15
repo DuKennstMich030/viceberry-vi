@@ -9,7 +9,7 @@ import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
 import '../services/ifruit_feedback_service.dart';
 import '../widgets/vehicle_blueprint_painter.dart';
-import 'home_hub_screen.dart';
+import '../models/hub_action.dart';
 
 extension on VehicleClass {
   IconData get icon => switch (this) {

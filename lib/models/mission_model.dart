@@ -60,6 +60,7 @@ class MissionModel {
     required this.regionId,
     required this.spoilerTier,
     required this.isPointOfNoReturn,
+    this.hasBugWorkaroundFlag = false,
     required this.ponrWarning,
     required this.financialWarning,
     required this.mechanicsNote,
@@ -81,6 +82,7 @@ class MissionModel {
       regionId: (json['regionId'] as String?)?.trim() ?? 'leonida',
       spoilerTier: ((json['spoilerTier'] as num?)?.toInt() ?? 1).clamp(0, 3),
       isPointOfNoReturn: json['isPointOfNoReturn'] == true,
+      hasBugWorkaroundFlag: json['hasBugWorkaround'] == true,
       ponrWarning: LocalizedText.fromJson(json['ponrWarning']),
       financialWarning: LocalizedText.fromJson(json['financialWarning']),
       mechanicsNote: LocalizedText.fromJson(json['mechanicsNote']),
@@ -101,6 +103,7 @@ class MissionModel {
   final String regionId;
   final int spoilerTier;
   final bool isPointOfNoReturn;
+  final bool hasBugWorkaroundFlag;
   final LocalizedText ponrWarning;
   final LocalizedText financialWarning;
   final LocalizedText mechanicsNote;

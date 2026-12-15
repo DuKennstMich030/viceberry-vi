@@ -125,6 +125,8 @@ class LeonidaAtlasPainter extends CustomPainter {
     this.routeTo,
     this.routeStops = const <Offset>[],
     this.districts = const <DistrictProgress>[],
+    this.labelObstacles = const <Offset>[],
+    this.pinSize = 20,
   }) : super(repaint: transform) {
     for (final item in districts) {
       final center = item.district.center * geometry.worldScale;
@@ -158,6 +160,9 @@ class LeonidaAtlasPainter extends CustomPainter {
   final Offset? routeTo;
   final List<Offset> routeStops;
   final List<DistrictProgress> districts;
+  /// Map-space positions of currently visible pins, supplied by the pin layer.
+  final List<Offset> labelObstacles;
+  final double pinSize;
   final List<DistrictProgress> _validDistricts = [];
 
   AtlasPalette get _palette => AtlasPalette.of(style);
@@ -369,11 +374,13 @@ class LeonidaAtlasPainter extends CustomPainter {
     }
     canvas.restore();
 
+    final obstacles = <Rect>[];
     if (scale >= 1.2) {
       for (final item in _validDistricts) {
         final fraction = (item.completed / item.total).clamp(0.0, 1.0);
         final percent = (fraction * 100).round();
         final center = projection.project(item.district.center.dx, item.district.center.dy);
+        obstacles.add(Rect.fromCircle(center: center, radius: 18));
         final color = Color.lerp(const Color(0xFFFF805F), const Color(0xFF49D6A3), fraction)!;
         canvas.drawCircle(center, 15, Paint()..color = palette.water);
         canvas.drawCircle(center, 13, Paint()
@@ -390,22 +397,35 @@ class LeonidaAtlasPainter extends CustomPainter {
       }
     }
 
-    final labelScale = AtlasProjection.dampedLabelScale(scale);
-    final occupied = <Rect>[];
+    final viewport = Offset.zero & size;
+    final markerRadius = AtlasProjection.pinSizeForScale(pinSize, scale) * 0.52 + 2;
+    final markerViewport = viewport.inflate(markerRadius);
+    for (final point in labelObstacles) {
+      final center = projection.project(point.dx, point.dy);
+      if (!markerViewport.contains(center)) continue;
+      obstacles.add(Rect.fromCircle(center: center, radius: markerRadius));
+    }
+    final occupiedLabels = <Rect>[];
+    final labelScale = AtlasLabelLayout.screenScale(scale);
+    final canvasScale = AtlasLabelLayout.canvasScale(scale);
+    final inverse = Matrix4.tryInvert(matrix)!;
     for (final label in geometry.labels) {
-      if (label.minor && scale < 1.5) continue;
-      if (!visibleMap.contains(label.position)) continue;
+      if (!AtlasLabelLayout.visibleAtScale(label, scale)) continue;
       final center = projection.project(label.position.dx, label.position.dy);
-      final bounds = Rect.fromCenter(
-        center: center,
-        width: label.fill.width * labelScale,
-        height: label.fill.height * labelScale,
-      ).inflate(3);
-      if (occupied.any((other) => other.overlaps(bounds))) continue;
-      occupied.add(bounds);
+      final bounds = AtlasLabelLayout.place(
+        center,
+        Size(label.fill.width * labelScale, label.fill.height * labelScale),
+        viewport,
+        obstacles,
+        occupiedLabels: occupiedLabels,
+      );
+      if (bounds == null) continue;
+      final worldCenter = MatrixUtils.transformPoint(inverse, bounds.center);
+      occupiedLabels.add(bounds);
       canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.scale(labelScale);
+      canvas.transform(matrix.storage);
+      canvas.translate(worldCenter.dx, worldCenter.dy);
+      canvas.scale(canvasScale);
       final outline = label.outline;
       final fill = label.fill;
       outline.paint(canvas, Offset(-outline.width / 2, -outline.height / 2));
@@ -489,6 +509,53 @@ class LeonidaAtlasPainter extends CustomPainter {
       oldDelegate.style != style ||
       oldDelegate.routeFrom != routeFrom ||
       oldDelegate.routeTo != routeTo ||
+      oldDelegate.pinSize != pinSize ||
+      !listEquals(oldDelegate.labelObstacles, labelObstacles) ||
       !listEquals(oldDelegate.districts, districts) ||
       !listEquals(oldDelegate.routeStops, routeStops);
+}
+
+/// Finds a nearby screen-space label position without covering other features.
+class AtlasLabelLayout {
+  static bool visibleAtScale(AtlasCachedLabel label, double scale) =>
+      !label.minor || scale >= 1.15;
+
+  /// Relative to an untransformed cached label.
+  static double screenScale(double scale) {
+    if (!scale.isFinite || scale <= 0) return 1;
+    return scale < 1 ? scale : 1.0;
+  }
+
+  /// Applied inside the map transform; keeps the resulting screen scale bounded.
+  static double canvasScale(double scale) {
+    if (!scale.isFinite || scale <= 0) return 1;
+    final local = screenScale(scale) / scale;
+    return local < 1.15 ? local : 1.15;
+  }
+
+  static Rect? place(
+    Offset anchor,
+    Size size,
+    Rect viewport,
+    List<Rect> obstacles, {
+    List<Rect> occupiedLabels = const <Rect>[],
+  }) {
+    final distance = size.height + 6;
+    for (var index = 0; index < 5; index++) {
+      final step = index == 0 ? 0 : (index.isOdd ? -1 : 1) * ((index + 1) ~/ 2);
+      final bounds = Rect.fromCenter(
+        center: anchor + Offset(0, distance * step),
+        width: size.width,
+        height: size.height,
+      ).inflate(3);
+      if (!viewport.contains(bounds.topLeft) ||
+          !viewport.contains(bounds.bottomRight) ||
+          obstacles.any((other) => other.overlaps(bounds))) {
+        continue;
+      }
+      if (occupiedLabels.any((other) => other.overlaps(bounds))) return null;
+      return bounds;
+    }
+    return null;
+  }
 }
