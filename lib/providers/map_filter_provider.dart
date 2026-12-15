@@ -30,6 +30,11 @@ class MapFilterState {
   bool get areAllCategoriesEnabled =>
       activeCategoryMask == PoiCategory.allMask;
 
+  int get activeFilterCount =>
+      (areAllCategoriesEnabled ? 0 : 1) +
+      (hideCompleted ? 1 : 0) +
+      (searchQuery.trim().isEmpty ? 0 : 1);
+
   MapFilterState copyWith({
     int? activeCategoryMask,
     bool? hideCompleted,

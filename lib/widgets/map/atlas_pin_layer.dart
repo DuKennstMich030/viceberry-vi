@@ -82,7 +82,24 @@ class _AtlasPinPainter extends CustomPainter {
     required this.spriteAtlas,
     required this.atlasGridSize,
     required this.pinSize,
-  }) : super(repaint: Listenable.merge(<Listenable>[controller, transform]));
+  }) : super(repaint: Listenable.merge(<Listenable>[controller, transform])) {
+    final fontSize = pinSize * 0.42;
+    for (final category in PoiCategory.values) {
+      final icon = _categoryIcon(category);
+      _glyphPainters.putIfAbsent((icon, fontSize), () => TextPainter(
+        text: TextSpan(
+          text: String.fromCharCode(icon.codePoint),
+          style: TextStyle(
+            color: Colors.white,
+            fontFamily: icon.fontFamily,
+            package: icon.fontPackage,
+            fontSize: fontSize,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout());
+    }
+  }
 
   final TransformationController transform;
   final PinLayerController controller;
@@ -317,20 +334,7 @@ class _AtlasPinPainter extends CustomPainter {
         : _categoryColor(poi.category);
     canvas.drawCircle(position, radius, _statusRingPaint);
     final fontSize = pinSize * 0.42;
-    final painter = _glyphPainters.putIfAbsent((icon, fontSize), () {
-      return TextPainter(
-        text: TextSpan(
-          text: String.fromCharCode(icon.codePoint),
-          style: TextStyle(
-            color: Colors.white,
-            fontFamily: icon.fontFamily,
-            package: icon.fontPackage,
-            fontSize: fontSize,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-    });
+    final painter = _glyphPainters[(icon, fontSize)]!;
     painter.paint(
       canvas,
       Offset(

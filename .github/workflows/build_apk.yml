@@ -8,6 +8,7 @@ on:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -24,11 +25,16 @@ jobs:
         with:
           flutter-version: '3.50.3'
           channel: 'stable'
+          cache: true
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Initialize Android Runner & Fonts
         run: |
           mkdir -p assets/fonts assets/sprites assets/icon
           flutter create --platforms=android --org de.dukennstmich030 --project-name viceberry .
+          echo 'org.gradle.workers.max=2' >> android/gradle.properties
           sed -i 's/android:label="[^"]*"/android:label="BLNVI"/' android/app/src/main/AndroidManifest.xml
           # Nativer Synth-Sound (MethodChannel viceberry/synth) statt Standard-MainActivity
           kotlin_dir=android/app/src/main/kotlin/de/dukennstmich030/viceberry
@@ -114,7 +120,7 @@ jobs:
 
       - name: Install Packages, Generate Drift DB & Launcher Icons
         run: |
-          flutter pub get
+          bash .github/scripts/retry_transient.sh flutter pub get
           dart run build_runner build --delete-conflicting-outputs
           dart run flutter_launcher_icons
 
@@ -127,7 +133,7 @@ jobs:
           flutter test --dart-define=STORE_MODE=true test/syndicate_engine_test.dart
 
       - name: Build BLNVI ARM64 Release APK
-        run: flutter build apk --release --split-per-abi
+        run: bash .github/scripts/retry_transient.sh flutter build apk --release --split-per-abi
 
       - name: Upload BLNVI ARM64 APK
         uses: actions/upload-artifact@v4

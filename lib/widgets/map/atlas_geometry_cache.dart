@@ -181,12 +181,12 @@ class AtlasGeometryCache {
 
     final labels = <AtlasCachedLabel>[
       _label('VICE BEACH', const Offset(865, 205)),
-      _label('DOWNTOWN VICE', const Offset(420, 440)),
+      _label('DOWNTOWN VICE', const Offset(355, 390)),
       _label('VICE PORT', const Offset(700, 785)),
       _label('GRASSRIVERS', const Offset(300, 745)),
       _label('AMBROSIA', const Offset(270, 245)),
       _label('LEONIDA KEYS', const Offset(330, 965)),
-      _label('ATLANTIC', const Offset(915, 330)),
+      _label('ATLANTIC', const Offset(845, 330)),
       _label('GULF OF LEONIDA', const Offset(240, 915)),
       _label('OCEAN DRIVE', const Offset(852, 430), minor: true),
       _label('STARFISH ISLAND', const Offset(627, 520), minor: true),

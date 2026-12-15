@@ -1,9 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../app.dart';
 import 'atlas_geometry_cache.dart';
 import 'atlas_projection.dart';
+import 'tactical_map_painters.dart';
 
 export 'atlas_geometry_cache.dart' show AtlasStyle;
 
@@ -122,7 +124,31 @@ class LeonidaAtlasPainter extends CustomPainter {
     this.routeFrom,
     this.routeTo,
     this.routeStops = const <Offset>[],
-  }) : super(repaint: transform);
+    this.districts = const <DistrictProgress>[],
+  }) : super(repaint: transform) {
+    for (final item in districts) {
+      final center = item.district.center * geometry.worldScale;
+      if (item.total <= 0 ||
+          !geometry.landmasses.any((land) => land.path.contains(center))) {
+        continue;
+      }
+      _validDistricts.add(item);
+      final percent = (100 * item.completed / item.total).round().clamp(0, 100);
+      _percentLabels.putIfAbsent((percent, style), () => TextPainter(
+        text: TextSpan(
+          text: '$percent%',
+          style: TextStyle(
+            color: style == AtlasStyle.lightContrast ? Colors.black : Colors.white,
+            fontSize: 8,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout());
+    }
+  }
+
+  static final Map<(int, AtlasStyle), TextPainter> _percentLabels = {};
 
   final TransformationController transform;
   final AtlasGeometryCache geometry;
@@ -131,6 +157,8 @@ class LeonidaAtlasPainter extends CustomPainter {
   final Offset? routeFrom;
   final Offset? routeTo;
   final List<Offset> routeStops;
+  final List<DistrictProgress> districts;
+  final List<DistrictProgress> _validDistricts = [];
 
   AtlasPalette get _palette => AtlasPalette.of(style);
 
@@ -249,6 +277,13 @@ class LeonidaAtlasPainter extends CustomPainter {
         ..color = palette.water.withValues(alpha: 0.86),
       visible: visibleWorld,
     );
+    for (final item in _validDistricts) {
+      final center = item.district.center * geometry.worldScale;
+      final fraction = (item.completed / item.total).clamp(0.0, 1.0);
+      final color = Color.lerp(const Color(0xFFFF805F), const Color(0xFF49D6A3), fraction)!;
+      canvas.drawCircle(center, 120 * geometry.worldScale,
+          Paint()..color = color.withValues(alpha: 0.10));
+    }
     _drawCachedPaths(
       canvas,
       geometry.roads,
@@ -268,59 +303,6 @@ class LeonidaAtlasPainter extends CustomPainter {
         ..color = palette.road,
       visible: visibleWorld,
     );
-    _drawCachedPaths(
-      canvas,
-      geometry.highways,
-      pathPaint
-        ..strokeWidth = stroke(7, scale)
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..color = palette.roadCasing,
-      visible: visibleWorld,
-    );
-    _drawCachedPaths(
-      canvas,
-      geometry.highways,
-      pathPaint
-        ..strokeWidth = stroke(4.4, scale)
-        ..color = palette.highwayOuter,
-      visible: visibleWorld,
-    );
-    _drawCachedPaths(
-      canvas,
-      geometry.highways,
-      pathPaint
-        ..strokeWidth = stroke(1.5, scale)
-        ..color = palette.highwayInner,
-      visible: visibleWorld,
-    );
-    _drawCachedPaths(
-      canvas,
-      geometry.bridges,
-      pathPaint
-        ..strokeWidth = stroke(9, scale)
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..color = palette.roadCasing,
-      visible: visibleWorld,
-    );
-    _drawCachedPaths(
-      canvas,
-      geometry.bridges,
-      pathPaint
-        ..strokeWidth = stroke(5, scale)
-        ..color = palette.bridge,
-      visible: visibleWorld,
-    );
-    _drawCachedPaths(
-      canvas,
-      geometry.bridges,
-      pathPaint
-        ..strokeWidth = stroke(1.4, scale)
-        ..color = palette.highwayInner,
-      visible: visibleWorld,
-    );
-
     final lodAlpha = ((scale - 1.8) / 0.35)
         .clamp(0.0, 1.0)
         .toDouble();
@@ -361,19 +343,52 @@ class LeonidaAtlasPainter extends CustomPainter {
       );
     }
 
-    if (includeNorthFog) {
-      canvas.drawRect(
-        Rect.fromLTRB(
-          25 * geometry.worldScale,
-          25 * geometry.worldScale,
-          975 * geometry.worldScale,
-          420 * geometry.worldScale,
-        ),
-        Paint()..color = PalmGridTheme.scaffoldBg.withValues(alpha: 0.5),
-      );
+    for (final line in <(List<AtlasCachedPath>, double, Color)>[
+      (geometry.highways, 7, palette.roadCasing),
+      (geometry.highways, 4.4, palette.highwayOuter),
+      (geometry.highways, 1.5, palette.highwayInner),
+      (geometry.bridges, 9, palette.roadCasing),
+      (geometry.bridges, 5, palette.bridge),
+      (geometry.bridges, 1.4, palette.highwayInner),
+    ]) {
+      _drawCachedPaths(canvas, line.$1, pathPaint
+        ..strokeWidth = stroke(line.$2, scale)
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = line.$3, visible: visibleWorld);
     }
-    _drawRoute(canvas, palette, scale);
+
+    if (includeNorthFog) {
+      final fog = Rect.fromLTRB(visibleWorld.left, -700 * geometry.worldScale, visibleWorld.right,
+          420 * geometry.worldScale);
+      canvas.drawRect(visibleWorld, Paint()..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [palette.water.withValues(alpha: 0.5), Colors.transparent],
+      ).createShader(fog));
+    }
     canvas.restore();
+
+    if (scale >= 1.2) {
+      for (final item in _validDistricts) {
+        final fraction = (item.completed / item.total).clamp(0.0, 1.0);
+        final percent = (fraction * 100).round();
+        final center = projection.project(item.district.center.dx, item.district.center.dy);
+        final color = Color.lerp(const Color(0xFFFF805F), const Color(0xFF49D6A3), fraction)!;
+        canvas.drawCircle(center, 15, Paint()..color = palette.water);
+        canvas.drawCircle(center, 13, Paint()
+          ..color = Colors.white24
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3);
+        canvas.drawArc(Rect.fromCircle(center: center, radius: 13), -math.pi / 2,
+            math.pi * 2 * fraction, false, Paint()
+              ..color = color
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 3);
+        final text = _percentLabels[(percent, style)]!;
+        text.paint(canvas, center - Offset(text.width / 2, text.height / 2));
+      }
+    }
 
     final labelScale = AtlasProjection.dampedLabelScale(scale);
     final occupied = <Rect>[];
@@ -397,6 +412,10 @@ class LeonidaAtlasPainter extends CustomPainter {
       fill.paint(canvas, Offset(-fill.width / 2, -fill.height / 2));
       canvas.restore();
     }
+    canvas.save();
+    canvas.transform(matrix.storage);
+    _drawRoute(canvas, palette, scale);
+    canvas.restore();
   }
 
   void _drawRoute(
@@ -470,5 +489,6 @@ class LeonidaAtlasPainter extends CustomPainter {
       oldDelegate.style != style ||
       oldDelegate.routeFrom != routeFrom ||
       oldDelegate.routeTo != routeTo ||
+      !listEquals(oldDelegate.districts, districts) ||
       !listEquals(oldDelegate.routeStops, routeStops);
 }

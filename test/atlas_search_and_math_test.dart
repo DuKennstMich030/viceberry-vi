@@ -118,6 +118,34 @@ void main() {
     }
   });
 
+  testWidgets('status bar inset preserves viewport-local pin hit testing', (tester) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(360, 720), padding: EdgeInsets.only(top: 24)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: SafeArea(
+            bottom: false,
+            child: ClipRect(child: SizedBox(key: key, width: 360, height: 696)),
+          ),
+        ),
+      ),
+    );
+    final box = key.currentContext!.findRenderObject()! as RenderBox;
+    const point = Offset(500, 500);
+    for (final scale in <double>[1, 2, 4, 6]) {
+      final projection = AtlasProjection(
+        AtlasProjection.focusMatrix(box.size, point, scale),
+      );
+      final screen = projection.project(point.dx, point.dy);
+      final local = box.globalToLocal(box.localToGlobal(screen));
+      final result = projection.unproject(local)!;
+      expect(result.dx, closeTo(point.dx, 0.001));
+      expect(result.dy, closeTo(point.dy, 0.001));
+    }
+  });
+
   test('vehicle search handles workshop synonyms and dynamic counts', () {
     final vehicles = <CatalogVehicle>[
       _vehicle('Vapid Nightfang GT', VehicleClass.supercar),
