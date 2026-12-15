@@ -20,8 +20,8 @@ void main() {
     expect(visible, isNotNull);
     expect(visible!.center.dx, closeTo(500, 0.001));
     expect(visible.center.dy, closeTo(500, 0.001));
-    expect(visible.width, closeTo(150, 0.001));
-    expect(visible.height, closeTo(300, 0.001));
+    expect(visible.width, closeTo(180, 0.001));
+    expect(visible.height, closeTo(360, 0.001));
     expect(
       AtlasProjection.intersectsVisibleRect(
         const Rect.fromLTRB(490, 490, 510, 510),
@@ -57,7 +57,7 @@ void main() {
   test('underwater geometry is cached at the source POI position', () {
     const point = Offset(735.5, 234);
     final geometry = AtlasGeometryCache.forStyle(
-      AtlasStyle.cobaltTacticalAtlas,
+      AtlasStyle.tacticalDark,
       underwaterPoints: const <Offset>[point],
     );
     final worldPoint = point * AtlasProjection.worldScale;

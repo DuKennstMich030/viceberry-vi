@@ -165,9 +165,13 @@ void main() {
       RoutePoint(100, 0),
       RoutePoint(100, 100),
     ]);
-    expect(km, closeTo(15, 0.0001));
-    expect(SyndicateEngine.travelMinutes(km, double.nan), closeTo(18, 0.0001));
+    expect(km, closeTo(3, 0.0001));
+    expect(SyndicateEngine.travelMinutes(km, double.nan), closeTo(3.6, 0.0001));
     expect(SyndicateEngine.routeDistanceKm(const []), 0);
+    expect(
+      SyndicateEngine.routeDistanceKm(const [RoutePoint(0, 0), RoutePoint(1000, 0)]),
+      closeTo(15, 0.0001),
+    );
   });
 
   test('simulation catalogs are loaded from their JSON assets', () async {

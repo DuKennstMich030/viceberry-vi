@@ -4,19 +4,19 @@ import 'package:flutter/widgets.dart';
 
 /// Einzige Koordinatenebene der Leonida-Karte.
 ///
-/// Kartenraum `0..1000` wird mit [worldScale] (1,2) in den festen
-/// 1200 x 1200-Weltraum skaliert. Basiskarte, Route, Pins und Hit-Tests
+/// Kartenraum `0..1000` entspricht dem festen 1000 x 1000-Weltraum.
+/// Basiskarte, Route, Pins und Hit-Tests
 /// projizieren ausschließlich über dieselbe [TransformationController]-Matrix.
 class AtlasProjection {
   const AtlasProjection(this.matrix);
 
   static const double mapExtent = 1000;
-  static const double worldScale = 1.2;
+  static const double worldScale = 1.0;
   static const double worldSize = mapExtent * worldScale;
 
   final Matrix4 matrix;
 
-  double get scale => matrix.getMaxScaleOnAxis();
+  double get scale => matrix.storage[0].abs();
 
   double mapRadiusForScreenRadius(double radiusPx) {
     final effectiveScale = scale * worldScale;
@@ -43,7 +43,12 @@ class AtlasProjection {
 
   /// Returns the map-space rectangle currently visible in a viewport.
   static Rect? visibleMapRect(Matrix4 matrix, Size viewport) {
-    if (viewport.isEmpty) return null;
+    if (viewport.isEmpty ||
+        !viewport.width.isFinite ||
+        !viewport.height.isFinite ||
+        matrix.storage.any((value) => !value.isFinite)) {
+      return null;
+    }
     final inverse = Matrix4.tryInvert(matrix);
     if (inverse == null) return null;
     final corners = <Offset>[
@@ -105,16 +110,23 @@ class AtlasProjection {
   static Matrix4 clampMatrix(
     Size viewport,
     Matrix4 matrix, {
+    double minScale = 0,
     double maxScale = double.infinity,
   }) {
+    if (!viewport.width.isFinite || !viewport.height.isFinite ||
+        viewport.width <= 0 || viewport.height <= 0) {
+      return Matrix4.identity();
+    }
     final rawScale = matrix.storage[0];
-    final scale = maxScale.isFinite && maxScale > 0
-        ? rawScale.clamp(0.0, maxScale).toDouble()
-        : rawScale;
-    if (!scale.isFinite || scale <= 0 ||
+    if (!rawScale.isFinite || rawScale <= 0 ||
         !matrix.storage[12].isFinite || !matrix.storage[13].isFinite) {
       return fitMatrix(viewport, maxScale: maxScale);
     }
+    final lower = minScale.isFinite && minScale > 0 ? minScale : 0.0;
+    final upper = maxScale.isFinite && maxScale > 0
+        ? math.max(lower, maxScale)
+        : double.infinity;
+    final scale = rawScale.clamp(lower, upper).toDouble();
     final extent = worldSize * scale;
     double axis(double offset, double size) => extent <= size
         ? (size - extent) / 2
@@ -137,10 +149,17 @@ class AtlasProjection {
     final scale = maxScale.isFinite && maxScale > 0
         ? fit.clamp(0.0, maxScale).toDouble()
         : fit;
-    return focusMatrix(
-      viewport,
-      const Offset(mapExtent / 2, mapExtent / 2),
-      scale,
+    if (!viewport.width.isFinite || !viewport.height.isFinite ||
+        viewport.width <= 0 || viewport.height <= 0) {
+      return Matrix4.identity();
+    }
+    final offsetX = (viewport.width - worldSize * scale) / 2;
+    final offsetY = (viewport.height - worldSize * scale) / 2;
+    return Matrix4(
+      scale, 0, 0, 0,
+      0, scale, 0, 0,
+      0, 0, 1, 0,
+      offsetX, offsetY, 0, 1,
     );
   }
 

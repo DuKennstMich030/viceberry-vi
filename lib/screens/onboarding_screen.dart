@@ -158,7 +158,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Text('Field OS starten'),
+                              : const Text('Taktik-Deck starten'),
                         ),
                       ),
                     ],

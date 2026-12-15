@@ -39,6 +39,7 @@ class LeonidaGeometry {
     <Offset>[Offset(550, 472), Offset(588, 472)],
     <Offset>[Offset(664, 472), Offset(704, 482)],
     <Offset>[Offset(690, 640), Offset(655, 628), Offset(612, 615)],
+    <Offset>[Offset(540, 835), Offset(590, 885), Offset(520, 925), Offset(450, 944), Offset(380, 956), Offset(310, 969), Offset(245, 973), Offset(175, 971), Offset(110, 953)],
   ];
   static const List<List<Offset>> highways = <List<Offset>>[
     <Offset>[Offset(380, -200), Offset(400, 0), Offset(430, 150), Offset(470, 260), Offset(480, 380), Offset(470, 480), Offset(490, 580), Offset(510, 700), Offset(490, 800), Offset(470, 850)],
@@ -85,11 +86,11 @@ class LeonidaGeometry {
   static const List<LeonidaDistrict> districts = <LeonidaDistrict>[
     LeonidaDistrict('vice_beach', 'Vice Beach', Offset(735, 180), 1.7),
     LeonidaDistrict('ocean_drive', 'Ocean Drive', Offset(738, 430), 1.7),
-    LeonidaDistrict('downtown_vice', 'Downtown', Offset(465, 475), 1.6),
-    LeonidaDistrict('port_vice', 'Port Vice', Offset(540, 655), 1.7),
-    LeonidaDistrict('starfish_island', 'Starfish', Offset(627, 472), 2.6),
+    LeonidaDistrict('downtown_vice', 'Downtown Vice', Offset(465, 475), 1.6),
+    LeonidaDistrict('port_vice', 'Vice Port', Offset(540, 655), 1.7),
+    LeonidaDistrict('starfish_island', 'Starfish Island', Offset(627, 472), 2.6),
     LeonidaDistrict('grassrivers', 'Grassrivers', Offset(300, 690), 1.3),
     LeonidaDistrict('ambrosia', 'Ambrosia', Offset(285, 200), 1.3),
-    LeonidaDistrict('leonida_keys', 'Keys', Offset(350, 950), 1.5),
+    LeonidaDistrict('leonida_keys', 'Leonida Keys', Offset(350, 950), 1.5),
   ];
 }

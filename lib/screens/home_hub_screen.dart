@@ -344,7 +344,7 @@ class _HomeHubScreenState extends ConsumerState<HomeHubScreen>
       HubAction.heistPlanner =>
         '${ref.watch(missionsCatalogProvider).length} Einsätze',
       HubAction.viceCustoms =>
-        '${ref.watch(viceCashProvider).garage.length} Fahrzeuge',
+        '${ref.watch(vehiclesCatalogProvider).length} Fahrzeuge',
       HubAction.exchange =>
         '${exchangeStocks.length} Werte',
       HubAction.map => 'Karten-Ziele',

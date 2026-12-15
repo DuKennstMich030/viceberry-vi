@@ -18,8 +18,9 @@ const List<RouteHub> kRouteHubs = [
   RouteHub('Starfish Island', Offset(627, 472)),
 ];
 
-/// 1000 Karteneinheiten entsprechen ca. 60 km Luftlinie.
-const double kKmPerMapUnit = 0.06;
+/// 1000 Karteneinheiten entsprechen ca. 12 km Luftlinie.
+const double kKmPerMapUnit = SyndicateEngine.kmPerMapUnit;
+const double kDrivingSpeedFactor = 0.85;
 
 class RouteInfo {
   const RouteInfo({
@@ -69,12 +70,12 @@ RouteInfo computeRoute({
   final owned = ownedRoadVehicles(garage, vehicleCatalog);
   final base = vehicle ?? (owned.isEmpty ? kRentalCar : owned.first);
   final chosen = base.tuned(tuning[base.name] ?? VehicleTuning.stock);
-  // Straßen sind kurvig (+25 %); Stadtdurchschnitt ≈ 45 % der Höchstgeschwindigkeit.
+  // Straßenumweg und Spieltempo bleiben für Einzel- und Mehrstopp-Routen gleich.
   final km = SyndicateEngine.routeDistanceKm([
     RoutePoint(hub.point.dx, hub.point.dy),
     RoutePoint(target.dx, target.dy),
   ]);
-  final avgKmh = chosen.topSpeedKmh * 0.45;
+  final avgKmh = chosen.topSpeedKmh * kDrivingSpeedFactor;
   return RouteInfo(
     hub: hub,
     target: target,

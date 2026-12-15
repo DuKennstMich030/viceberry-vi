@@ -31,39 +31,17 @@ import '../widgets/map/leonida_geometry.dart';
 import '../widgets/map/tactical_map_painters.dart';
 
 /// Deterministische Offline-Spielkarte: `InteractiveViewer` +
-/// `TransformationController` (Matrix4) auf einem festen 1200 x 1200-Weltraum
-/// (Kartenraum 0..1000 x 1,2). Basiskarte, GPS-Route und alle Pins werden
+/// `TransformationController` (Matrix4) auf einem festen 1000 x 1000-Weltraum.
+/// Basiskarte, GPS-Route und alle Pins werden
 /// über dieselbe Matrix ([AtlasProjection]) gezeichnet, sodass „Zentrieren"
 /// und „Nächstes Ziel" die Insel nie aus dem Sichtfeld schieben.
 class MapScreen extends ConsumerStatefulWidget {
-  const MapScreen({super.key});
+  const MapScreen({super.key, this.onBack});
+
+  final VoidCallback? onBack;
 
   @override
   ConsumerState<MapScreen> createState() => _MapScreenState();
-}
-
-class _MapRouteSummary {
-  const _MapRouteSummary({
-    required this.stopCount,
-    required this.distanceKm,
-    required this.minutes,
-    required this.vehicleName,
-  });
-
-  final int stopCount;
-  final double distanceKm;
-  final double minutes;
-  final String vehicleName;
-
-  String get distanceLabel =>
-      '${distanceKm.toStringAsFixed(1).replaceAll('.', ',')} km';
-
-  String get timeLabel {
-    if (stopCount == 0) return '—';
-    final total = minutes.round().clamp(1, 1000000).toInt();
-    if (total < 60) return '$total Min.';
-    return '${total ~/ 60} Std. ${(total % 60).toString().padLeft(2, '0')} Min.';
-  }
 }
 
 class _MapScreenState extends ConsumerState<MapScreen>
@@ -83,8 +61,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   ui.Image? _spriteAtlas;
   Size? _viewport;
   bool _mapReady = false;
-  bool _legendOpen = false;
-  AtlasStyle _atlasStyle = AtlasStyle.cobaltTacticalAtlas;
+  AtlasStyle _atlasStyle = AtlasStyle.tacticalDark;
   String? _radarVehicle;
   Offset? _routeTarget;
   bool _showDistrictHeat = false;
@@ -98,7 +75,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     try {
       _atlasStyle = _restoreAtlasStyle();
     } catch (_) {
-      _atlasStyle = AtlasStyle.cobaltTacticalAtlas;
+      _atlasStyle = AtlasStyle.tacticalDark;
     }
     _selectionPulseController = AnimationController(
       vsync: this,
@@ -210,14 +187,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
     for (final style in AtlasStyle.values) {
       if (style.name == stored) return style;
     }
-    return AtlasStyle.cobaltTacticalAtlas;
+    return AtlasStyle.tacticalDark;
   }
 
   static String _styleLabel(AtlasStyle style) => switch (style) {
-        AtlasStyle.gtaClassic => 'Klassisch',
-        AtlasStyle.neonBlueprint => 'Neon-Blaupause',
-        AtlasStyle.nightSatellite => 'Nacht-Satellit',
-        AtlasStyle.cobaltTacticalAtlas => 'Taktik-Blaupause',
+        AtlasStyle.tacticalDark => 'Taktik-Dunkel',
+        AtlasStyle.nightSatellite => 'Satellit-Nacht',
+        AtlasStyle.lightContrast => 'Kontrast-Hell',
       };
 
   void _cycleAtlasStyle() {
@@ -257,11 +233,17 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final clamped = AtlasProjection.clampMatrix(
       viewport,
       current,
+      minScale: math.min(AtlasProjection.fitScale(viewport) * 0.5, _maxScale),
       maxScale: _maxScale,
     );
-    if (current.storage[0] == clamped.storage[0] &&
-        current.storage[12] == clamped.storage[12] &&
-        current.storage[13] == clamped.storage[13]) return;
+    var unchanged = true;
+    for (var index = 0; index < 16; index++) {
+      if (current.storage[index] != clamped.storage[index]) {
+        unchanged = false;
+        break;
+      }
+    }
+    if (unchanged) return;
     _clampingTransform = true;
     _transform.value = clamped;
     _clampingTransform = false;
@@ -377,37 +359,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
       return;
     }
     _selectionPulseController.forward(from: 0);
-  }
-
-  _MapRouteSummary _summarizeRoute({
-    required List<Offset> stops,
-    required Safehouse safehouse,
-    required Set<String> garage,
-    required Map<String, VehicleTuning> tuning,
-  }) {
-    final vehicles = ownedRoadVehicles(garage, ref.read(vehiclesCatalogProvider));
-    VehicleStat? vehicle;
-    for (final candidate in vehicles) {
-      if (candidate.name == _radarVehicle) {
-        vehicle = candidate;
-        break;
-      }
-    }
-    vehicle ??= vehicles.isEmpty ? null : vehicles.first;
-    final chosenVehicle = vehicle ?? kRentalCar;
-    final tunedVehicle = chosenVehicle.tuned(
-      tuning[chosenVehicle.name] ?? VehicleTuning.stock,
-    );
-    final distance = SyndicateEngine.routeDistanceKm([
-      RoutePoint(safehouse.point.dx, safehouse.point.dy),
-      for (final stop in stops) RoutePoint(stop.dx, stop.dy),
-    ]);
-    return _MapRouteSummary(
-      stopCount: stops.length,
-      distanceKm: distance,
-      minutes: SyndicateEngine.travelMinutes(distance, tunedVehicle.topSpeedKmh * 0.45),
-      vehicleName: tunedVehicle.name,
-    );
   }
 
   void _openRoutePlanner() {
@@ -644,22 +595,26 @@ class _MapScreenState extends ConsumerState<MapScreen>
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (sheetContext) {
-        return const _MapFilterBottomSheet();
+        return _MapFilterBottomSheet(
+          districtBar: _districtBar(),
+          legend: _legend(true),
+          showDistrictHeat: _showDistrictHeat,
+          onDistrictHeatChanged: (value) => setState(() => _showDistrictHeat = value),
+          onDistrictProgress: () {
+            Navigator.of(sheetContext).pop();
+            _showDistrictProgress(true);
+          },
+          onGpsRadar: () {
+            Navigator.of(sheetContext).pop();
+            _openGpsRadar();
+          },
+          onNextTarget: () {
+            Navigator.of(sheetContext).pop();
+            _focusNextOpenPin();
+          },
+        );
       },
     );
-  }
-
-  void _zoomBy(double factor) {
-    final viewport = _usableViewport;
-    if (viewport == null) return;
-    final center = _projection.unproject(
-      Offset(viewport.width / 2, viewport.height / 2),
-    );
-    if (center == null) {
-      _fitWholeIsland();
-      return;
-    }
-    _focusMapPoint(center, scale: _projection.scale * factor);
   }
 
   void _goToDistrict(LeonidaDistrict district) {
@@ -711,12 +666,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   Widget _legend(bool isGerman) {
     final entries = <(Color, String)>[
-      (const Color(0xFFE0B77A), isGerman ? 'Autobahn' : 'Highway'),
-      (const Color(0xFFB9C5B2), isGerman ? 'Hauptstraße' : 'Main road'),
-      (const Color(0xFF89968B), isGerman ? 'Brücke' : 'Bridge'),
-      (const Color(0xFFE2C98A), isGerman ? 'Sandstrand' : 'Beach'),
-      (const Color(0xFF1E4A3C), isGerman ? 'Sumpf / Everglades' : 'Swamp'),
-      (const Color(0xFF9A8763), isGerman ? 'Hafen-Pier' : 'Harbor pier'),
+      (const Color(0xFFD98A3C), isGerman ? 'Autobahn' : 'Highway'),
+      (const Color(0xFF64748B), isGerman ? 'Hauptstraße' : 'Main road'),
+      (const Color(0xFF94A3B8), isGerman ? 'Brücke' : 'Bridge'),
+      (const Color(0xFF7A6B4F), isGerman ? 'Sandstrand' : 'Beach'),
+      (const Color(0xFF1A2F27), isGerman ? 'Sumpf / Everglades' : 'Swamp'),
+      (const Color(0xFF5E5447), isGerman ? 'Hafen-Pier' : 'Harbor pier'),
       (PalmGridTheme.coralAccent, isGerman ? 'Offener Pin' : 'Open pin'),
     ];
     return _glass(
@@ -729,28 +684,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            InkWell(
-              onTap: () => setState(() => _legendOpen = !_legendOpen),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.map_outlined, size: 16),
-                  const SizedBox(width: 6),
-                  Text(
-                    isGerman ? 'Legende' : 'Legend',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Icon(
-                    _legendOpen ? Icons.expand_more : Icons.expand_less,
-                    size: 16,
-                  ),
-                ],
-              ),
+            Text(
+              isGerman ? 'Legende' : 'Legend',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             ),
-            if (_legendOpen)
               for (final entry in entries)
                 Padding(
                   padding: const EdgeInsets.only(top: 5),
@@ -824,13 +761,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
     });
     _radarPingController.stop();
     if (targets.isNotEmpty) _radarPingController.forward(from: 0);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(targets.isEmpty
-            ? 'Keine offenen Ziele für den Radar-Ping.'
-            : '${targets.length} offene ${targets.length == 1 ? 'Ziel gefunden' : 'Ziele gefunden'}.'),
-      ));
+    if (targets.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(
+          content: Text('Keine offenen Ziele für den Radar-Ping.'),
+        ));
+    }
   }
 
   String _pingDistance(PoiIndexEntry poi) {
@@ -917,15 +854,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
     switch (filterKey) {
       case 'safe':
         await notifier.setCategoryMask(PoiCategory.safe.bitMask);
-        await notifier.setHideCompleted(false);
         break;
       case 'missable':
         await notifier.setCategoryMask(PoiCategory.missable.bitMask);
-        await notifier.setHideCompleted(false);
         break;
       case 'collectibles':
         await notifier.setCategoryMask(collectibleMask);
-        await notifier.setHideCompleted(false);
         break;
       case 'open':
         await notifier.setCategoryMask(PoiCategory.allMask);
@@ -936,7 +870,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
         break;
       default:
         await notifier.setCategoryMask(PoiCategory.allMask);
-        await notifier.setHideCompleted(false);
         break;
     }
   }
@@ -946,7 +879,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       'vice_beach' => 'Vice Beach',
       'ocean_drive' => 'Ocean Drive',
       'downtown_vice' => 'Downtown Vice',
-      'port_vice' => 'Port Vice',
+      'port_vice' => 'Vice Port',
       'starfish_island' => 'Starfish Island',
       'grassrivers' => 'Grassrivers',
       'ambrosia' => 'Ambrosia',
@@ -1083,7 +1016,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
       padding: const EdgeInsets.only(right: 6),
       child: FilterChip(
         visualDensity: VisualDensity.compact,
-        label: Text(label),
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        showCheckmark: false,
+        label: Text(label, style: const TextStyle(fontSize: 12)),
         selected: selected,
         onSelected: (_) {
           HapticFeedback.selectionClick();
@@ -1105,7 +1040,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.22),
-          width: 1.5,
+          width: 1,
         ),
       ),
       child: child,
@@ -1113,99 +1048,30 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   Widget _safehouseMenu(Safehouse active, bool isGerman) {
-    return PopupMenuButton<Safehouse>(
-      tooltip: isGerman ? 'Unterschlupf wählen' : 'Choose safehouse',
-      initialValue: active,
-      onSelected: (house) {
-        HapticFeedback.selectionClick();
-        ref.read(sessionProfileProvider.notifier).setActiveSafehouse(house);
-      },
-      itemBuilder: (_) => [
-        for (final house in Safehouse.values)
-          PopupMenuItem<Safehouse>(
-            value: house,
-            child: Text(house.label),
-          ),
-      ],
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        decoration: BoxDecoration(
-          color: PalmGridTheme.oceanAccent.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: PalmGridTheme.oceanAccent.withValues(alpha: 0.6),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.home_work_outlined,
-                size: 14, color: PalmGridTheme.oceanAccent),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                active.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: PalmGridTheme.oceanAccent,
+    return ActionChip(
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      label: Text('${isGerman ? 'Unterschlupf' : 'Safehouse'}: ${active.label}'),
+      onPressed: () => showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: PalmGridTheme.surfaceBg,
+        builder: (sheetContext) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final house in Safehouse.values)
+                ListTile(
+                  title: Text(house.label),
+                  trailing: house == active ? const Icon(Icons.check) : null,
+                  onTap: () {
+                    ref.read(sessionProfileProvider.notifier).setActiveSafehouse(house);
+                    Navigator.of(sheetContext).pop();
+                  },
                 ),
-              ),
-            ),
-            const Icon(Icons.arrow_drop_down,
-                size: 16, color: PalmGridTheme.oceanAccent),
-          ],
+            ],
+          ),
         ),
       ),
-    );
-  }
-
-  Widget _routeStatus(RouteInfo route, bool isGerman) {
-    const neon = Color(0xFF00F0FF);
-    return Row(
-      children: [
-        const Icon(Icons.navigation, size: 14, color: neon),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            isGerman
-                ? 'GPS ab ${route.hub.name}: ${route.distanceLabel} · ${route.timeLabel}'
-                : 'GPS from ${route.hub.name}: ${route.distanceLabel} · ${route.timeLabel}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: neon,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _multiStopRouteStatus(_MapRouteSummary route) {
-    const neon = Color(0xFF00F0FF);
-    return Row(
-      children: [
-        const Icon(Icons.alt_route_rounded, size: 14, color: neon),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            '${route.stopCount} Stopps · ${route.distanceLabel}\n'
-            'Fahrzeit ${route.timeLabel} · ${route.vehicleName}',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: neon,
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -1264,7 +1130,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   transform: _transform,
                   viewportSize: viewport,
                   spriteAtlas: _spriteAtlas,
-                  pinSize: 28.0,
+                  pinSize: 20.0,
                 ),
                 if (routeStops.isNotEmpty)
                   IgnorePointer(
@@ -1356,6 +1222,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
       mapFilterProvider.select((f) => f.searchQuery.isNotEmpty),
     );
     final mapFilters = ref.watch(mapFilterProvider);
+    final activeFilterCount =
+        PoiCategory.values.where((c) => !mapFilters.isCategoryEnabled(c)).length +
+        (hideCompleted ? 1 : 0) +
+        (hasSearchQuery ? 1 : 0);
     final safehouse = ref.watch(
       sessionProfileProvider.select((p) => p.activeSafehouse),
     );
@@ -1391,12 +1261,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
       final detail = poiDetails[id];
       if (detail != null) routeStops.add(Offset(detail.x, detail.y));
     }
-    final routeSummary = _summarizeRoute(
-      stops: routeStops,
-      safehouse: safehouse,
-      garage: garage,
-      tuning: tuning,
-    );
     final routeTarget = _routeTarget;
     VehicleStat? radarVehicle;
     final vehicleCatalog = ref.watch(vehiclesCatalogProvider);
@@ -1459,20 +1323,25 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
         // Oberes HUD mit opaker, GPU-schonender Fläche.
         Positioned(
-          top: MediaQuery.paddingOf(context).top + kToolbarHeight + 4,
+          top: MediaQuery.paddingOf(context).top + 8,
           left: MediaQuery.paddingOf(context).left + 12,
           right: MediaQuery.paddingOf(context).right + 12,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _glass(
-                padding: const EdgeInsets.all(8),
+                padding: EdgeInsets.zero,
                 radius: 14,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
                   children: [
+                    IconButton(
+                      tooltip: isGerman ? 'Zurück zum Hub' : 'Back to hub',
+                      onPressed: widget.onBack ?? () => Navigator.maybePop(context),
+                      icon: const Icon(Icons.arrow_back, size: 20),
+                    ),
                     Expanded(
                       child: TextField(
                         controller: _searchController,
@@ -1489,9 +1358,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
                             vertical: 10,
                           ),
                           prefixIcon: const Icon(Icons.search, size: 18),
-                          hintText: isGerman
-                              ? 'Pins suchen (DE / EN)...'
-                              : 'Search pins (DE / EN)...',
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          hintText: isGerman ? 'Pins suchen...' : 'Search pins...',
                           suffixIcon: hasSearchQuery
                               ? IconButton(
                                   icon: const Icon(Icons.close, size: 16),
@@ -1507,18 +1377,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    IconButton.filledTonal(
+                    IconButton(
                       tooltip: isGerman
                           ? 'Abgehakte ausblenden'
                           : 'Hide completed',
-                      style: IconButton.styleFrom(
-                        backgroundColor: hideCompleted
-                            ? PalmGridTheme.oceanAccent.withValues(alpha: 0.24)
-                            : PalmGridTheme.surfaceElevated,
-                        foregroundColor: hideCompleted
-                            ? PalmGridTheme.oceanAccent
-                            : PalmGridTheme.textSecondary,
-                      ),
+                      color: hideCompleted
+                          ? PalmGridTheme.oceanAccent
+                          : PalmGridTheme.textSecondary,
                       icon: Icon(
                         hideCompleted
                             ? Icons.visibility_off
@@ -1533,47 +1398,26 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       },
                     ),
                     const SizedBox(width: 6),
-                    IconButton.filledTonal(
+                    IconButton(
                       tooltip: isGerman ? 'Kategorien filtern' : 'Filter pins',
-                      style: IconButton.styleFrom(
-                        backgroundColor: PalmGridTheme.surfaceElevated,
-                        foregroundColor: PalmGridTheme.textPrimary,
+                      icon: Badge(
+                        isLabelVisible: activeFilterCount > 0,
+                        label: Text('$activeFilterCount'),
+                        child: const Icon(Icons.filter_list, size: 20),
                       ),
-                      icon: const Icon(Icons.filter_list, size: 20),
                       onPressed: _openFilterSheet,
                     ),
                   ],
                 ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Expanded(child: _MapPinCountBadge()),
-                        const SizedBox(width: 6),
-                        Flexible(child: _safehouseMenu(safehouse, isGerman)),
-                      ],
-                    ),
-                    if (routeStopIds.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Row(children: [
-                        Expanded(child: _multiStopRouteStatus(routeSummary)),
-                        TextButton(
-                          onPressed: () => ref.read(routeStopsProvider.notifier).clearStops(),
-                          child: const Text('Route leeren'),
-                        ),
-                      ]),
-                    ] else if (route != null) ...[
-                      const SizedBox(height: 4),
-                      _routeStatus(route, isGerman),
-                    ],
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               Row(
                 children: [
                   Expanded(
                     child: SizedBox(
-                      height: 48,
+                      height: 34,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: [
@@ -1581,8 +1425,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                             label: 'Alle',
                             filterKey: 'all',
                             selected: mapFilters.activeCategoryMask ==
-                                    PoiCategory.allMask &&
-                                !mapFilters.hideCompleted,
+                                PoiCategory.allMask,
                           ),
                           _quickFilterChip(
                             label: 'Safes',
@@ -1602,68 +1445,47 @@ class _MapScreenState extends ConsumerState<MapScreen>
                             selected: mapFilters.activeCategoryMask ==
                                 collectiblesMask,
                           ),
-                          _quickFilterChip(
-                            label: 'Abgehakte ausblenden',
-                            filterKey: 'hideDone',
-                            selected: mapFilters.hideCompleted,
-                          ),
-                          FilterChip(
-                            label: const Text('Bezirks-Status'),
-                            selected: _showDistrictHeat,
-                            onSelected: (value) => setState(() => _showDistrictHeat = value),
-                          ),
+                          _safehouseMenu(safehouse, isGerman),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  IconButton(
-                    constraints: const BoxConstraints.tightFor(
-                      width: 40,
-                      height: 40,
-                    ),
-                    tooltip: 'Bezirksfortschritt und Legende',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => _showDistrictProgress(isGerman),
-                    icon: const Icon(Icons.info_outline, size: 20),
-                  ),
                 ],
               ),
-              const SizedBox(height: 4),
-              _districtBar(),
-              if (pingTargets.isNotEmpty)
-                SizedBox(
-                  height: 40,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (final poi in pingTargets)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: ActionChip(
-                            label: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 220),
-                              child: Text(
-                                '${poiDetails[poi.id]?.title.resolve('de') ?? poi.id} · ${_pingDistance(poi)}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            onPressed: () => _focusPoiFromRadar(poi),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
             ],
           ),
         ),
 
-        Positioned(
-          left: MediaQuery.paddingOf(context).left + 12,
-          bottom: MediaQuery.paddingOf(context).bottom + 16,
-          child: _legend(isGerman),
-        ),
+        if (pingTargets.isNotEmpty)
+          Positioned(
+            left: MediaQuery.paddingOf(context).left + 12,
+            right: MediaQuery.paddingOf(context).right + 64,
+            bottom: MediaQuery.paddingOf(context).bottom + 16,
+            child: _glass(
+              child: Row(children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 42,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (final poi in pingTargets)
+                          TextButton(
+                            onPressed: () => _focusPoiFromRadar(poi),
+                            child: Text('${poiDetails[poi.id]?.title.resolve('de') ?? poi.id} · ${_pingDistance(poi)}'),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Radar schließen',
+                  onPressed: () => setState(() => _pingTargets = const []),
+                  icon: const Icon(Icons.close, size: 18),
+                ),
+              ]),
+            ),
+          ),
 
         // Karten-Steuerung unten rechts
         Positioned(
@@ -1678,8 +1500,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
             child: SingleChildScrollView(child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _CompassBadge(accent: PalmGridTheme.coralAccent),
-              const SizedBox(height: 6),
               _MapControlButton(
                 icon: Icons.palette_outlined,
                 tooltip:
@@ -1694,33 +1514,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
               ),
               const SizedBox(height: 6),
               _MapControlButton(
-                icon: Icons.navigation,
-                tooltip: isGerman ? 'GPS-Radar (5 nächste Ziele)' : 'GPS radar (5 nearest targets)',
-                onPressed: _openGpsRadar,
-              ),
-              const SizedBox(height: 6),
-              _MapControlButton(
                 icon: Icons.alt_route_rounded,
                 tooltip: 'Mehrstopp-Route planen',
                 onPressed: _openRoutePlanner,
-              ),
-              const SizedBox(height: 6),
-              _MapControlButton(
-                icon: Icons.my_location,
-                tooltip: isGerman ? 'Nächstes Ziel' : 'Next target',
-                onPressed: _focusNextOpenPin,
-              ),
-              const SizedBox(height: 6),
-              _MapControlButton(
-                icon: Icons.add,
-                tooltip: isGerman ? 'Hineinzoomen' : 'Zoom in',
-                onPressed: () => _zoomBy(1.6),
-              ),
-              const SizedBox(height: 6),
-              _MapControlButton(
-                icon: Icons.remove,
-                tooltip: isGerman ? 'Herauszoomen' : 'Zoom out',
-                onPressed: () => _zoomBy(1 / 1.6),
               ),
               const SizedBox(height: 6),
               _MapControlButton(
@@ -1768,46 +1564,6 @@ class _MapPinCountBadgeState extends ConsumerState<_MapPinCountBadge> {
           fontWeight: FontWeight.w600,
           color: PalmGridTheme.textSecondary,
         ),
-      ),
-    );
-  }
-}
-
-class _CompassBadge extends StatelessWidget {
-  const _CompassBadge({required this.accent});
-
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: PalmGridTheme.surfaceBg.withValues(alpha: 0.94),
-        border: Border.all(color: PalmGridTheme.borderSubtle),
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            top: 3,
-            child: Text(
-              'N',
-              style: TextStyle(
-                color: accent,
-                fontSize: 10,
-                fontWeight: FontWeight.w900,
-                height: 1,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Icon(Icons.navigation, size: 18, color: accent),
-          ),
-        ],
       ),
     );
   }
@@ -2010,6 +1766,8 @@ class _MapControlButton extends StatelessWidget {
         side: const BorderSide(color: PalmGridTheme.borderSubtle),
       ),
       child: IconButton(
+        constraints: const BoxConstraints.tightFor(width: 42, height: 42),
+        padding: EdgeInsets.zero,
         tooltip: tooltip,
         visualDensity: VisualDensity.compact,
         icon: Icon(icon, size: 20, color: PalmGridTheme.textPrimary),
@@ -2078,7 +1836,7 @@ class _RoutePlannerBottomSheetState
       for (final point in points) RoutePoint(point.dx, point.dy),
     ]);
     final minutes =
-        SyndicateEngine.travelMinutes(distanceKm, vehicle.topSpeedKmh * 0.45);
+        SyndicateEngine.travelMinutes(distanceKm, vehicle.topSpeedKmh * kDrivingSpeedFactor);
     final available = <PoiIndexEntry>[
       for (final poi in pois)
         if (!found.contains(poi.id) &&
@@ -2492,7 +2250,23 @@ class _PoiDetailBottomSheetState extends ConsumerState<_PoiDetailBottomSheet> {
 }
 
 class _MapFilterBottomSheet extends ConsumerStatefulWidget {
-  const _MapFilterBottomSheet();
+  const _MapFilterBottomSheet({
+    required this.districtBar,
+    required this.legend,
+    required this.showDistrictHeat,
+    required this.onDistrictHeatChanged,
+    required this.onDistrictProgress,
+    required this.onGpsRadar,
+    required this.onNextTarget,
+  });
+
+  final Widget districtBar;
+  final Widget legend;
+  final bool showDistrictHeat;
+  final ValueChanged<bool> onDistrictHeatChanged;
+  final VoidCallback onDistrictProgress;
+  final VoidCallback onGpsRadar;
+  final VoidCallback onNextTarget;
 
   @override
   ConsumerState<_MapFilterBottomSheet> createState() =>
@@ -2563,7 +2337,36 @@ class _MapFilterBottomSheetState extends ConsumerState<_MapFilterBottomSheet> {
               const SizedBox(height: 8),
               Flexible(
                 child: SingleChildScrollView(
-                  child: Wrap(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _MapPinCountBadge(),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Bezirks-Status'),
+                        value: widget.showDistrictHeat,
+                        onChanged: (value) {
+                          setState(() {});
+                          widget.onDistrictHeatChanged(value);
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                      widget.districtBar,
+                      TextButton(
+                        onPressed: widget.onDistrictProgress,
+                        child: const Text('Bezirksfortschritt'),
+                      ),
+                      TextButton(
+                        onPressed: widget.onGpsRadar,
+                        child: const Text('GPS-Ziel-Radar'),
+                      ),
+                      TextButton(
+                        onPressed: widget.onNextTarget,
+                        child: const Text('Nächstes Ziel'),
+                      ),
+                      widget.legend,
+                      const SizedBox(height: 12),
+                      Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: PoiCategory.values.map((category) {
@@ -2579,6 +2382,8 @@ class _MapFilterBottomSheetState extends ConsumerState<_MapFilterBottomSheet> {
                         },
                       );
                     }).toList(growable: false),
+                      ),
+                    ],
                   ),
                 ),
               ),

@@ -206,7 +206,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: _selectedIndex == 1,
-      appBar: onboardingComplete && _selectedIndex != 0
+      appBar: onboardingComplete && _selectedIndex != 0 && _selectedIndex != 1
           ? AppBar(
               backgroundColor:
                   _selectedIndex == 1 ? Colors.black.withValues(alpha: 0.35) : null,
@@ -259,7 +259,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                   onNavigate: _navigateFromHub,
                   onQuickResume: _quickResume,
                 ),
-                const MapScreen(),
+                MapScreen(onBack: () {
+                  setState(() => _selectedIndex = 0);
+                  _scheduleQuickResumeWrite();
+                }),
                 HubTabbedHost(
                   selected: _codexTab,
                   onChanged: (tab) {
