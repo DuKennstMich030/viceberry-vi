@@ -20,6 +20,7 @@ import '../providers/session_profile_provider.dart';
 import '../providers/story_shield_provider.dart';
 import '../providers/vice_cash_provider.dart';
 import '../services/syndicate_engine.dart';
+import '../utils/map_radar.dart';
 import '../utils/route_radar.dart';
 import '../utils/vehicle_stats.dart';
 import '../widgets/map/atlas_pin_layer.dart';
@@ -50,6 +51,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   static const double _maxScale = 6.0;
 
   final TransformationController _transform = TransformationController();
+  final GlobalKey _viewportKey = GlobalKey();
   final PinLayerController _pinController = PinLayerController();
   final TextEditingController _searchController = TextEditingController();
   late final AnimationController _selectionPulseController;
@@ -67,7 +69,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   bool _showDistrictHeat = false;
   bool _clampingTransform = false;
   List<PoiIndexEntry> _pingTargets = const [];
-  Offset _pingOrigin = const Offset(500, 500);
+  String? _focusedPingId;
 
   @override
   void initState() {
@@ -484,7 +486,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   Future<void> _promptCustomMapPin(Offset point) async {
     final controller = TextEditingController();
-    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+    final lang = 'de';
+    final isGerman = lang == 'de';
     final name = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -533,7 +536,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   void _showCustomPinDetailSheet(CustomMapPin pin) {
-    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+    final lang = 'de';
+    final isGerman = lang == 'de';
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: PalmGridTheme.surfaceBg,
@@ -720,7 +724,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   /// Offene, sichtbare Pins nach Luftlinie ab dem aktiven Safehouse (max. [limit]).
-  List<PoiIndexEntry> _nearestOpenPins(int limit, {Offset? from}) {
+  List<PoiIndexEntry> _nearestOpenPins(int limit, {Offset? from, bool filtered = false}) {
     final shield = ref.read(storyShieldProvider);
     final bitset = ref.read(completedPoiBitsetProvider);
     final found = ref.read(foundPoiIdsProvider);
@@ -729,7 +733,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     double distSq(PoiIndexEntry poi) =>
         (poi.x - origin.dx) * (poi.x - origin.dx) +
         (poi.y - origin.dy) * (poi.y - origin.dy);
-    final open = ref.read(poiIndexProvider).where((poi) {
+    final open = ref.read(filtered ? filteredPoisProvider : poiIndexProvider).where((poi) {
       return shield.isVisible(
             storyChapter: poi.storyChapter,
             spoilerTier: poi.spoilerTier,
@@ -754,10 +758,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   void _startRadarPing() {
     final origin = ref.read(sessionProfileProvider).activeSafehouse.point;
-    final targets = _nearestOpenPins(3, from: origin);
+    final targets = _nearestOpenPins(3, from: origin, filtered: true);
     setState(() {
-      _pingOrigin = origin;
       _pingTargets = targets;
+      _focusedPingId = targets.isEmpty ? null : targets.first.id;
     });
     _radarPingController.stop();
     if (targets.isNotEmpty) _radarPingController.forward(from: 0);
@@ -765,23 +769,40 @@ class _MapScreenState extends ConsumerState<MapScreen>
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(const SnackBar(
-          content: Text('Keine offenen Ziele für den Radar-Ping.'),
+          content: Text('Keine passenden offenen Ziele für den Radar-Ping.'),
         ));
     }
   }
 
   String _pingDistance(PoiIndexEntry poi) {
-    final km = (Offset(poi.x, poi.y) - _pingOrigin).distance * kKmPerMapUnit;
-    return km < 1
-        ? '${(km * 1000).round()} m'
-        : '${km.toStringAsFixed(1).replaceAll('.', ',')} km';
+    final origin = ref.read(sessionProfileProvider).activeSafehouse.point;
+    final km = (Offset(poi.x, poi.y) - origin).distance * kKmPerMapUnit;
+    return formatRadarDistance(km);
+  }
+
+  void _reconcilePingTargets() {
+    final targets = reconcileRadarTargets(
+      _pingTargets,
+      ref.read(filteredPoisProvider),
+      ref.read(completedPoiBitsetProvider),
+      ref.read(foundPoiIdsProvider),
+    );
+    if (targets.length == _pingTargets.length) return;
+    setState(() {
+      _pingTargets = targets;
+      if (!targets.any((poi) => poi.id == _focusedPingId)) {
+        _focusedPingId = targets.isEmpty ? null : targets.first.id;
+      }
+    });
+    if (targets.isEmpty) _radarPingController.stop();
   }
 
   /// GPS-Ziel-Radar: die 5 nächsten offenen Pins ab dem aktiven Safehouse.
   void _openGpsRadar() {
     if (!mounted || !_mapReady) return;
     HapticFeedback.selectionClick();
-    final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+    final lang = 'de';
+    final isGerman = lang == 'de';
     final targets = _nearestOpenPins(5);
     if (targets.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -823,7 +844,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
         const Offset(500, 500);
     final candidates = _nearestOpenPins(1, from: viewCenter);
     if (candidates.isEmpty) {
-      final isGerman = ref.read(appLocaleProvider).languageCode == 'de';
+      final lang = 'de';
+      final isGerman = lang == 'de';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -1096,6 +1118,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           color: AtlasPalette.of(_atlasStyle).water,
           child: ClipRect(
             child: Stack(
+              key: _viewportKey,
               fit: StackFit.expand,
               children: [
                 RepaintBoundary(
@@ -1109,6 +1132,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       ),
                       includeNorthFog: includeNorthFog,
                       style: _atlasStyle,
+                      districts: districts,
                       routeFrom: routeStops.isNotEmpty
                           ? null
                           : route?.hub.point,
@@ -1116,21 +1140,22 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     ),
                   ),
                 ),
-                if (_showDistrictHeat)
-                  IgnorePointer(
-                    child: RepaintBoundary(
-                      child: CustomPaint(
-                        painter: DistrictHeatPainter(_transform, districts),
-                        size: viewport,
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 12,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [AtlasPalette.of(_atlasStyle).water, Colors.transparent],
+                        ),
                       ),
                     ),
                   ),
-                AtlasPinLayer(
-                  controller: _pinController,
-                  transform: _transform,
-                  viewportSize: viewport,
-                  spriteAtlas: _spriteAtlas,
-                  pinSize: 20.0,
                 ),
                 if (routeStops.isNotEmpty)
                   IgnorePointer(
@@ -1152,6 +1177,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       size: viewport,
                     ),
                   ),
+                ),
+                AtlasPinLayer(
+                  controller: _pinController,
+                  transform: _transform,
+                  viewportSize: viewport,
+                  spriteAtlas: _spriteAtlas,
+                  pinSize: 20.0,
                 ),
                 IgnorePointer(
                   child: AnimatedBuilder(
@@ -1182,9 +1214,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   ),
                 ),
                 GestureDetector(
-                  onTapUp: (details) => _handleMapTap(details.localPosition),
-                  onLongPressStart: (details) =>
-                      _handleMapLongPress(details.localPosition),
+                  onTapUp: (details) {
+                    final box = _viewportKey.currentContext?.findRenderObject() as RenderBox?;
+                    if (box != null) _handleMapTap(box.globalToLocal(details.globalPosition));
+                  },
+                  onLongPressStart: (details) {
+                    final box = _viewportKey.currentContext?.findRenderObject() as RenderBox?;
+                    if (box != null) _handleMapLongPress(box.globalToLocal(details.globalPosition));
+                  },
                   child: InteractiveViewer(
                     transformationController: _transform,
                     constrained: false,
@@ -1211,7 +1248,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
+    final lang = 'de';
+    final isGerman = lang == 'de';
     final customPins = ref.watch(customMapPinsProvider);
     final shield = ref.watch(storyShieldProvider);
     final maxStoryChapter = shield.maxStoryChapter;
@@ -1222,10 +1260,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       mapFilterProvider.select((f) => f.searchQuery.isNotEmpty),
     );
     final mapFilters = ref.watch(mapFilterProvider);
-    final activeFilterCount =
-        PoiCategory.values.where((c) => !mapFilters.isCategoryEnabled(c)).length +
-        (hideCompleted ? 1 : 0) +
-        (hasSearchQuery ? 1 : 0);
+    final activeFilterCount = mapFilters.activeFilterCount;
     final safehouse = ref.watch(
       sessionProfileProvider.select((p) => p.activeSafehouse),
     );
@@ -1239,10 +1274,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
         if (poi.category == PoiCategory.underwater) Offset(poi.x, poi.y),
     ];
     final foundPois = ref.watch(foundPoiIdsProvider);
-    final pingTargets = _pingTargets.where((poi) =>
-        !foundPois.contains(poi.id) &&
-        shield.isVisible(storyChapter: poi.storyChapter, spoilerTier: poi.spoilerTier))
-        .toList(growable: false);
+    final visiblePois = ref.watch(filteredPoisProvider);
+    final completedBitset = ref.watch(completedPoiBitsetProvider);
+    final pingTargets = reconcileRadarTargets(_pingTargets, visiblePois, completedBitset, foundPois);
     final districts = <DistrictProgress>[];
     if (_showDistrictHeat) {
       for (final district in LeonidaGeometry.districts) {
@@ -1251,7 +1285,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
         for (final poi in allPois) {
           if (poi.regionId != district.id) continue;
           total++;
-          if (foundPois.contains(poi.id)) completed++;
+          if (foundPois.contains(poi.id) || isPoiCompletedInBitset(completedBitset, poi.idx)) completed++;
         }
         districts.add(DistrictProgress(district, completed, total));
       }
@@ -1287,6 +1321,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
         visiblePois: next,
         completedBitset: ref.read(completedPoiBitsetProvider),
       );
+      _reconcilePingTargets();
     });
 
     ref.listen(completedPoiBitsetProvider, (prev, next) {
@@ -1294,7 +1329,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
         visiblePois: ref.read(filteredPoisProvider),
         completedBitset: next,
       );
+      _reconcilePingTargets();
     });
+    ref.listen(foundPoiIdsProvider, (prev, next) => _reconcilePingTargets());
 
     ref.listen(mapFocusRequestProvider, (prev, next) {
       if (next != null && next.isNotEmpty) {
@@ -1306,7 +1343,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
       }
     });
 
-    return Stack(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: AtlasPalette.of(_atlasStyle).water,
+      ),
+      child: ColoredBox(
+        color: AtlasPalette.of(_atlasStyle).water,
+        child: SafeArea(
+          top: true,
+          bottom: false,
+          child: ClipRect(child: Stack(
       children: [
         Positioned.fill(
           child: _buildAtlas(
@@ -1323,7 +1369,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
         // Oberes HUD mit opaker, GPU-schonender Fläche.
         Positioned(
-          top: MediaQuery.paddingOf(context).top + 8,
+          top: 8,
           left: MediaQuery.paddingOf(context).left + 12,
           right: MediaQuery.paddingOf(context).right + 12,
           child: Column(
@@ -1402,11 +1448,25 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       tooltip: isGerman ? 'Kategorien filtern' : 'Filter pins',
                       icon: Badge(
                         isLabelVisible: activeFilterCount > 0,
+                        backgroundColor: PalmGridTheme.oceanAccent,
+                        textColor: Colors.black,
                         label: Text('$activeFilterCount'),
                         child: const Icon(Icons.filter_list, size: 20),
                       ),
                       onPressed: _openFilterSheet,
                     ),
+                    if (activeFilterCount > 0)
+                      IconButton(
+                        tooltip: 'Filter zurücksetzen',
+                        icon: const Icon(Icons.filter_alt_off, size: 20),
+                        onPressed: () {
+                          _searchController.clear();
+                          final notifier = ref.read(mapFilterProvider.notifier);
+                          notifier.setSearchQuery('');
+                          notifier.enableAllCategories();
+                          notifier.setHideCompleted(false);
+                        },
+                      ),
                   ],
                 ),
                   ],
@@ -1466,18 +1526,37 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 Expanded(
                   child: SizedBox(
                     height: 42,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        for (final poi in pingTargets)
-                          TextButton(
-                            onPressed: () => _focusPoiFromRadar(poi),
-                            child: Text('${poiDetails[poi.id]?.title.resolve('de') ?? poi.id} · ${_pingDistance(poi)}'),
+                    child: Builder(builder: (context) {
+                      final index = pingTargets.indexWhere((poi) => poi.id == _focusedPingId);
+                      final poi = pingTargets[index < 0 ? 0 : index];
+                      return InkWell(
+                        onTap: () => _focusPoiFromRadar(poi),
+                        child: Row(children: [
+                          Expanded(
+                            child: Text(
+                              poiDetails[poi.id]?.title.resolve('de') ?? poi.id,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                      ],
-                    ),
+                          const SizedBox(width: 4),
+                          Text(_pingDistance(poi), maxLines: 1),
+                        ]),
+                      );
+                    }),
                   ),
                 ),
+                if (pingTargets.length > 1)
+                  TextButton(
+                    style: TextButton.styleFrom(minimumSize: const Size(44, 44), padding: EdgeInsets.zero),
+                    onPressed: () {
+                      final index = pingTargets.indexWhere((poi) => poi.id == _focusedPingId);
+                      final next = pingTargets[nextRadarIndex(index, pingTargets.length)];
+                      setState(() => _focusedPingId = next.id);
+                      _focusPoiFromRadar(next);
+                    },
+                    child: Text('${math.max(0, pingTargets.indexWhere((poi) => poi.id == _focusedPingId)) + 1}/${pingTargets.length}'),
+                    ),
                 IconButton(
                   tooltip: 'Radar schließen',
                   onPressed: () => setState(() => _pingTargets = const []),
@@ -1528,6 +1607,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
           ),
         ),
       ],
+          )),
+        ),
+      ),
     );
   }
 }
@@ -1542,7 +1624,8 @@ class _MapPinCountBadge extends ConsumerStatefulWidget {
 class _MapPinCountBadgeState extends ConsumerState<_MapPinCountBadge> {
   @override
   Widget build(BuildContext context) {
-    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
+    final lang = 'de';
+    final isGerman = lang == 'de';
     final visibleCount = ref.watch(
       filteredPoisProvider.select((list) => list.length),
     );
@@ -1598,8 +1681,8 @@ class _GpsRadarSheetState extends ConsumerState<_GpsRadarSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isGerman = ref.watch(appLocaleProvider).languageCode == 'de';
-    final lang = isGerman ? 'de' : 'en';
+    final lang = 'de';
+    final isGerman = lang == 'de';
     final cash = ref.watch(viceCashProvider);
     final safehouse = ref.watch(
       sessionProfileProvider.select((p) => p.activeSafehouse),
