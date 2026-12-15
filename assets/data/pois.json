@@ -1251,8 +1251,8 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Tresor im Versteck",
-        "en": "Port Vice: Hidden Safe"
+        "de": "Vice Port: Tresor im Versteck",
+        "en": "Vice Port: Hidden Safe"
       },
       "description": {
         "de": "In den Lagerhallen, Containerreihen und alten Docks ist ein unauffälliger Zugang leicht zu übersehen. Prüfe Seitenräume, Schreibtische und Türen abseits des direkten Blickfelds.",
@@ -1279,8 +1279,8 @@
       "spoilerTier": 3,
       "isMissable": true,
       "title": {
-        "de": "Port Vice: Versteckter Schmuggel-Vorrat",
-        "en": "Port Vice: Hidden Smuggler's Stash"
+        "de": "Vice Port: Versteckter Schmuggel-Vorrat",
+        "en": "Vice Port: Hidden Smuggler's Stash"
       },
       "description": {
         "de": "Bei den Lagerhallen, Containerreihen und alten Docks kann ein kleiner Schmuggelvorrat im Trubel verschwinden. Sichere den Fund, bevor du die Geschichte ins nächste Kapitel führst.",
@@ -1307,8 +1307,8 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Versteckte Sammelkarte",
-        "en": "Port Vice: Hidden Collectible Card"
+        "de": "Vice Port: Versteckte Sammelkarte",
+        "en": "Vice Port: Hidden Collectible Card"
       },
       "description": {
         "de": "Zwischen den Lagerhallen, Containerreihen und alten Docks lohnt sich ein Blick auf Aushänge, Sitzgelegenheiten und schmale Ablagen – eine Sammelkarte kann beinahe mit der Kulisse verschmelzen.",
@@ -1335,8 +1335,8 @@
       "spoilerTier": 1,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Waffenversteck abseits der Straße",
-        "en": "Port Vice: Off-Street Weapon Cache"
+        "de": "Vice Port: Waffenversteck abseits der Straße",
+        "en": "Vice Port: Off-Street Weapon Cache"
       },
       "description": {
         "de": "Abseits der Hauptwege nahe den Lagerhallen, Containerreihen und alten Docks verbergen Kisten und abgeschirmte Nischen manchmal ein Waffenlager. Schau auch hinter die nächste Ecke.",
@@ -1363,8 +1363,8 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Fund unter der Wasserlinie",
-        "en": "Port Vice: Underwater Find"
+        "de": "Vice Port: Fund unter der Wasserlinie",
+        "en": "Vice Port: Underwater Find"
       },
       "description": {
         "de": "Im Wasser bei den Frachtdocks und dunklen Pfahlreihen wird die Sicht schnell trüb. Folge Pfählen und Kanten langsam bis zum Grund und halte Ausschau nach einem verlorenen Fund.",
@@ -1391,8 +1391,8 @@
       "spoilerTier": 2,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: WAiNK-Scanmotiv",
-        "en": "Port Vice: WAiNK Scan Motif"
+        "de": "Vice Port: WAiNK-Scanmotiv",
+        "en": "Vice Port: WAiNK Scan Motif"
       },
       "description": {
         "de": "Bei den Lagerhallen, Containerreihen und alten Docks könnten verwitterte Schilder oder Wandmotive einen zweiten Blick verdienen. Richte WAiNK auf auffällige Grafiken in Augenhöhe.",
@@ -1419,8 +1419,8 @@
       "spoilerTier": 3,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Verstecktes Easter Egg",
-        "en": "Port Vice: Hidden Easter Egg"
+        "de": "Vice Port: Verstecktes Easter Egg",
+        "en": "Vice Port: Hidden Easter Egg"
       },
       "description": {
         "de": "In den Lagerhallen, Containerreihen und alten Docks steckt das Easter Egg vielleicht nicht auf Augenhöhe: Wirf einen Blick auf Dächer, Mauerkanten und ungewöhnliche Details.",
@@ -1447,8 +1447,8 @@
       "spoilerTier": 0,
       "isMissable": false,
       "title": {
-        "de": "Port Vice: Seiteneingang mit Keypad",
-        "en": "Port Vice: Keypad Side Entrance"
+        "de": "Vice Port: Seiteneingang mit Keypad",
+        "en": "Vice Port: Keypad Side Entrance"
       },
       "description": {
         "de": "An den Lagerhallen, Containerreihen und alten Docks gehen Serviceeingänge und Seitentüren leicht im Alltagstrubel unter. Suche am Gebäude nach einem Keypad und einem passenden Zugangshinweis.",

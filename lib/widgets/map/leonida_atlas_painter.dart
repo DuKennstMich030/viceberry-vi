@@ -47,52 +47,32 @@ class AtlasPalette {
   final Color routeTarget;
 
   static const AtlasPalette gtaClassic = AtlasPalette(
-    water: Color(0xFF082233),
-    contour: Color(0xFF4E8792),
-    mainland: Color(0xFF27403A),
-    island: Color(0xFF304A41),
-    urban: Color(0xFF2A3A3C),
-    coast: Color(0xFFBFE7E2),
-    roadCasing: Color(0xFF182A2B),
-    road: Color(0xFFB9C5B2),
-    highwayOuter: Color(0xFFE0B77A),
-    highwayInner: Color(0xFFFFF1D2),
-    bridge: Color(0xFF89968B),
-    pier: Color(0xFF9A8763),
-    river: Color(0xFF3A93A0),
-    swamp: Color(0xFF1E4A3C),
-    park: Color(0xFF2F6B45),
+    water: Color(0xFF07111E),
+    contour: Color(0xFF0D1F35),
+    mainland: Color(0xFF1B232E),
+    island: Color(0xFF1B232E),
+    urban: Color(0xFF242E3D),
+    coast: Color(0xFF7A6B4F),
+    roadCasing: Color(0xFF0B0F19),
+    road: Color(0xFF64748B),
+    highwayOuter: Color(0xFFD98A3C),
+    highwayInner: Color(0xFFD98A3C),
+    bridge: Color(0xFF94A3B8),
+    pier: Color(0xFF5E5447),
+    river: Color(0xFF102840),
+    swamp: Color(0xFF1A2F27),
+    park: Color(0xFF1A2F27),
     route: Color(0xFF00F0FF),
     routeTarget: Color(0xFFFF4FA3),
   );
 
-  static const AtlasPalette neonBlueprint = AtlasPalette(
-    water: Color(0xFF06122E),
-    contour: Color(0xFF3D6DFF),
-    mainland: Color(0xFF0B1F4D),
-    island: Color(0xFF0E2A63),
-    urban: Color(0xFF123578),
-    coast: Color(0xFF7FDBFF),
-    roadCasing: Color(0xFF041032),
-    road: Color(0xFF00E5FF),
-    highwayOuter: Color(0xFF00B8FF),
-    highwayInner: Color(0xFFFFFFFF),
-    bridge: Color(0xFF8FB8FF),
-    pier: Color(0xFFFFD84D),
-    river: Color(0xFF00B8FF),
-    swamp: Color(0xFF14397A),
-    park: Color(0xFF0F3C8A),
-    route: Color(0xFFFFE600),
-    routeTarget: Color(0xFFFF2BD6),
-  );
-
   static const AtlasPalette nightSatellite = AtlasPalette(
-    water: Color(0xFF02070D),
+    water: Color(0xFF050D18),
     contour: Color(0xFF1F3A44),
-    mainland: Color(0xFF111A14),
-    island: Color(0xFF151F18),
+    mainland: Color(0xFF172420),
+    island: Color(0xFF172420),
     urban: Color(0xFF3A2F18),
-    coast: Color(0xFF5C7C80),
+    coast: Color(0xFF8C7A56),
     roadCasing: Color(0xFF050A0A),
     road: Color(0xFFFFE9B0),
     highwayOuter: Color(0xFFFFC857),
@@ -106,31 +86,30 @@ class AtlasPalette {
     routeTarget: Color(0xFFFF6B6B),
   );
 
-  static const AtlasPalette cobaltTacticalAtlas = AtlasPalette(
-    water: Color(0xFF0B2354),
-    contour: Color(0xFF11367A),
-    mainland: Color(0xFF1854B0),
-    island: Color(0xFF1C62C5),
-    urban: Color(0xFF2472DB),
-    coast: Color(0xFFDCEEFF),
-    roadCasing: Color(0xFF071633),
-    road: Color(0xFFB8DCFF),
-    highwayOuter: Color(0xFFA8D4FF),
-    highwayInner: Color(0xFFFFFFFF),
-    bridge: Color(0xFFC7E4FF),
-    pier: Color(0xFFB9DAFF),
-    river: Color(0xFF3D8CE8),
-    swamp: Color(0xFF12418C),
-    park: Color(0xFF2063B8),
+  static const AtlasPalette lightContrast = AtlasPalette(
+    water: Color(0xFFDCE4EE),
+    contour: Color(0xFFCBD5E1),
+    mainland: Color(0xFFF1F5F9),
+    island: Color(0xFFF1F5F9),
+    urban: Color(0xFFE2E8F0),
+    coast: Color(0xFFB9A883),
+    roadCasing: Color(0xFF94A3B8),
+    road: Color(0xFFCBD5E1),
+    highwayOuter: Color(0xFFD98A3C),
+    highwayInner: Color(0xFFD98A3C),
+    bridge: Color(0xFF94A3B8),
+    pier: Color(0xFF8A7966),
+    river: Color(0xFFB4C7D9),
+    swamp: Color(0xFFB7CFBD),
+    park: Color(0xFFCADBC7),
     route: Color(0xFFFFE66D),
     routeTarget: Color(0xFFFF8A9B),
   );
 
   static AtlasPalette of(AtlasStyle style) => switch (style) {
-        AtlasStyle.gtaClassic => gtaClassic,
-        AtlasStyle.neonBlueprint => neonBlueprint,
+        AtlasStyle.tacticalDark => gtaClassic,
         AtlasStyle.nightSatellite => nightSatellite,
-        AtlasStyle.cobaltTacticalAtlas => cobaltTacticalAtlas,
+        AtlasStyle.lightContrast => lightContrast,
       };
 }
 
@@ -139,7 +118,7 @@ class LeonidaAtlasPainter extends CustomPainter {
     required this.transform,
     required this.geometry,
     required this.includeNorthFog,
-    this.style = AtlasStyle.cobaltTacticalAtlas,
+    this.style = AtlasStyle.tacticalDark,
     this.routeFrom,
     this.routeTo,
     this.routeStops = const <Offset>[],
@@ -198,12 +177,20 @@ class LeonidaAtlasPainter extends CustomPainter {
       geometry.shelves,
       pathPaint
         ..strokeWidth = stroke(0.9, scale)
-        ..color = palette.contour.withValues(alpha: 0.22),
+        ..color = palette.contour,
       visible: visibleWorld,
     );
     for (var index = 0; index < geometry.landmasses.length; index++) {
       final land = geometry.landmasses[index];
       final fill = index == 0 ? palette.mainland : palette.island;
+      canvas.drawPath(
+        land.path,
+        pathPaint
+          ..strokeWidth = stroke(5, scale)
+          ..color = style == AtlasStyle.lightContrast
+              ? palette.contour
+              : const Color(0xFF102840),
+      );
       canvas.drawPath(land.path, Paint()..color = fill);
       canvas.drawPath(
         land.path,
@@ -268,7 +255,9 @@ class LeonidaAtlasPainter extends CustomPainter {
       pathPaint
         ..strokeWidth = stroke(5, scale)
         ..strokeCap = StrokeCap.round
-        ..color = palette.roadCasing,
+        ..color = style == AtlasStyle.nightSatellite
+            ? palette.highwayOuter.withValues(alpha: 0.15)
+            : palette.roadCasing,
       visible: visibleWorld,
     );
     _drawCachedPaths(
@@ -332,7 +321,7 @@ class LeonidaAtlasPainter extends CustomPainter {
       visible: visibleWorld,
     );
 
-    final lodAlpha = ((scale - 1.35) / (1.70 - 1.35))
+    final lodAlpha = ((scale - 1.8) / 0.35)
         .clamp(0.0, 1.0)
         .toDouble();
     if (lodAlpha > 0) {
@@ -387,9 +376,18 @@ class LeonidaAtlasPainter extends CustomPainter {
     canvas.restore();
 
     final labelScale = AtlasProjection.dampedLabelScale(scale);
+    final occupied = <Rect>[];
     for (final label in geometry.labels) {
+      if (label.minor && scale < 1.5) continue;
       if (!visibleMap.contains(label.position)) continue;
       final center = projection.project(label.position.dx, label.position.dy);
+      final bounds = Rect.fromCenter(
+        center: center,
+        width: label.fill.width * labelScale,
+        height: label.fill.height * labelScale,
+      ).inflate(3);
+      if (occupied.any((other) => other.overlaps(bounds))) continue;
+      occupied.add(bounds);
       canvas.save();
       canvas.translate(center.dx, center.dy);
       canvas.scale(labelScale);

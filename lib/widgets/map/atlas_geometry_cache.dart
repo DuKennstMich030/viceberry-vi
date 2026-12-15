@@ -5,7 +5,7 @@ import 'package:flutter/painting.dart';
 import 'atlas_projection.dart';
 import 'leonida_geometry.dart';
 
-enum AtlasStyle { gtaClassic, neonBlueprint, nightSatellite, cobaltTacticalAtlas }
+enum AtlasStyle { tacticalDark, nightSatellite, lightContrast }
 
 class AtlasCachedPath {
   const AtlasCachedPath(this.path, this.bounds);
@@ -19,11 +19,13 @@ class AtlasCachedLabel {
     required this.position,
     required this.outline,
     required this.fill,
+    required this.minor,
   });
 
   final Offset position;
   final TextPainter outline;
   final TextPainter fill;
+  final bool minor;
 }
 
 /// Shared, immutable world geometry and laid-out region labels for the atlas.
@@ -147,46 +149,48 @@ class AtlasGeometryCache {
       Rect.fromLTRB(470, 585, 600, 730),
       Rect.fromLTRB(250, 205, 470, 345),
     ];
-    final urbanDistricts = <AtlasCachedPath>[
-      for (final rect in districts)
-        _rectPath(rect, scale),
-    ];
+    final urbanDistricts = paths(<List<Offset>>[
+      const [Offset(380, 410), Offset(430, 375), Offset(520, 390), Offset(560, 450), Offset(545, 550), Offset(475, 580), Offset(395, 555)],
+      const [Offset(470, 610), Offset(515, 585), Offset(590, 615), Offset(600, 680), Offset(555, 730), Offset(480, 710)],
+      const [Offset(250, 240), Offset(300, 210), Offset(420, 205), Offset(470, 260), Offset(445, 330), Offset(330, 345), Offset(260, 310)],
+    ], close: true);
     final parcels = <AtlasCachedPath>[];
     final grid = <AtlasCachedPath>[];
+    final random = math.Random(19);
     for (final rect in districts) {
-      const streetWidth = 5.0;
-      const blockWidth = 18.0;
-      for (var y = rect.top; y < rect.bottom; y += blockWidth + streetWidth) {
-        for (var x = rect.left; x < rect.right; x += blockWidth + streetWidth) {
+      for (var y = rect.top; y < rect.bottom; y += 14 + random.nextDouble() * 12) {
+        for (var x = rect.left; x < rect.right; x += 13 + random.nextDouble() * 15) {
+          final width = 5 + random.nextDouble() * 10;
+          final height = 5 + random.nextDouble() * 9;
           final block = Rect.fromLTRB(
             x,
             y,
-            math.min(x + blockWidth, rect.right).toDouble(),
-            math.min(y + blockWidth, rect.bottom).toDouble(),
+            math.min(x + width, rect.right).toDouble(),
+            math.min(y + height, rect.bottom).toDouble(),
           );
           parcels.add(_rectPath(block, scale));
         }
       }
-      for (var x = rect.left; x <= rect.right; x += blockWidth + streetWidth) {
-        grid.add(_path(<Offset>[Offset(x, rect.top), Offset(x, rect.bottom)], scale));
+      for (var x = rect.left + 12; x < rect.right; x += 28 + random.nextDouble() * 22) {
+        grid.add(_path(<Offset>[Offset(x, rect.top), Offset(x + 8, rect.bottom)], scale));
       }
-      for (var y = rect.top; y <= rect.bottom; y += blockWidth + streetWidth) {
-        grid.add(_path(<Offset>[Offset(rect.left, y), Offset(rect.right, y)], scale));
+      for (var y = rect.top + 10; y < rect.bottom; y += 22 + random.nextDouble() * 20) {
+        grid.add(_path(<Offset>[Offset(rect.left, y), Offset(rect.right, y + 6)], scale));
       }
     }
 
     final labels = <AtlasCachedLabel>[
       _label('VICE BEACH', const Offset(865, 205)),
-      _label('OCEAN DRIVE', const Offset(852, 430)),
-      _label('ZENTRUM VICE', const Offset(420, 440)),
-      _label('HAFEN VICE', const Offset(700, 785)),
+      _label('DOWNTOWN VICE', const Offset(420, 440)),
+      _label('VICE PORT', const Offset(700, 785)),
       _label('GRASSRIVERS', const Offset(300, 745)),
       _label('AMBROSIA', const Offset(270, 245)),
-      _label('LEONIDA-SCHLÜSSEL', const Offset(330, 1000)),
-      _label('STARFISH-INSEL', const Offset(627, 520), minor: true),
-      _label('BISCAYNE-BUCHT', const Offset(655, 335), minor: true),
-      _label('ATLANTIK', const Offset(915, 330), minor: true),
-      _label('GOLF VON LEONIDA', const Offset(240, 915), minor: true),
+      _label('LEONIDA KEYS', const Offset(330, 965)),
+      _label('ATLANTIC', const Offset(915, 330)),
+      _label('GULF OF LEONIDA', const Offset(240, 915)),
+      _label('OCEAN DRIVE', const Offset(852, 430), minor: true),
+      _label('STARFISH ISLAND', const Offset(627, 520), minor: true),
+      _label('BISCAYNE BAY', const Offset(655, 335), minor: true),
     ];
 
     return AtlasGeometryCache._(
@@ -244,6 +248,7 @@ class AtlasGeometryCache {
 
     return AtlasCachedLabel(
       position: mapPosition,
+      minor: minor,
       outline: createPainter(
         TextStyle(
           foreground: Paint()

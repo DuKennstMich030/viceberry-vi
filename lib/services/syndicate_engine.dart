@@ -123,6 +123,8 @@ abstract final class SyndicateEngine {
     return (elapsed * houses * rate) ~/ 3600000;
   }
 
+  static const double kmPerMapUnit = 0.012;
+
   static double routeDistanceKm(List<RoutePoint> points) {
     var distance = 0.0;
     for (var i = 1; i < points.length; i++) {
@@ -133,7 +135,7 @@ abstract final class SyndicateEngine {
       }
       final dx = b.x - a.x;
       final dy = b.y - a.y;
-      final leg = math.sqrt(dx * dx + dy * dy) * 0.06 * 1.25;
+      final leg = math.sqrt(dx * dx + dy * dy) * kmPerMapUnit * 1.25;
       if (!leg.isFinite) return 0;
       distance += leg;
       if (!distance.isFinite) return 0;

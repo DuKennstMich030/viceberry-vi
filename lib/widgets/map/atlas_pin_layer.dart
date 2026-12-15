@@ -20,7 +20,7 @@ class AtlasPinLayer extends StatelessWidget {
     super.key,
     this.spriteAtlas,
     this.atlasGridSize = 8,
-    this.pinSize = 28.0,
+    this.pinSize = 20.0,
   });
 
   final PinLayerController controller;
@@ -103,7 +103,7 @@ class _AtlasPinPainter extends CustomPainter {
 
   static final Paint _borderPaint = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 2.2
+    ..strokeWidth = 1.5
     ..color = PalmGridTheme.textPrimary;
 
   static final Paint _foundBadgePaint = Paint()
@@ -124,7 +124,7 @@ class _AtlasPinPainter extends CustomPainter {
 
   static final Paint _statusRingPaint = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 2.4;
+    ..strokeWidth = 1.5;
 
   void _ensureCapacity(int count) {
     final requiredFloats = count * 4;
@@ -229,7 +229,7 @@ class _AtlasPinPainter extends CustomPainter {
       _rectBuffer[floatOffset + 3] = top + cellHeight;
 
       final isCompleted = isPoiCompletedInBitset(bitset, poi.idx);
-      _colorBuffer[visibleCount] = isCompleted ? 0x77FFFFFF : 0xFFFFFFFF;
+      _colorBuffer[visibleCount] = isCompleted ? 0x61FFFFFF : 0xFFFFFFFF;
 
       if (poi.id == selectedId) {
         selectedOffset = pos;
@@ -255,12 +255,20 @@ class _AtlasPinPainter extends CustomPainter {
       if (pos.dx < minX || pos.dx > maxX || pos.dy < minY || pos.dy > maxY) {
         continue;
       }
+      final completed = isPoiCompletedInBitset(bitset, poi.idx);
+      if (completed) {
+        canvas.saveLayer(
+          Rect.fromCircle(center: pos, radius: pinSize),
+          Paint()..color = Colors.white.withValues(alpha: 0.38),
+        );
+      }
       _drawMarkerOverlay(
         canvas,
         pos,
         poi,
-        isPoiCompletedInBitset(bitset, poi.idx),
+        completed,
       );
+      if (completed) canvas.restore();
     }
 
     if (selectedOffset != null) {
@@ -401,12 +409,18 @@ class _AtlasPinPainter extends CustomPainter {
 
       final isCompleted = isPoiCompletedInBitset(bitset, poi.idx);
       final baseColor = _categoryColor(poi.category);
-      _fillPaint.color =
-          isCompleted ? baseColor.withValues(alpha: 0.45) : baseColor;
+      if (isCompleted) {
+        canvas.saveLayer(
+          Rect.fromCircle(center: pos, radius: pinSize),
+          Paint()..color = Colors.white.withValues(alpha: 0.38),
+        );
+      }
+      _fillPaint.color = baseColor;
 
       canvas.drawCircle(pos, radius, _fillPaint);
       canvas.drawCircle(pos, radius, _borderPaint);
       _drawMarkerOverlay(canvas, pos, poi, isCompleted);
+      if (isCompleted) canvas.restore();
 
       if (poi.id == selectedId) {
         selectedOffset = pos;
