@@ -118,6 +118,50 @@ void main() {
     }
   });
 
+  test('pin hit testing selects the closest visible pin, not the first', () {
+    const first = PoiIndexEntry(
+      id: 'first',
+      idx: 0,
+      x: 500,
+      y: 500,
+      category: PoiCategory.safe,
+      regionId: 'starfish',
+      spoilerTier: 0,
+      storyChapter: 0,
+      isMissable: false,
+    );
+    const second = PoiIndexEntry(
+      id: 'second',
+      idx: 1,
+      x: 510,
+      y: 500,
+      category: PoiCategory.safe,
+      regionId: 'starfish',
+      spoilerTier: 0,
+      storyChapter: 0,
+      isMissable: false,
+    );
+    for (final scale in <double>[0.7, 1, 4]) {
+      final projection = AtlasProjection(
+        AtlasProjection.focusMatrix(
+          const Size(360, 720),
+          const Offset(500, 500),
+          scale,
+        ),
+      );
+      for (final poi in <PoiIndexEntry>[first, second]) {
+        expect(
+          AtlasPinLayer.hitTestPoi(
+            projection: projection,
+            tapScreenOffset: projection.project(poi.x, poi.y),
+            visiblePois: const <PoiIndexEntry>[first, second],
+          ),
+          same(poi),
+        );
+      }
+    }
+  });
+
   testWidgets('status bar inset preserves viewport-local pin hit testing', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(

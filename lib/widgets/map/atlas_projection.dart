@@ -87,6 +87,12 @@ class AtlasProjection {
     return (1 / math.pow(scale, 0.18)).clamp(0.78, 1.08).toDouble();
   }
 
+  /// Screen-space marker diameter at a given zoom.
+  static double pinSizeForScale(double baseSize, double scale) {
+    if (!scale.isFinite || scale <= 0) return baseSize;
+    return baseSize * (0.75 + 0.25 * scale).clamp(0.82, 1.2).toDouble();
+  }
+
   /// Skalierung, bei der die ganze Welt (mit [padding] Rand) im Viewport liegt.
   static double fitScale(Size viewport, {double padding = 0.04}) {
     final shortest = math.min(viewport.width, viewport.height);

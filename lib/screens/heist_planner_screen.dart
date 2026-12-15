@@ -10,7 +10,7 @@ import '../providers/vice_cash_provider.dart';
 import '../providers/vice_customs_provider.dart';
 import '../services/syndicate_engine.dart';
 import '../utils/vehicle_stats.dart';
-import 'home_hub_screen.dart';
+import '../models/hub_action.dart';
 
 enum _HeistScenario {
   jewelHouse,

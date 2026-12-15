@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app.dart';
 import '../config/app_config.dart';
+import '../models/hub_action.dart';
 import '../providers/database_providers.dart';
 import '../providers/map_filter_provider.dart';
 import '../providers/session_profile_provider.dart';
@@ -131,7 +132,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   void _navigateFromHub(HubAction action, {String? query}) {
     final destination = switch (action) {
       HubAction.map => 1,
-      HubAction.codes || HubAction.arsenal => 2,
+      HubAction.codes || HubAction.arsenal || HubAction.lexicon => 2,
       HubAction.checklist => 3,
       HubAction.saves || HubAction.heistPlanner => 4,
       HubAction.cheats => 3,
@@ -156,6 +157,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           _customsTab = 1;
         case HubAction.arsenal:
           _codexTab = 1;
+        case HubAction.lexicon:
+          _codexTab = 2;
         case HubAction.lifeInvader:
           _lifeTab = 0;
         case HubAction.exchange:

@@ -235,7 +235,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final clamped = AtlasProjection.clampMatrix(
       viewport,
       current,
-      minScale: math.min(AtlasProjection.fitScale(viewport) * 0.5, _maxScale),
+      minScale: math.min(AtlasProjection.fitScale(viewport), _maxScale),
       maxScale: _maxScale,
     );
     var unchanged = true;
@@ -254,7 +254,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   double _clampScale(double scale, Size viewport) {
     final fit = AtlasProjection.fitScale(viewport);
     if (!scale.isFinite) return fit.clamp(0.0, _maxScale).toDouble();
-    return scale.clamp(math.min(fit * 0.5, _maxScale), _maxScale).toDouble();
+    return scale.clamp(math.min(fit, _maxScale), _maxScale).toDouble();
   }
 
   static bool _isFiniteMatrix(Matrix4 m) =>
@@ -383,18 +383,25 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final projection = _projection;
 
     final customPin = _hitTestCustomPin(projection, screen);
-    if (customPin != null) {
-      HapticFeedback.selectionClick();
-      _showCustomPinDetailSheet(customPin);
-      return;
-    }
-
     final hit = AtlasPinLayer.hitTestPoi(
       projection: projection,
       tapScreenOffset: screen,
       visiblePois: _pinController.visiblePois,
       hitRadiusPx: 44.0,
     );
+    if (customPin != null) {
+      final customCenter =
+          projection.project(customPin.x, customPin.y) - const Offset(0, 14);
+      final customDistance = (customCenter - screen).distanceSquared;
+      final poiDistance = hit == null
+          ? double.infinity
+          : (projection.project(hit.x, hit.y) - screen).distanceSquared;
+      if (customDistance <= poiDistance) {
+        HapticFeedback.selectionClick();
+        _showCustomPinDetailSheet(customPin);
+        return;
+      }
+    }
 
     if (hit == null) {
       _setRoute(null);
@@ -447,6 +454,24 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void _focusOnPoiId(String poiId) {
     final detail = ref.read(poiByIdProvider)[poiId];
     if (detail == null) return;
+    final shield = ref.read(storyShieldProvider);
+    if (!shield.isVisible(
+      storyChapter: detail.storyChapter,
+      spoilerTier: detail.spoilerTier,
+    )) {
+      return;
+    }
+
+    final filters = ref.read(mapFilterProvider.notifier);
+    final state = ref.read(mapFilterProvider);
+    if (!state.isCategoryEnabled(detail.category)) {
+      unawaited(filters.setCategoryMask(
+        state.activeCategoryMask | detail.category.bitMask,
+      ));
+    }
+    if (state.hideCompleted) unawaited(filters.setHideCompleted(false));
+    filters.setSearchQuery('');
+    _searchController.clear();
 
     _focusMapPoint(Offset(detail.x, detail.y), minScaleMultiple: 3.5);
     _selectPoi(detail.id);
@@ -455,7 +480,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
       visiblePois: ref.read(filteredPoisProvider),
       completedBitset: ref.read(completedPoiBitsetProvider),
     );
-    _showPoiDetailSheet(detail.id);
   }
 
   void _showPoiDetailSheet(String poiId) {
@@ -647,24 +671,18 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   Widget _districtBar() {
-    return SizedBox(
-      height: 34,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.only(right: 68),
-        children: [
-          for (final district in LeonidaGeometry.districts)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: ActionChip(
-                visualDensity: VisualDensity.compact,
-                avatar: const Icon(Icons.place, size: 14),
-                label: Text(district.name, style: const TextStyle(fontSize: 12)),
-                onPressed: () => _openDistrict(district),
-              ),
-            ),
-        ],
-      ),
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final district in LeonidaGeometry.districts)
+          ActionChip(
+            visualDensity: VisualDensity.compact,
+            avatar: const Icon(Icons.place, size: 14),
+            label: Text(district.name, style: const TextStyle(fontSize: 12)),
+            onPressed: () => _openDistrict(district),
+          ),
+      ],
     );
   }
 
@@ -1133,6 +1151,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       includeNorthFog: includeNorthFog,
                       style: _atlasStyle,
                       districts: districts,
+                      labelObstacles: [
+                        for (final poi in _pinController.visiblePois)
+                          Offset(poi.x, poi.y),
+                      ],
                       routeFrom: routeStops.isNotEmpty
                           ? null
                           : route?.hub.point,
@@ -1228,7 +1250,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     boundaryMargin: const EdgeInsets.all(
                       AtlasProjection.worldSize * _maxScale,
                     ),
-                    minScale: math.min(fit * 0.5, _maxScale).toDouble(),
+                    minScale: math.min(fit, _maxScale).toDouble(),
                     maxScale: _maxScale,
                     clipBehavior: Clip.hardEdge,
                     onInteractionStart: (_) => _cameraController.stop(),
@@ -1336,7 +1358,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     ref.listen(mapFocusRequestProvider, (prev, next) {
       if (next != null && next.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
+          if (!mounted || _usableViewport == null) return;
           _focusOnPoiId(next);
           ref.read(mapFocusRequestProvider.notifier).clear();
         });
@@ -2365,6 +2387,7 @@ class _MapFilterBottomSheetState extends ConsumerState<_MapFilterBottomSheet> {
     final theme = Theme.of(context);
 
     return SafeArea(
+      bottom: true,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.72,
@@ -2386,8 +2409,9 @@ class _MapFilterBottomSheetState extends ConsumerState<_MapFilterBottomSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     isGerman ? 'Karten-Kategorien' : 'Map Categories',

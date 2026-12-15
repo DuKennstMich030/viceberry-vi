@@ -107,6 +107,8 @@ class _AtlasPinPainter extends CustomPainter {
   final int atlasGridSize;
   final double pinSize;
   AtlasProjection _proj = AtlasProjection(Matrix4.identity());
+  double get _renderedPinSize =>
+      AtlasProjection.pinSizeForScale(pinSize, _proj.scale);
 
   static Float32List _rstBuffer = Float32List(0);
   static Float32List _rectBuffer = Float32List(0);
@@ -156,13 +158,14 @@ class _AtlasPinPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (!pinSize.isFinite || pinSize <= 0) return;
     _proj = AtlasProjection(transform.value);
     final pois = controller.visiblePois;
     if (pois.isEmpty) return;
 
     final bitset = controller.completedBitset;
     final selectedId = controller.selectedPoiId;
-    final cullMargin = pinSize * 1.5;
+    final cullMargin = _renderedPinSize * 1.5 + 15;
     final minX = -cullMargin;
     final minY = -cullMargin;
     final maxX = size.width + cullMargin;
@@ -215,8 +218,8 @@ class _AtlasPinPainter extends CustomPainter {
 
     final cellWidth = atlas.width / atlasGridSize;
     final cellHeight = atlas.height / atlasGridSize;
-    final scale = pinSize / cellWidth;
-    final halfPin = pinSize * 0.5;
+    final scale = _renderedPinSize / cellWidth;
+    final halfPin = _renderedPinSize * 0.5;
 
     var visibleCount = 0;
     Offset? selectedOffset;
@@ -275,7 +278,7 @@ class _AtlasPinPainter extends CustomPainter {
       final completed = isPoiCompletedInBitset(bitset, poi.idx);
       if (completed) {
         canvas.saveLayer(
-          Rect.fromCircle(center: pos, radius: pinSize),
+          Rect.fromCircle(center: pos, radius: _renderedPinSize),
           Paint()..color = Colors.white.withValues(alpha: 0.38),
         );
       }
@@ -325,30 +328,33 @@ class _AtlasPinPainter extends CustomPainter {
     bool isCompleted,
   ) {
     final icon = _categoryIcon(poi.category);
-    final radius = pinSize * 0.42;
+    final markerSize = _renderedPinSize;
+    final radius = markerSize * 0.42;
     _fillPaint.color = const Color(0xFF0A1020);
-    canvas.drawCircle(position, pinSize * 0.52, _fillPaint);
-    canvas.drawCircle(position, pinSize * 0.5, _separatorRingPaint);
+    canvas.drawCircle(position, markerSize * 0.52, _fillPaint);
+    canvas.drawCircle(position, markerSize * 0.5, _separatorRingPaint);
     _statusRingPaint.color = isCompleted
         ? const Color(0xFF46F2B1)
         : _categoryColor(poi.category);
     canvas.drawCircle(position, radius, _statusRingPaint);
     final fontSize = pinSize * 0.42;
     final painter = _glyphPainters[(icon, fontSize)]!;
+    final glyphScale = markerSize / pinSize;
+    canvas.save();
+    canvas.translate(position.dx, position.dy);
+    canvas.scale(glyphScale);
     painter.paint(
       canvas,
-      Offset(
-        position.dx - painter.width / 2,
-        position.dy - painter.height / 2,
-      ),
+      Offset(-painter.width / 2, -painter.height / 2),
     );
+    canvas.restore();
 
     if (isCompleted) {
       final badgeCenter = Offset(
-        position.dx + pinSize * 0.32,
-        position.dy + pinSize * 0.3,
+        position.dx + markerSize * 0.32,
+        position.dy + markerSize * 0.3,
       );
-      final badgeRadius = pinSize * 0.19;
+      final badgeRadius = markerSize * 0.19;
       canvas.drawCircle(badgeCenter, badgeRadius, _foundBadgePaint);
       final check = Path()
         ..moveTo(
@@ -402,7 +408,7 @@ class _AtlasPinPainter extends CustomPainter {
     required double maxX,
     required double maxY,
   }) {
-    final radius = pinSize * 0.42;
+    final radius = _renderedPinSize * 0.42;
     Offset? selectedOffset;
 
     for (final poi in pois) {
@@ -415,7 +421,7 @@ class _AtlasPinPainter extends CustomPainter {
       final baseColor = _categoryColor(poi.category);
       if (isCompleted) {
         canvas.saveLayer(
-          Rect.fromCircle(center: pos, radius: pinSize),
+          Rect.fromCircle(center: pos, radius: _renderedPinSize),
           Paint()..color = Colors.white.withValues(alpha: 0.38),
         );
       }
@@ -466,7 +472,9 @@ class _AtlasPinPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _AtlasPinPainter oldDelegate) {
     return oldDelegate.transform != transform ||
+        oldDelegate.controller != controller ||
         oldDelegate.spriteAtlas != spriteAtlas ||
+        oldDelegate.atlasGridSize != atlasGridSize ||
         oldDelegate.pinSize != pinSize;
   }
 }
