@@ -11,6 +11,7 @@ import '../config/app_config.dart';
 import '../models/hub_action.dart';
 import '../models/mission_model.dart';
 import '../models/poi_model.dart';
+import '../models/radio_catalog.dart';
 import '../providers/database_providers.dart';
 import '../providers/exchange_provider.dart';
 import '../providers/global_counters_provider.dart';
